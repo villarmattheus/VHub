@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 from modules.music import MusicManager
+from modules.scanner import get_live_metrics, get_or_scan_pc_profile
 
 from core.config import ConfigManager
 from core.environment import get_environment_report
@@ -24,10 +25,18 @@ class HubAPI:
         """Retorna estado inicial do ambiente e configurações locais."""
         return {
             "app_name": "VHub",
-            "phase": "Fase 1 — Fundação",
+            "phase": "Fase 2 — Fundação e Scanner",
             "environment": get_environment_report(),
             "settings": self._config.get_all(),
         }
+
+    def get_pc_profile(self, force_rescan: bool = False) -> dict[str, Any]:
+        """Retorna o perfil completo de hardware/SO salvo (ou reescaneia se solicitado)."""
+        return get_or_scan_pc_profile(force_rescan=bool(force_rescan))
+
+    def get_live_metrics(self) -> dict[str, Any]:
+        """Retorna leitura rápida em tempo real de CPU, RAM e discos."""
+        return get_live_metrics()
 
     def open_optimizer_window(self) -> dict[str, Any]:
         """Dispara o UAC do Windows para abrir a janela separada de Otimização."""

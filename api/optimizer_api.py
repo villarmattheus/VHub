@@ -10,6 +10,7 @@ from core.config import ConfigManager
 from core.environment import get_environment_report
 from core.privileges import is_admin
 from modules.optimizer_db import RollbackStore
+from modules.system_actions import RollbackEngine, create_restore_point
 
 logger = logging.getLogger("vhub.api.optimizer")
 
@@ -20,6 +21,7 @@ class OptimizerAPI:
     def __init__(self, config: ConfigManager, rollback_store: RollbackStore) -> None:
         self._config = config
         self._rollback = rollback_store
+        self._engine = RollbackEngine(store=rollback_store)
 
     def get_bootstrap_info(self) -> dict[str, Any]:
         settings = self._config.get_all()
@@ -30,6 +32,7 @@ class OptimizerAPI:
             "dry_run": dry_run,
             "environment": get_environment_report(),
             "rollback": self._rollback.get_status(),
+            "rollback_engine": self._engine.get_capabilities(),
         }
 
     def run_dry_run_check(self) -> dict[str, Any]:
@@ -53,3 +56,16 @@ class OptimizerAPI:
             "total_entries": self._rollback.count_entries(),
             "message": "Simulação concluída! Nenhuma configuração do Windows foi alterada.",
         }
+
+    def create_restore_point(self, description: str = "VHub - Ponto de seguranca") -> dict[str, Any]:
+        """Cria um Ponto de Restauração do Windows (somente em modo Administrador)."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        res = create_restore_point(description=description)
+        return res.to_dict()
+
+    def revert_session(self, session_id: str) -> dict[str, Any]:
+        """Reverte todas as alterações reais de uma sessão em ordem LIFO."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return self._engine.revert_session(session_id=session_id)

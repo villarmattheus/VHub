@@ -1,0 +1,146 @@
+"""Motor real de aplicação e reversão LIFO conectado ao RollbackStore (SQLite)."""
+
+from __future__ import annotations
+
+import json
+import logging
+from typing import Any
+
+from core.privileges import is_admin
+from modules.optimizer_db import RollbackStore
+from modules.system_actions.registry_ops import (
+    delete_registry_value,
+    normalize_root_name,
+    read_registry_value,
+    write_registry_value,
+)
+
+logger = logging.getLogger("vhub.system_actions.rollback_engine")
+
+SUPPORTED_CATEGORIES = ("registry",)
+
+
+class RollbackEngine:
+    """Aplica alterações rastreáveis no Windows e executa reversão real em ordem LIFO."""
+
+    def __init__(self, store: RollbackStore) -> None:
+        self._store = store
+
+    def get_capabilities(self) -> dict[str, Any]:
+        return {
+            "real_rollback_ready": True,
+            "supported_categories": list(SUPPORTED_CATEGORIES),
+        }
+
+    def apply_registry_change(
+        self,
+        session_id: str,
+        root: str,
+        subkey: str,
+        name: str,
+        new_value: Any,
+        reg_type: str = "REG_DWORD",
+        dry_run: bool = True,
+    ) -> dict[str, Any]:
+        """Aplica (ou simula) uma alteração de Registro salvando o estado original no SQLite."""
+        norm_root = normalize_root_name(root)
+        target = f"{norm_root}\\{subkey}\\{name}"
+
+        if not dry_run and norm_root == "HKLM" and not is_admin():
+            return {
+                "ok": False,
+                "target": target,
+                "error": "Alterações em HKLM exigem privilégio de Administrador.",
+            }
+
+        previous_state = read_registry_value(norm_root, subkey, name)
+        applied_state = {
+            "exists": True,
+            "root": norm_root,
+            "subkey": subkey,
+            "name": name,
+            "value": new_value,
+            "reg_type": reg_type.strip().upper(),
+        }
+
+        if dry_run:
+            entry_id = self._store.record_change(
+                session_id=session_id,
+                category="registry",
+                target=target,
+                previous_value=json.dumps(previous_state, ensure_ascii=False),
+                applied_value=json.dumps(applied_state, ensure_ascii=False),
+                dry_run=True,
+            )
+            return {
+                "ok": True,
+                "dry_run": True,
+                "entry_id": entry_id,
+                "target": target,
+                "previous": previous_state,
+                "applied": applied_state,
+            }
+
+        try:
+            write_registry_value(norm_root, subkey, name, new_value, reg_type=reg_type)
+        except Exception as exc:
+            logger.exception("Falha ao aplicar alteração de Registro (%s): %s", target, exc)
+            return {
+                "ok": False,
+                "dry_run": False,
+                "target": target,
+                "error": str(exc),
+            }
+
+        entry_id = self._store.record_change(
+            session_id=session_id,
+            category="registry",
+            target=target,
+            previous_value=json.dumps(previous_state, ensure_ascii=False),
+            applied_value=json.dumps(applied_state, ensure_ascii=False),
+            dry_run=False,
+        )
+        logger.info("Alteração de Registro aplicada com rollback (#%s): %s", entry_id, target)
+        return {
+            "ok": True,
+            "dry_run": False,
+            "entry_id": entry_id,
+            "target": target,
+            "previous": previous_state,
+            "applied": applied_state,
+        }
+
+    def revert_entry(self, entry: dict[str, Any]) -> bool:
+        """Reverte uma única entrada registrada no RollbackStore."""
+        category = str(entry.get("category") or "").strip().lower()
+        if category != "registry":
+            logger.warning("Categoria de rollback ainda não suportada: %s", category)
+            return False
+
+        raw_prev = entry.get("previous_value")
+        if not raw_prev:
+            logger.warning("Entrada #%s sem previous_value válido.", entry.get("id"))
+            return False
+
+        prev = json.loads(raw_prev)
+        norm_root = normalize_root_name(str(prev["root"]))
+        subkey = str(prev["subkey"])
+        name = str(prev["name"])
+
+        if norm_root == "HKLM" and not is_admin():
+            logger.warning("Sem privilégio de Administrador para reverter %s", entry.get("target"))
+            return False
+
+        if not prev.get("exists"):
+            delete_registry_value(norm_root, subkey, name)
+            logger.info("Rollback removeu valor criado anteriormente: %s", entry.get("target"))
+            return True
+
+        reg_type = str(prev.get("reg_type") or "REG_DWORD")
+        write_registry_value(norm_root, subkey, name, prev["value"], reg_type=reg_type)
+        logger.info("Rollback restaurou valor original: %s", entry.get("target"))
+        return True
+
+    def revert_session(self, session_id: str) -> dict[str, Any]:
+        """Reverte todas as alterações reais de uma sessão em ordem LIFO."""
+        return self._store.revert_session(session_id=session_id, reverter=self.revert_entry)

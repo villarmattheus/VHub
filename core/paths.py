@@ -38,6 +38,10 @@ def get_rollback_db_path() -> Path:
     return get_app_data_dir() / "rollback.db"
 
 
+def get_pc_profile_path() -> Path:
+    return get_app_data_dir() / "pc_profile.json"
+
+
 def get_webview_profile_dir() -> Path:
     profile_dir = get_app_data_dir() / "webview_profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
