@@ -15,6 +15,7 @@ from typing import Any
 import psutil
 
 from core.paths import get_pc_profile_path
+from modules.scanner.sensors import get_cached_sensors
 
 if sys.platform == "win32":
     import winreg
@@ -23,6 +24,7 @@ logger = logging.getLogger("vhub.scanner")
 
 PROFILE_SCHEMA_VERSION = 1
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
+_CPU_WARMED_UP = False
 
 
 def _bytes_to_gb(value: int | float) -> float:
@@ -407,8 +409,21 @@ def get_or_scan_pc_profile(force_rescan: bool = False) -> dict[str, Any]:
 
 
 def get_live_metrics() -> dict[str, Any]:
-    """Leitura rápida em tempo real (CPU, RAM e discos) para monitoramento."""
-    cpu_percent = round(float(psutil.cpu_percent(interval=0.1)), 1)
+    """Leitura rápida em tempo real (CPU, GPU, RAM, temperaturas e discos)."""
+    global _CPU_WARMED_UP
+    sensors = get_cached_sensors()
+
+    lhm_cpu = sensors.get("cpu_percent")
+    if isinstance(lhm_cpu, (int, float)):
+        cpu_percent = round(float(lhm_cpu), 1)
+    else:
+        if not _CPU_WARMED_UP:
+            psutil.cpu_percent(interval=None)
+            _CPU_WARMED_UP = True
+            cpu_percent = round(float(psutil.cpu_percent(interval=0.1)), 1)
+        else:
+            cpu_percent = round(float(psutil.cpu_percent(interval=None)), 1)
+
     vm = psutil.virtual_memory()
     disks = []
     for part in psutil.disk_partitions(all=False):
@@ -429,6 +444,10 @@ def get_live_metrics() -> dict[str, Any]:
         )
     return {
         "cpu_percent": cpu_percent,
+        "cpu_temp_c": sensors.get("cpu_temp_c"),
+        "gpu_percent": sensors.get("gpu_percent"),
+        "gpu_temp_c": sensors.get("gpu_temp_c"),
+        "sensors_source": sensors.get("source", "none"),
         "ram_percent": round(float(vm.percent), 1),
         "ram_used_gb": _bytes_to_gb(vm.used),
         "ram_total_gb": _bytes_to_gb(vm.total),

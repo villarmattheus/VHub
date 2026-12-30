@@ -9,6 +9,7 @@ from typing import Any
 from core.config import ConfigManager
 from core.environment import get_environment_report
 from core.privileges import is_admin
+from modules.diagnostics import run_integrity_check
 from modules.optimizer_db import RollbackStore
 from modules.system_actions import RollbackEngine, create_restore_point
 
@@ -69,3 +70,9 @@ class OptimizerAPI:
         if not is_admin():
             return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
         return self._engine.revert_session(session_id=session_id)
+
+    def run_integrity_check(self, check_type: str) -> dict[str, Any]:
+        """Executa verificação silenciosa SFC/DISM (somente em modo Administrador)."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return run_integrity_check(check_type=check_type)

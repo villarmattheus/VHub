@@ -9,6 +9,9 @@ Este projeto utiliza bibliotecas Open Source sob suas respectivas licenças:
 2. psutil (https://github.com/giampaolo/psutil)
    Licença: BSD 3-Clause License
 
+3. LibreHardwareMonitorLib (https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+   Licença: Mozilla Public License 2.0 (MPL-2.0) — leitor nativo embutido de sensores
+
 Observação sobre fontes locais:
 - Os arquivos da fonte Spotify Mix presentes em `ui/assets/fonts/` pertencem
   aos seus respectivos detentores de direitos. Verifique os termos de uso e

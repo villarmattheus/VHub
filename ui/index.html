@@ -38,19 +38,54 @@
           <span class="vh-badge" id="badge-privilege">Verificando...</span>
         </header>
 
+        <section class="vh-hw-grid" aria-label="Monitoramento de hardware">
+          <article class="vh-card vh-hw-card">
+            <div class="vh-hw-label">CPU</div>
+            <div class="vh-hw-value" id="hw-cpu-pct">--%</div>
+            <div class="vh-hw-meta" id="hw-cpu-name">Detectando...</div>
+          </article>
+          <article class="vh-card vh-hw-card">
+            <div class="vh-hw-label">GPU</div>
+            <div class="vh-hw-value" id="hw-gpu-pct">--%</div>
+            <div class="vh-hw-meta" id="hw-gpu-name">Detectando...</div>
+          </article>
+          <article class="vh-card vh-hw-card">
+            <div class="vh-hw-label">RAM</div>
+            <div class="vh-hw-value" id="hw-ram-pct">--%</div>
+            <div class="vh-hw-meta" id="hw-ram-meta">-- / -- GB</div>
+          </article>
+          <article class="vh-card vh-hw-card">
+            <div class="vh-hw-label">SSD / Disco</div>
+            <div class="vh-hw-value" id="hw-ssd-pct">--%</div>
+            <div class="vh-hw-meta" id="hw-ssd-meta">-- livres</div>
+          </article>
+        </section>
+
         <section class="vh-grid">
           <article class="vh-card">
             <h2>Diagnóstico do Ambiente</h2>
             <p>Verificação automática executada na inicialização.</p>
             <div class="vh-kv-list">
               <div class="vh-kv"><span class="vh-kv-key">Sistema</span><span class="vh-kv-val" id="env-os">--</span></div>
+              <div class="vh-kv"><span class="vh-kv-key">Tempo ligado</span><span class="vh-kv-val" id="diag-uptime">--</span></div>
               <div class="vh-kv"><span class="vh-kv-key">Python</span><span class="vh-kv-val" id="env-python">--</span></div>
               <div class="vh-kv"><span class="vh-kv-key">Winget Oficial</span><span class="vh-kv-val" id="env-winget">--</span></div>
               <div class="vh-kv"><span class="vh-kv-key">Pasta de Dados</span><span class="vh-kv-val" id="env-data">--</span></div>
             </div>
+            <div class="vh-actions">
+              <button type="button" class="vh-btn vh-btn-secondary" id="btn-rescan-pc">Reescanear PC</button>
+            </div>
           </article>
 
           <article class="vh-card">
+            <h2>Saúde e Top Processos (RAM)</h2>
+            <div class="vh-kv-list" id="diag-recommendations">
+              <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Analisando...</span></div>
+            </div>
+            <div class="vh-kv-list" id="diag-top-processes"></div>
+          </article>
+
+          <article class="vh-card vh-span-2">
             <h2>Teste das Duas Janelas (Isolamento UAC)</h2>
             <p>O VHub principal roda sem Administrador. Clique abaixo para abrir a janela dedicada de Otimização com elevação UAC.</p>
             <div class="vh-actions">

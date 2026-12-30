@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
 
@@ -37,6 +38,10 @@ class HubAPI:
     def get_live_metrics(self) -> dict[str, Any]:
         """Retorna leitura rápida em tempo real de CPU, RAM e discos."""
         return get_live_metrics()
+
+    def get_diagnostics_summary(self) -> dict[str, Any]:
+        """Retorna resumo de saúde, uptime, top processos e recomendações."""
+        return get_system_health_summary()
 
     def open_optimizer_window(self) -> dict[str, Any]:
         """Dispara o UAC do Windows para abrir a janela separada de Otimização."""
