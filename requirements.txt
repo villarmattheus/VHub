@@ -1,3 +1,4 @@
-# Dependências com versões travadas (Fase 1 - Fundação VHub)
+# Dependências com versões travadas (VHub)
 pywebview==5.3.2
 psutil==6.1.0
+pythonnet==3.2.1

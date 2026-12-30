@@ -1,4 +1,4 @@
-﻿/* VHub — Ilha Flutuante (#media-dock) — Base Estrutural e Tema Padrão */
+/* VHub — Ilha Flutuante (#media-dock) — Base Estrutural e Tema Padrão */
 .vh-player-dock {
   --pl-bg: var(--card, #131a24);
   --pl-border: var(--border-strong, rgba(255, 255, 255, 0.16));
@@ -21,7 +21,7 @@
 
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: 20px;
   transform: translateX(-50%);
   width: min(980px, calc(100vw - 48px));
   height: 84px;

@@ -97,7 +97,7 @@ class NativeLHMReader:
             computer.IsMotherboardEnabled = False
             computer.IsControllerEnabled = False
             computer.IsNetworkEnabled = False
-            computer.IsStorageEnabled = False
+            computer.IsStorageEnabled = True
             computer.Open()
 
             self._computer = computer
@@ -114,7 +114,7 @@ class NativeLHMReader:
             logger.warning("Não foi possível iniciar LibreHardwareMonitorLib: %s", exc)
             return False
 
-    def read(self) -> dict[str, Any] | None:
+    def read(self, preferred_cpu_sensor: str = "CPU Package") -> dict[str, Any] | None:
         with self._lock:
             if not self._init_locked():
                 return None
@@ -126,12 +126,15 @@ class NativeLHMReader:
                 return None
 
             cpu_load: float | None = None
+            cpu_temp_map: dict[str, float | None] = {}
             cpu_temp: float | None = None
             cpu_temp_fallback: float | None = None
             gpu_load: float | None = None
             gpu_temp: float | None = None
             gpu_temp_hotspot: float | None = None
+            storage_temp: float | None = None
 
+            pref_low = (preferred_cpu_sensor or "CPU Package").strip().lower()
             ht = self._hw_type
             st = self._sensor_type
 
@@ -140,18 +143,22 @@ class NativeLHMReader:
                 if h_type == ht.Cpu:
                     for sensor in hw.Sensors:
                         val = sensor.Value
-                        if val is None:
-                            continue
-                        fval = float(val)
                         name = str(sensor.Name or "")
                         lname = name.lower()
-                        if sensor.SensorType == st.Load and lname == "cpu total":
-                            cpu_load = round(max(0.0, min(100.0, fval)), 1)
+                        if sensor.SensorType == st.Load and lname == "cpu total" and val is not None:
+                            cpu_load = round(max(0.0, min(100.0, float(val))), 1)
                         elif sensor.SensorType == st.Temperature:
-                            if any(k in lname for k in ("cpu package", "package", "tctl/tdie", "tdie", "tctl")):
-                                cpu_temp = round(fval, 1)
-                            elif cpu_temp_fallback is None and "core" in lname:
-                                cpu_temp_fallback = round(fval, 1)
+                            if "distance to tjmax" in lname:
+                                continue
+                            fval = round(float(val), 1) if val is not None else None
+                            cpu_temp_map[name] = fval
+                            if fval is not None:
+                                if lname == pref_low:
+                                    cpu_temp = fval
+                                elif cpu_temp is None and any(k in lname for k in ("cpu package", "package", "tctl/tdie", "tdie", "tctl")):
+                                    cpu_temp = fval
+                                elif cpu_temp_fallback is None and "core" in lname:
+                                    cpu_temp_fallback = fval
 
                 elif h_type in (ht.GpuAmd, ht.GpuNvidia, ht.GpuIntel):
                     for sensor in hw.Sensors:
@@ -170,17 +177,27 @@ class NativeLHMReader:
                             elif "hot spot" in lname or "hotspot" in lname:
                                 gpu_temp_hotspot = round(fval, 1)
 
+                elif h_type == ht.Storage:
+                    for sensor in hw.Sensors:
+                        if sensor.SensorType == st.Temperature and sensor.Value is not None:
+                            tval = round(float(sensor.Value), 1)
+                            if tval > 0 and (storage_temp is None or tval > storage_temp):
+                                storage_temp = tval
+
             final_cpu_temp = cpu_temp if cpu_temp is not None else cpu_temp_fallback
             final_gpu_temp = gpu_temp if gpu_temp is not None else gpu_temp_hotspot
 
-            if cpu_load is None and final_cpu_temp is None and gpu_load is None and final_gpu_temp is None:
+            if cpu_load is None and final_cpu_temp is None and gpu_load is None and final_gpu_temp is None and storage_temp is None:
                 return None
 
             return {
                 "cpu_percent": cpu_load,
                 "cpu_temp_c": final_cpu_temp,
+                "cpu_temp_sensor": preferred_cpu_sensor or "CPU Package",
+                "cpu_temp_sensors": sorted(cpu_temp_map.keys()),
                 "gpu_percent": gpu_load,
                 "gpu_temp_c": final_gpu_temp,
+                "storage_temp_c": storage_temp,
                 "source": "lhm-native",
             }
 

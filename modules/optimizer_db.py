@@ -165,7 +165,7 @@ class RollbackStore:
             "db_path": str(self._db_path),
             "total_entries": self.count_entries(),
             "pending_real_entries": self.count_pending_real_entries(),
-            "real_rollback_handlers_ready": False,
+            "real_rollback_handlers_ready": True,
         }
 
     def close(self) -> None:

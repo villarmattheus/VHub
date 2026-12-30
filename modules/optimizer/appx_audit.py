@@ -7,6 +7,7 @@ import logging
 import sys
 from typing import Any
 
+from core.privileges import is_admin
 from modules.system_actions import run_powershell_silent
 
 logger = logging.getLogger("vhub.optimizer.appx_audit")
@@ -110,3 +111,36 @@ def list_appx_packages() -> dict[str, Any]:
         },
         "packages": packages,
     }
+
+
+def remove_appx_package(package_full_name: str, dry_run: bool = True) -> dict[str, Any]:
+    """Remove (ou simula) apenas pacotes classificados como 'candidate'."""
+    pkg = (package_full_name or "").strip()
+    if not pkg:
+        return {"ok": False, "error": "Nome do pacote inválido."}
+
+    # Extrai o nome base antes do primeiro '_' para classificar com segurança
+    base_name = pkg.split("_", 1)[0]
+    cls = _classify_appx(base_name, is_framework=False)
+    if cls != "candidate":
+        return {
+            "ok": False,
+            "error": "Pacote protegido ou não classificado como candidato seguro para remoção.",
+        }
+
+    if dry_run:
+        return {
+            "ok": True,
+            "dry_run": True,
+            "package_full_name": pkg,
+            "message": f"Simulação: Remove-AppxPackage -Package {pkg}",
+        }
+
+    if not is_admin():
+        return {"ok": False, "error": "Remover pacotes Appx exige privilégio de Administrador."}
+
+    safe_pkg = pkg.replace("'", "''")
+    res = run_powershell_silent(f"Remove-AppxPackage -Package '{safe_pkg}' -ErrorAction Stop", timeout=60.0)
+    data = res.to_dict()
+    data["package_full_name"] = pkg
+    return data

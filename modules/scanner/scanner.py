@@ -16,6 +16,8 @@ from typing import Any
 import psutil
 
 from core.paths import get_pc_profile_path
+from modules.scanner.driver_setup import is_pawnio_installed
+from modules.scanner.lhm_reader import is_lhm_dll_present
 from modules.scanner.sensors import get_cached_sensors
 
 if sys.platform == "win32":
@@ -119,12 +121,13 @@ def detect_os_info() -> dict[str, Any]:
     edition_id = ""
     product_name = ""
     display_version = ""
+    ubr = 0
 
     if sys.platform == "win32":
         key_path = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"
         try:
             with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_path) as key:
-                for field in ("EditionID", "ProductName", "DisplayVersion", "ReleaseId"):
+                for field in ("EditionID", "ProductName", "DisplayVersion", "ReleaseId", "UBR"):
                     try:
                         val, _ = winreg.QueryValueEx(key, field)
                     except OSError:
@@ -137,6 +140,8 @@ def detect_os_info() -> dict[str, Any]:
                         display_version = str(val).strip()
                     elif field == "ReleaseId" and not display_version and val:
                         display_version = str(val).strip()
+                    elif field == "UBR" and isinstance(val, int):
+                        ubr = val
         except OSError as exc:
             logger.debug("Não foi possível ler registro do Windows: %s", exc)
 
@@ -158,6 +163,8 @@ def detect_os_info() -> dict[str, Any]:
         "edition_id": edition_id,
         "display_version": display_version,
         "build": build,
+        "ubr": ubr,
+        "full_build": f"{build}.{ubr}" if ubr else str(build),
         "arch": platform.machine(),
         "product_name": product_name,
     }
@@ -312,6 +319,57 @@ def detect_memory_info() -> dict[str, Any]:
     }
 
 
+def _detect_physical_disks_via_registry() -> list[dict[str, Any]]:
+    """Lê discos físicos direto do Registro (sem WMI/subprocess)."""
+    if sys.platform != "win32":
+        return []
+    disks: list[dict[str, Any]] = []
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SYSTEM\CurrentControlSet\Services\disk\Enum",
+            0,
+            winreg.KEY_READ,
+        ) as key:
+            count, _ = winreg.QueryValueEx(key, "Count")
+            for idx in range(int(count)):
+                try:
+                    raw, _ = winreg.QueryValueEx(key, str(idx))
+                except OSError:
+                    continue
+                txt = str(raw or "").strip()
+                if not txt:
+                    continue
+                upper = txt.upper()
+                # Extrai modelo limpo de SCSI\Disk&Ven_NVMe&Prod_KINGSTON_SNV3S10\...
+                prod = txt
+                if "Prod_" in txt:
+                    prod = txt.split("Prod_", 1)[1].split("\\", 1)[0].replace("_", " ").strip()
+                if "NVME" in upper:
+                    kind = "NVMe SSD"
+                    bus = "NVMe"
+                elif any(k in upper for k in ("SSD", "SNV", "WDS", "EVO", "QVO", "NVME")):
+                    kind = "SSD"
+                    bus = "SATA"
+                elif any(k in upper for k in ("HDD", "ST1000", "ST2000", "WD10", "WD20", "TOSHIBA_DT")):
+                    kind = "HDD"
+                    bus = "SATA"
+                else:
+                    kind = "Disco"
+                    bus = "SCSI/SATA"
+                disks.append(
+                    {
+                        "name": prod or f"Disco {idx}",
+                        "type": kind,
+                        "bus_type": bus,
+                        "size_gb": None,
+                    }
+                )
+    except OSError as exc:
+        logger.debug("Registro disk\\Enum indisponível: %s", exc)
+    return disks
+
+
 def detect_disks_info() -> dict[str, Any]:
     """Detecta partições lógicas e tipos de disco físico (SSD/HDD/NVMe)."""
     partitions: list[dict[str, Any]] = []
@@ -358,6 +416,9 @@ def detect_disks_info() -> dict[str, Any]:
                 "size_gb": _bytes_to_gb(size_val) if isinstance(size_val, (int, float)) and size_val > 0 else None,
             }
         )
+
+    if not physical_disks:
+        physical_disks = _detect_physical_disks_via_registry()
 
     return {
         "partitions": partitions,
@@ -407,8 +468,9 @@ def scan_pc_profile(save: bool = True) -> dict[str, Any]:
         "disks": disks_info,
         "pc_tier": _classify_pc_tier(cpu_info, mem_info, disks_info),
         "sensors": {
-            "temperatures_available": False,
-            "note": "Sensores de temperatura no Windows exigem provedor dedicado em etapa futura.",
+            "provider": "lhm-native" if is_lhm_dll_present() else "none",
+            "pawnio_installed": is_pawnio_installed(),
+            "temperatures_available": is_lhm_dll_present() and is_pawnio_installed(),
         },
     }
 
@@ -479,8 +541,11 @@ def get_live_metrics() -> dict[str, Any]:
     return {
         "cpu_percent": cpu_percent,
         "cpu_temp_c": sensors.get("cpu_temp_c"),
+        "cpu_temp_sensor": sensors.get("cpu_temp_sensor", "CPU Package"),
+        "cpu_temp_sensors": sensors.get("cpu_temp_sensors", []),
         "gpu_percent": sensors.get("gpu_percent"),
         "gpu_temp_c": sensors.get("gpu_temp_c"),
+        "storage_temp_c": sensors.get("storage_temp_c"),
         "sensors_source": sensors.get("source", "none"),
         "ram_percent": round(float(vm.percent), 1),
         "ram_used_gb": _bytes_to_gb(vm.used),

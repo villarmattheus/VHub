@@ -1,4 +1,4 @@
-"""Configurações locais em %APPDATA%\VHub\settings.json com gravação atômica."""
+r"""Configurações locais em %APPDATA%\VHub\settings.json com gravação atômica."""
 
 from __future__ import annotations
 

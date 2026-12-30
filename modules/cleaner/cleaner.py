@@ -10,6 +10,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from modules.cleaner.advanced_scan import (
+    get_browser_cache_paths,
+    get_windows_update_cache_target,
+)
 from core.privileges import is_admin
 
 logger = logging.getLogger("vhub.cleaner")
@@ -55,6 +59,26 @@ def _get_targets_meta() -> list[dict[str, Any]]:
             "requires_admin": False,
         }
     )
+    wu = get_windows_update_cache_target()
+    targets.append(
+        {
+            "id": wu["id"],
+            "label": wu["label"],
+            "path": wu["path"],
+            "kind": "folder",
+            "requires_admin": True,
+        }
+    )
+    for bcache in get_browser_cache_paths():
+        targets.append(
+            {
+                "id": bcache["id"],
+                "label": bcache["label"],
+                "path": bcache["path"],
+                "kind": "folder",
+                "requires_admin": False,
+            }
+        )
     return targets
 
 

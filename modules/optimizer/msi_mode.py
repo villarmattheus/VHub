@@ -8,7 +8,12 @@ from __future__ import annotations
 
 import logging
 import sys
+import uuid
 from typing import Any
+
+from core.privileges import is_admin
+from modules.optimizer_db import RollbackStore
+from modules.system_actions import RollbackEngine
 
 if sys.platform == "win32":
     import winreg
@@ -97,3 +102,46 @@ def list_msi_devices() -> list[dict[str, Any]]:
 
     devices.sort(key=lambda d: (d["device_class"], d["name"].lower()))
     return devices
+
+
+def set_msi_supported(
+    hw_id: str,
+    instance_id: str,
+    enabled: bool,
+    rollback_store: RollbackStore | None = None,
+) -> dict[str, Any]:
+    """Altera individualmente MSISupported de um dispositivo PCI elegível (com rollback)."""
+    if sys.platform != "win32":
+        return {"ok": False, "error": "Disponível apenas no Windows."}
+    if not is_admin():
+        return {"ok": False, "error": "Alterar MSI Mode exige privilégio de Administrador."}
+
+    clean_hw = (hw_id or "").strip()
+    clean_inst = (instance_id or "").strip()
+    if not clean_hw or not clean_inst or "\\" in clean_hw or "\\" in clean_inst:
+        return {"ok": False, "error": "Identificador de dispositivo PCI inválido."}
+
+    # Confirma que o dispositivo está na lista elegível auditada
+    matches = [d for d in list_msi_devices() if d["hw_id"] == clean_hw and d["instance_id"] == clean_inst]
+    if not matches:
+        return {"ok": False, "error": "Dispositivo PCI não elegível ou não encontrado."}
+    if not matches[0]["msi_property_present"]:
+        return {"ok": False, "error": "Dispositivo não possui suporte MSI declarado pelo driver."}
+
+    subkey = rf"{_PCI_BASE}\{clean_hw}\{clean_inst}\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
+    if rollback_store is None:
+        return {"ok": False, "error": "Banco de rollback indisponível."}
+
+    engine = RollbackEngine(store=rollback_store)
+    session_id = f"msi-{uuid.uuid4().hex[:8]}"
+    res = engine.apply_registry_change(
+        session_id=session_id,
+        root="HKLM",
+        subkey=subkey,
+        name="MSISupported",
+        new_value=1 if enabled else 0,
+        reg_type="REG_DWORD",
+        dry_run=False,
+    )
+    res["requires_reboot"] = True
+    return res

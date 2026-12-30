@@ -82,7 +82,10 @@
     const disks = Array.isArray(live.disks) ? live.disks : [];
     const primary = disks.find((d) => String(d.mountpoint || '').toUpperCase().startsWith('C:')) || disks[0];
     if (primary) {
-      setText('hw-ssd-pct', `${primary.percent ?? '--'}%`);
+      const ssdTemp = live.storage_temp_c !== null && live.storage_temp_c !== undefined
+        ? ` • ${live.storage_temp_c}°C`
+        : '';
+      setText('hw-ssd-pct', `${primary.percent ?? '--'}%${ssdTemp}`);
       setText('hw-ssd-meta', `${primary.mountpoint} • ${primary.free_gb ?? '--'} GB livres`);
     }
   }
@@ -162,10 +165,35 @@
       }
 
       if (typeof api.get_pc_profile === 'function') {
-        const profile = await api.get_pc_profile(false);
-        applyProfile(profile);
+        const isFirstRun = !(info.settings && info.settings.first_run_completed);
+        const modal = byId('first-run-modal');
+        const fill = byId('fr-progress-fill');
+        const setFr = (pct, label) => {
+          if (fill) fill.style.width = `${pct}%`;
+          setText('fr-progress-pct', `${pct}%`);
+          setText('fr-step-label', label);
+        };
+        if (isFirstRun && modal) {
+          modal.hidden = false;
+          setFr(20, 'Identificando Windows e edição...');
+          const profile = await api.get_pc_profile(true);
+          setFr(65, 'Mapeando CPU, GPU, RAM e discos...');
+          applyProfile(profile);
+          setFr(90, 'Iniciando diagnóstico e sensores...');
+          await refreshDiagnostics();
+          setFr(100, 'Tudo pronto!');
+          if (typeof api.mark_first_run_completed === 'function') {
+            await api.mark_first_run_completed();
+          }
+          window.setTimeout(() => { modal.hidden = true; }, 450);
+        } else {
+          const profile = await api.get_pc_profile(false);
+          applyProfile(profile);
+          await refreshDiagnostics();
+        }
+      } else {
+        await refreshDiagnostics();
       }
-      await refreshDiagnostics();
 
       if (!metricsTimer) {
         metricsTimer = window.setInterval(refreshLiveMetrics, 1000);
@@ -193,16 +221,6 @@
     }
   }
 
-  function handleTogglePlayerSkin() {
-    const dock = byId('media-dock');
-    if (!dock) return;
-    const next = dock.dataset.provider === 'spotify' ? 'default' : 'spotify';
-    dock.dataset.provider = next;
-    setText('player-skin-label', `Skin ativa: ${next}`);
-  }
-
-  let cleanupTargets = [];
-
   function switchView(viewName) {
     const views = ['home', 'cleanup', 'startup'];
     for (const name of views) {
@@ -220,7 +238,6 @@
     if (!container) return;
     container.textContent = '';
     const items = Array.isArray(data && data.items) ? data.items : [];
-    cleanupTargets = items;
 
     for (const item of items) {
       const row = document.createElement('div');
@@ -344,6 +361,66 @@
     }
   }
 
+  async function handleScanLargeFiles() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.scan_large_files !== 'function') return;
+    setText('cleanup-extra-feedback', 'Buscando arquivos grandes em Downloads...');
+    try {
+      const files = await api.scan_large_files(null, 200);
+      if (!Array.isArray(files) || !files.length) {
+        renderKvList('cleanup-extra-list', [{ key: 'Resultado', value: 'Nenhum arquivo >= 200 MB encontrado.' }]);
+        setText('cleanup-extra-feedback', 'Busca concluída.');
+        return;
+      }
+      renderKvList('cleanup-extra-list', files.map((f) => ({
+        key: f.name,
+        value: `${f.size_mb} MB`,
+      })));
+      setText('cleanup-extra-feedback', `${files.length} arquivo(s) grande(s) encontrado(s).`);
+    } catch (err) {
+      setText('cleanup-extra-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function handleScanDuplicates() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.scan_duplicate_files !== 'function') return;
+    setText('cleanup-extra-feedback', 'Comparando arquivos com hash SHA-256...');
+    try {
+      const groups = await api.scan_duplicate_files(null, 1);
+      if (!Array.isArray(groups) || !groups.length) {
+        renderKvList('cleanup-extra-list', [{ key: 'Resultado', value: 'Nenhuma duplicata encontrada em Downloads.' }]);
+        setText('cleanup-extra-feedback', 'Busca concluída.');
+        return;
+      }
+      renderKvList('cleanup-extra-list', groups.map((g) => ({
+        key: `${g.files.length}x cópias (${g.sha256})`,
+        value: `${g.wasted_mb} MB extras`,
+      })));
+      setText('cleanup-extra-feedback', `${groups.length} grupo(s) de duplicatas encontrado(s).`);
+    } catch (err) {
+      setText('cleanup-extra-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function loadAutorunsExtra() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_autoruns_extra !== 'function') return;
+    try {
+      const entries = await api.list_autoruns_extra();
+      if (!Array.isArray(entries) || !entries.length) {
+        renderKvList('autoruns-extra-list', [{ key: 'Status', value: 'Nenhuma entrada extra encontrada.' }]);
+        return;
+      }
+      renderKvList('autoruns-extra-list', entries.map((e) => ({
+        key: `[${e.source}] ${e.name}`,
+        value: e.value,
+      })));
+    } catch (_) {
+      // Silencioso
+    }
+  }
+
   async function handleStartupRefresh() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.list_startup_items !== 'function') return;
@@ -352,6 +429,7 @@
       const items = await api.list_startup_items();
       renderStartupList(items);
       setText('startup-feedback', `${items.length} programa(s) encontrado(s).`);
+      await loadAutorunsExtra();
     } catch (err) {
       setText('startup-feedback', `Erro ao listar inicialização: ${err}`);
     }
@@ -378,7 +456,6 @@
   function bindEvents() {
     const btnOpt = byId('btn-open-optimizer');
     const btnNavOpt = byId('btn-nav-optimizer');
-    const btnSkin = byId('btn-test-player-skin');
     const btnRescan = byId('btn-rescan-pc');
     const navHome = byId('btn-nav-home');
     const navCleanup = byId('btn-nav-cleanup');
@@ -386,11 +463,12 @@
     const btnCleanScan = byId('btn-cleanup-scan');
     const btnCleanDry = byId('btn-cleanup-dryrun');
     const btnCleanRun = byId('btn-cleanup-run');
+    const btnScanLarge = byId('btn-scan-large');
+    const btnScanDups = byId('btn-scan-dups');
     const btnStartRefresh = byId('btn-startup-refresh');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
-    if (btnSkin) btnSkin.addEventListener('click', handleTogglePlayerSkin);
     if (btnRescan) btnRescan.addEventListener('click', handleRescanPc);
     if (navHome) navHome.addEventListener('click', () => switchView('home'));
     if (navCleanup) navCleanup.addEventListener('click', () => switchView('cleanup'));
@@ -398,6 +476,8 @@
     if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
     if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
     if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));
+    if (btnScanLarge) btnScanLarge.addEventListener('click', handleScanLargeFiles);
+    if (btnScanDups) btnScanDups.addEventListener('click', handleScanDuplicates);
     if (btnStartRefresh) btnStartRefresh.addEventListener('click', handleStartupRefresh);
   }
 

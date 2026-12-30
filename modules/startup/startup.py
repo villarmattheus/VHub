@@ -286,3 +286,61 @@ def set_startup_item_enabled(scope: str, name: str, enabled: bool) -> dict[str, 
     except OSError as exc:
         logger.warning("Erro ao alterar inicialização %s/%s: %s", clean_scope, name, exc)
         return {"ok": False, "error": str(exc)}
+
+
+def list_autoruns_extra() -> list[dict[str, Any]]:
+    """Auditoria somente leitura de pontos extras de inicialização (RunOnce e Winlogon)."""
+    if sys.platform != "win32":
+        return []
+
+    entries: list[dict[str, Any]] = []
+    for scope, root, path in (
+        ("RunOnce Usuário", winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\RunOnce"),
+        ("RunOnce Sistema", winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\RunOnce"),
+    ):
+        try:
+            with winreg.OpenKey(root, path, 0, winreg.KEY_READ) as key:
+                idx = 0
+                while True:
+                    try:
+                        name, val, _ = winreg.EnumValue(key, idx)
+                        idx += 1
+                    except OSError:
+                        break
+                    if name:
+                        entries.append(
+                            {
+                                "source": scope,
+                                "name": str(name),
+                                "value": str(val or ""),
+                                "protected": False,
+                            }
+                        )
+        except OSError:
+            continue
+
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
+            0,
+            winreg.KEY_READ,
+        ) as key:
+            for field in ("Shell", "Userinit"):
+                try:
+                    val, _ = winreg.QueryValueEx(key, field)
+                    if val:
+                        entries.append(
+                            {
+                                "source": "Winlogon (Protegido)",
+                                "name": field,
+                                "value": str(val).strip(),
+                                "protected": True,
+                            }
+                        )
+                except OSError:
+                    continue
+    except OSError:
+        pass
+
+    return entries

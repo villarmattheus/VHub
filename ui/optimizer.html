@@ -18,27 +18,37 @@
     </header>
 
     <section class="vh-grid">
-      <article class="vh-card">
+      <article class="vh-card vh-span-2">
         <h2>Status de Segurança</h2>
         <div class="vh-kv-list">
           <div class="vh-kv"><span class="vh-kv-key">Sistema detectado</span><span class="vh-kv-val" id="opt-os">--</span></div>
-          <div class="vh-kv"><span class="vh-kv-key">Modo Simulação (DRY_RUN)</span><span class="vh-kv-val" id="opt-dryrun">--</span></div>
           <div class="vh-kv"><span class="vh-kv-key">Registros no Rollback SQLite</span><span class="vh-kv-val" id="opt-entries">--</span></div>
         </div>
       </article>
 
-      <article class="vh-card">
-        <h2>Teste do Motor Seguro</h2>
-        <p>Grava um registro simulado em %APPDATA%\VHub\rollback.db sem modificar nada no Windows.</p>
-        <div class="vh-actions">
-          <button type="button" class="vh-btn" id="btn-run-dryrun">Testar Simulação (DRY_RUN)</button>
-        </div>
-        <div class="vh-feedback" id="opt-feedback"></div>
-      </article>
-
       <article class="vh-card vh-span-2">
-        <h2 id="opt-wizard-title">Otimização Máxima do Windows</h2>
-        <p id="opt-plan-meta">Detectando versão do Windows automaticamente...</p>
+        <div class="vh-header">
+          <div>
+            <h2 id="opt-wizard-title">Otimização Máxima do Windows</h2>
+            <p id="opt-plan-meta">Detectando versão do Windows automaticamente...</p>
+          </div>
+          <div class="vh-actions">
+            <button type="button" class="vh-btn vh-btn-hero" id="btn-apply-opt">Iniciar Otimização Máxima</button>
+            <button type="button" class="vh-btn vh-btn-secondary" id="btn-opt-restart" hidden>Reiniciar Computador</button>
+          </div>
+        </div>
+
+        <div class="vh-progress-wrap" id="opt-progress-wrap" hidden>
+          <div class="vh-progress-track">
+            <div class="vh-progress-fill" id="opt-progress-fill"></div>
+          </div>
+          <div class="vh-progress-meta">
+            <span id="opt-progress-label">Preparando...</span>
+            <span id="opt-progress-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="vh-feedback" id="opt-apply-feedback"></div>
 
         <div class="vh-kv-list">
           <div class="vh-kv">
@@ -49,41 +59,9 @@
             <span class="vh-kv-key">Proteções preservadas (leitura)</span>
             <span class="vh-kv-val" id="opt-security-status">Verificando...</span>
           </div>
-          <div class="vh-kv">
-            <label class="vh-check-label">
-              <input type="checkbox" id="chk-opt-edge" checked>
-              <span>Desativar Microsoft Edge em segundo plano e Startup Boost (mantém WebView2 intacto)</span>
-            </label>
-          </div>
-          <div class="vh-kv">
-            <label class="vh-check-label">
-              <input type="checkbox" id="chk-opt-remove-edge">
-              <span id="lbl-opt-remove-edge">Desinstalar completamente o navegador Microsoft Edge (mantém WebView2 Runtime)</span>
-            </label>
-          </div>
-          <div class="vh-kv">
-            <label class="vh-check-label">
-              <input type="checkbox" id="chk-opt-rp" checked>
-              <span>Criar Ponto de Restauração automático antes de aplicar</span>
-            </label>
-          </div>
-          <div class="vh-kv">
-            <label class="vh-check-label">
-              <input type="checkbox" id="chk-opt-dryrun" checked>
-              <span>Modo Simulação (DRY_RUN — não altera nada enquanto testa)</span>
-            </label>
-          </div>
         </div>
-
-        <div class="vh-actions" id="opt-browser-picker" aria-label="Navegador opcional"></div>
 
         <div class="vh-kv-list" id="opt-tweaks-summary"></div>
-
-        <div class="vh-actions">
-          <button type="button" class="vh-btn" id="btn-apply-opt">Iniciar Otimização Máxima</button>
-          <button type="button" class="vh-btn vh-btn-secondary" id="btn-opt-restart" hidden>Reiniciar Computador</button>
-        </div>
-        <div class="vh-feedback" id="opt-apply-feedback"></div>
       </article>
 
       <article class="vh-card vh-span-2">
@@ -92,6 +70,15 @@
         <div class="vh-actions">
           <button type="button" class="vh-btn vh-btn-secondary" id="btn-create-rp">Criar Ponto de Restauração</button>
           <button type="button" class="vh-btn vh-btn-secondary" id="btn-refresh-rb">Atualizar Sessões</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-reinstall-edge" hidden>Reinstalar Edge (WinGet)</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-export-audit">Exportar Relatório JSON</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-export-preset">Exportar Preset JSON</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-import-preset">Importar Preset JSON</button>
+        </div>
+        <div class="vh-actions">
+          <span class="vh-kv-key" id="opt-wu-status">Windows Update: verificando...</span>
+          <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-wu-pause">Pausar Updates (35 dias)</button>
+          <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-wu-resume">Retomar Updates</button>
         </div>
         <div class="vh-kv-list" id="opt-rb-sessions">
           <div class="vh-kv"><span class="vh-kv-key">Sessões</span><span class="vh-kv-val">Nenhuma alteração real pendente.</span></div>
@@ -126,6 +113,32 @@
       </article>
 
       <article class="vh-card vh-span-2">
+        <h2>Auditoria Completa de Serviços (Categorias A–F)</h2>
+        <p>Mapeamento real de todos os serviços Win32 da máquina, separando drivers de kernel, gatilhos e dependências.</p>
+        <div class="vh-kv-list" id="opt-svc-audit-summary">
+          <div class="vh-kv"><span class="vh-kv-key">Resumo</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Tarefas Agendadas (Telemetria)</h2>
+        <p>Desative tarefas opcionais de telemetria sem tocar em atualizações, Defender ou recuperação. Usa o modo Simulação (DRY_RUN) acima.</p>
+        <div class="vh-kv-list" id="opt-tasks-list">
+          <div class="vh-kv"><span class="vh-kv-key">Tarefas</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+        <div class="vh-feedback" id="opt-tasks-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Aplicativos UWP / Appx (Debloat Seguro)</h2>
+        <p>Lista apenas candidatos seguros para remoção. Store, WebView2, Frameworks, Gaming Services e Windows Security são sempre protegidos.</p>
+        <div class="vh-kv-list" id="opt-appx-list">
+          <div class="vh-kv"><span class="vh-kv-key">Aplicativos</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+        <div class="vh-feedback" id="opt-appx-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
         <h2>Avançado — Auditoria MSI Mode (PCI)</h2>
         <p>Leitura técnica segura dos dispositivos GPU, Rede, USB e Armazenamento. Não força MSI automaticamente em dispositivos não verificados.</p>
         <div class="vh-kv-list" id="opt-msi-list">
@@ -146,6 +159,55 @@
       </article>
     </section>
   </main>
+
+  <div class="vh-modal-backdrop" id="opt-wizard-modal" hidden>
+    <div class="vh-modal-card" role="dialog" aria-modal="true" aria-labelledby="opt-modal-title">
+      <div id="opt-wizard-step-1">
+        <h2 id="opt-modal-title">Etapa 1 de 2 — Opções da Otimização</h2>
+        <p>Escolha o que deseja configurar antes de iniciar:</p>
+        <div class="vh-kv-list">
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-edge" checked>
+              <span>Desativar Microsoft Edge em segundo plano e Startup Boost (mantém WebView2 intacto)</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-remove-edge">
+              <span id="lbl-opt-remove-edge">Desinstalar completamente o navegador Microsoft Edge (mantém WebView2 Runtime)</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-deep" checked>
+              <span>Limpeza profunda (Appx provisionados, recursos/Capabilities legados e DISM WinSxS — leva alguns minutos)</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-rp" checked>
+              <span>Criar Ponto de Restauração automático antes de aplicar</span>
+            </label>
+          </div>
+        </div>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-wiz-cancel">Cancelar</button>
+          <button type="button" class="vh-btn" id="btn-wiz-next">Next →</button>
+        </div>
+      </div>
+
+      <div id="opt-wizard-step-2" hidden>
+        <h2>Etapa 2 de 2 — Escolha um Navegador</h2>
+        <p>Opcional: instale automaticamente um navegador oficial após a otimização (via WinGet).</p>
+        <div class="vh-kv-list" id="opt-browser-picker" aria-label="Navegador opcional"></div>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-wiz-back">← Voltar</button>
+          <button type="button" class="vh-btn" id="btn-wiz-confirm">Aplicar Otimização Máxima</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="js/optimizer_boot.js"></script>
 </body>

@@ -2,20 +2,24 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from typing import Any
 
 from core.config import ConfigManager
 from core.environment import get_environment_report
+from core.paths import get_app_data_dir, get_logs_dir
 from core.privileges import is_admin
 from modules.diagnostics import run_integrity_check
 from modules.optimizer import (
     OptimizerEngine,
+    disable_legacy_features,
     get_edge_status,
     get_hibernation_status,
     get_pagefile_status,
     get_trim_status,
+    get_windows_update_pause_status,
     install_browser,
     list_appx_packages,
     list_browsers,
@@ -23,11 +27,18 @@ from modules.optimizer import (
     list_msi_devices,
     list_power_plans,
     list_scheduled_tasks,
+    pause_windows_updates,
     reinstall_edge_browser,
+    remove_appx_package,
+    remove_legacy_capabilities,
+    remove_provisioned_bloatware,
+    resume_windows_updates,
+    run_component_cleanup,
     run_drive_retrim,
     run_full_services_audit,
     set_active_power_plan,
     set_hibernation,
+    set_msi_supported,
     set_scheduled_task_enabled,
     set_service_start_type,
     uninstall_edge_browser,
@@ -127,11 +138,11 @@ class OptimizerAPI:
             dry_run=bool(dry_run),
         )
 
-    def set_hibernation(self, enabled: bool, dry_run: bool = True) -> dict[str, Any]:
-        """Ativa ou desativa a hibernação (somente em modo Administrador)."""
+    def set_hibernation(self, enabled: bool, dry_run: bool = False) -> dict[str, Any]:
+        """Ativa ou desativa a hibernação (somente em modo Administrador) com rollback."""
         if not dry_run and not is_admin():
             return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
-        return set_hibernation(enabled=bool(enabled), dry_run=bool(dry_run))
+        return set_hibernation(enabled=bool(enabled), dry_run=bool(dry_run), rollback_store=self._rollback)
 
     def run_drive_retrim(self, drive_letter: str = "C", dry_run: bool = True) -> dict[str, Any]:
         """Executa ReTRIM seguro em SSD/NVMe (somente em modo Administrador)."""
@@ -181,16 +192,113 @@ class OptimizerAPI:
         self,
         task_name: str,
         enabled: bool,
-        dry_run: bool = True,
+        dry_run: bool = False,
     ) -> dict[str, Any]:
-        """Ativa/desativa uma tarefa de telemetria (bloqueia tarefas protegidas)."""
+        """Ativa/desativa uma tarefa de telemetria (bloqueia tarefas protegidas) com rollback."""
         if not dry_run and not is_admin():
             return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
-        return set_scheduled_task_enabled(task_name=task_name, enabled=bool(enabled), dry_run=bool(dry_run))
+        return set_scheduled_task_enabled(
+            task_name=task_name,
+            enabled=bool(enabled),
+            dry_run=bool(dry_run),
+            rollback_store=self._rollback,
+        )
+
+    def export_audit_report(self) -> dict[str, Any]:
+        """Salva relatório técnico de auditoria em %APPDATA%\\VHub\\logs\\optimizer_audit.json."""
+        report = {
+            "environment": get_environment_report(),
+            "rollback": self._rollback.get_status(),
+            "rollback_sessions": self._optimizer.list_rollback_sessions(),
+            "services_audit": run_full_services_audit(include_drivers=False).get("summary", {}),
+            "power": list_power_plans(),
+            "hibernation": get_hibernation_status(),
+            "trim": get_trim_status(),
+            "pagefile": get_pagefile_status(),
+            "edge": get_edge_status(),
+        }
+        out_path = get_logs_dir() / "optimizer_audit.json"
+        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": True, "path": str(out_path)}
+
+    def set_msi_supported(self, hw_id: str, instance_id: str, enabled: bool) -> dict[str, Any]:
+        """Ativa ou desativa MSI Mode individualmente em um dispositivo PCI elegível."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return set_msi_supported(
+            hw_id=hw_id,
+            instance_id=instance_id,
+            enabled=bool(enabled),
+            rollback_store=self._rollback,
+        )
+
+    def get_windows_update_pause_status(self) -> dict[str, Any]:
+        """Retorna se as atualizações do Windows estão pausadas oficialmente."""
+        return get_windows_update_pause_status()
+
+    def pause_windows_updates(self, days: int = 35) -> dict[str, Any]:
+        """Pausa atualizações do Windows de 1 a 35 dias (limite nativo)."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return pause_windows_updates(days=int(days))
+
+    def resume_windows_updates(self) -> dict[str, Any]:
+        """Retoma atualizações do Windows."""
+        if not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return resume_windows_updates()
+
+    def export_preset_json(self, preset: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Salva preset de otimização em %APPDATA%\\VHub\\optimizer_preset.json."""
+        data = preset if isinstance(preset, dict) else {"schema_version": 1, "deep_cleanup": True, "disable_edge_bg": True}
+        out_path = get_app_data_dir() / "optimizer_preset.json"
+        out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": True, "path": str(out_path)}
+
+    def import_preset_json(self) -> dict[str, Any]:
+        """Lê preset salvo em %APPDATA%\\VHub\\optimizer_preset.json."""
+        in_path = get_app_data_dir() / "optimizer_preset.json"
+        if not in_path.exists():
+            return {"ok": False, "error": "Nenhum preset salvo encontrado."}
+        try:
+            data = json.loads(in_path.read_text(encoding="utf-8"))
+            return {"ok": True, "preset": data, "path": str(in_path)}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
 
     def list_appx_packages(self) -> dict[str, Any]:
         """Lista aplicativos UWP/Appx com proteção de frameworks e Store."""
         return list_appx_packages()
+
+    def remove_appx_package(self, package_full_name: str, dry_run: bool = True) -> dict[str, Any]:
+        """Remove (ou simula) apenas pacotes UWP/Appx candidatos seguros."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return remove_appx_package(package_full_name=package_full_name, dry_run=bool(dry_run))
+
+    def remove_provisioned_bloatware(self, dry_run: bool = False) -> dict[str, Any]:
+        """Remove pacotes Appx provisionados (bloatware para todos os usuários)."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return remove_provisioned_bloatware(dry_run=bool(dry_run))
+
+    def disable_legacy_features(self, dry_run: bool = False) -> dict[str, Any]:
+        """Desativa recursos legados do Windows via DISM."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return disable_legacy_features(dry_run=bool(dry_run))
+
+    def remove_legacy_capabilities(self, dry_run: bool = False) -> dict[str, Any]:
+        """Remove Capabilities legadas opcionais via DISM."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return remove_legacy_capabilities(dry_run=bool(dry_run))
+
+    def run_component_cleanup(self, dry_run: bool = False) -> dict[str, Any]:
+        """Executa DISM StartComponentCleanup (limpeza profunda WinSxS)."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return run_component_cleanup(dry_run=bool(dry_run))
 
     def run_dry_run_check(self) -> dict[str, Any]:
         """Testa o fluxo completo de registro no SQLite sem alterar nada no Windows."""

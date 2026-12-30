@@ -5,6 +5,36 @@
   let booted = false;
   let loadedTweaks = [];
   let selectedBrowserId = 'none';
+  let progressTimer = null;
+  let progressStartedAt = 0;
+
+  function startProgressTimer() {
+    stopProgressTimer();
+    progressStartedAt = Date.now();
+    progressTimer = window.setInterval(() => {
+      const secs = Math.floor((Date.now() - progressStartedAt) / 1000);
+      const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+      const ss = String(secs % 60).padStart(2, '0');
+      const pctText = (byId('opt-progress-pct') && byId('opt-progress-pct').textContent) || '0%';
+      const pct = Math.max(1, parseInt(pctText, 10) || 1);
+      const eta = pct > 5 && pct < 100 ? Math.max(1, Math.round((secs * (100 - pct)) / pct)) : null;
+      const etaTxt = eta !== null
+        ? ` • est. ${String(Math.floor(eta / 60)).padStart(2, '0')}:${String(eta % 60).padStart(2, '0')}`
+        : '';
+      const lbl = byId('opt-progress-label');
+      if (lbl) {
+        const base = lbl.dataset.baseLabel || 'Executando...';
+        lbl.textContent = `${base} (${mm}:${ss}${etaTxt})`;
+      }
+    }, 500);
+  }
+
+  function stopProgressTimer() {
+    if (progressTimer) {
+      window.clearInterval(progressTimer);
+      progressTimer = null;
+    }
+  }
 
   function setText(id, value) {
     const el = byId(id);
@@ -23,7 +53,6 @@
       const rb = info.rollback || {};
 
       setText('opt-os', `${env.os_label || 'Windows'} (Build ${env.build || '--'})`);
-      setText('opt-dryrun', info.dry_run ? 'ATIVADO (Seguro)' : 'Desativado');
       setText('opt-entries', String(rb.total_entries ?? 0));
 
       const badge = byId('opt-admin-badge');
@@ -37,8 +66,12 @@
       await loadBrowserPicker();
       await loadRollbackSessions();
       await loadManagedServices();
+      await loadFullServicesAudit();
+      await loadScheduledTasks();
+      await loadAppxPackages();
       await loadPowerAndStorage();
       await loadMsiDevices();
+      await loadWindowsUpdateStatus();
     } catch (err) {
       booted = false;
       setText('opt-feedback', `Erro ao carregar dados: ${err}`);
@@ -103,17 +136,41 @@
       const chk = byId('chk-opt-remove-edge');
       if (!lbl || !chk) return;
       const wvTxt = st.webview2_installed ? 'WebView2 OK' : 'WebView2 ausente';
+      const reinstallBtn = byId('btn-reinstall-edge');
       if (st.browser_installed) {
         lbl.textContent = `Desinstalar navegador Microsoft Edge (${st.browser_version}) — mantém ${wvTxt}`;
         chk.disabled = false;
+        if (reinstallBtn) reinstallBtn.hidden = true;
       } else {
         lbl.textContent = `Navegador Microsoft Edge já removido — ${wvTxt}`;
         chk.checked = false;
         chk.disabled = true;
+        if (reinstallBtn) reinstallBtn.hidden = false;
       }
     } catch (_) {
       // Ignora erro transitório
     }
+  }
+
+  function openWizard() {
+    const modal = byId('opt-wizard-modal');
+    const step1 = byId('opt-wizard-step-1');
+    const step2 = byId('opt-wizard-step-2');
+    if (step1) step1.hidden = false;
+    if (step2) step2.hidden = true;
+    if (modal) modal.hidden = false;
+  }
+
+  function closeWizard() {
+    const modal = byId('opt-wizard-modal');
+    if (modal) modal.hidden = true;
+  }
+
+  function goWizardStep(step) {
+    const step1 = byId('opt-wizard-step-1');
+    const step2 = byId('opt-wizard-step-2');
+    if (step1) step1.hidden = step !== 1;
+    if (step2) step2.hidden = step !== 2;
   }
 
   async function loadBrowserPicker() {
@@ -125,17 +182,29 @@
       const browsers = await api.list_browsers();
       container.textContent = '';
       for (const b of browsers) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = b.id === selectedBrowserId
-          ? 'vh-btn vh-row-btn'
-          : 'vh-btn vh-btn-secondary vh-row-btn';
-        btn.textContent = b.id === 'none' ? b.name : `Instalar: ${b.name}`;
-        btn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        row.dataset.browserId = b.id;
+
+        const label = document.createElement('label');
+        label.className = 'vh-check-label';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'opt-browser-choice';
+        radio.value = b.id;
+        radio.checked = b.id === selectedBrowserId;
+        radio.addEventListener('change', () => {
           selectedBrowserId = b.id;
-          loadBrowserPicker();
         });
-        container.appendChild(btn);
+
+        const text = document.createElement('span');
+        text.textContent = b.name;
+
+        label.appendChild(radio);
+        label.appendChild(text);
+        row.appendChild(label);
+        container.appendChild(row);
       }
     } catch (_) {
       // Silencioso se WinGet/lista indisponível
@@ -153,59 +222,161 @@
       .map((t) => t.id);
   }
 
+  function setProgress(percent, label) {
+    const wrap = byId('opt-progress-wrap');
+    const fill = byId('opt-progress-fill');
+    if (wrap) wrap.hidden = false;
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    if (fill) fill.style.width = `${clamped}%`;
+    setText('opt-progress-pct', `${clamped}%`);
+    if (label) {
+      const lbl = byId('opt-progress-label');
+      if (lbl) lbl.dataset.baseLabel = label;
+      setText('opt-progress-label', label);
+    }
+  }
+
   async function handleApplyOptimization() {
+    closeWizard();
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.apply_optimization !== 'function') return;
     const ids = getSelectedTweakIds();
     if (!ids.length) {
-      setText('opt-apply-feedback', 'Selecione ao menos um ajuste para iniciar.');
+      setText('opt-apply-feedback', 'Nenhum ajuste compatível encontrado.');
       return;
     }
-    const dryRun = Boolean(byId('chk-opt-dryrun') && byId('chk-opt-dryrun').checked);
+    const dryRun = false;
     const createRp = Boolean(byId('chk-opt-rp') && byId('chk-opt-rp').checked);
     const btn = byId('btn-apply-opt');
     if (btn) btn.disabled = true;
-    setText('opt-apply-feedback', dryRun ? 'Simulando otimização...' : 'Aplicando otimizações com backup de rollback...');
+    startProgressTimer();
+    setProgress(8, createRp ? 'Criando Ponto de Restauração e aplicando ajustes...' : 'Aplicando ajustes de Registro...');
+    setText('opt-apply-feedback', 'Executando Otimização Máxima com backup de rollback...');
     try {
       const res = await api.apply_optimization(ids, dryRun, createRp);
+      setProgress(40, 'Ajustes do sistema concluídos.');
       if (res) {
         setText('opt-entries', String(res.total_entries ?? 0));
         const rpTxt = res.restore_point && res.restore_point.attempted
-          ? (res.restore_point.ok ? ' • Ponto de Restauração criado' : ' • Aviso: Ponto de Restauração falhou')
+          ? (res.restore_point.ok ? ' • Ponto de Restauração criado' : ` • Ponto de Restauração falhou: ${(res.restore_point.error || '').slice(0, 100)}`)
           : '';
+
+        const failedDetails = Array.isArray(res.results)
+          ? res.results
+              .filter((r) => !r.ok && !r.blocked)
+              .map((r) => `${r.name} (${(r.errors || []).join('; ')})`)
+          : [];
+
         let edgeTxt = '';
         const removeEdge = Boolean(byId('chk-opt-remove-edge') && byId('chk-opt-remove-edge').checked);
         if (removeEdge && typeof api.uninstall_edge_browser === 'function') {
-          setText('opt-apply-feedback', dryRun ? 'Simulando remoção do navegador Edge...' : 'Removendo navegador Microsoft Edge (mantendo WebView2)...');
+          setProgress(55, 'Removendo navegador Microsoft Edge (mantendo WebView2)...');
           const eRes = await api.uninstall_edge_browser(dryRun);
           edgeTxt = eRes && eRes.ok
-            ? (dryRun ? ' • Remoção do Edge simulada' : ' • Navegador Edge removido')
+            ? ' • Navegador Edge removido'
             : ` • Aviso Edge: ${(eRes && eRes.error) || 'falha'}`;
         }
 
         let browserTxt = '';
         if (selectedBrowserId && selectedBrowserId !== 'none' && typeof api.install_browser === 'function') {
-          setText('opt-apply-feedback', 'Processando navegador selecionado via WinGet...');
+          setProgress(65, 'Instalando navegador selecionado via WinGet...');
           const bRes = await api.install_browser(selectedBrowserId, dryRun);
           browserTxt = bRes && bRes.ok
-            ? (dryRun ? ` • Navegador simulado (${bRes.name})` : ` • Navegador instalado (${bRes.name})`)
+            ? ` • Navegador instalado (${bRes.name})`
             : ` • Aviso navegador: ${(bRes && bRes.error) || 'falha'}`;
         }
 
-        if (res.ok) {
-          const mode = res.dry_run ? 'Simulação concluída' : 'Otimização aplicada';
-          setText('opt-apply-feedback', `${mode}: ${res.applied} ajuste(s) processado(s)${rpTxt}${edgeTxt}${browserTxt}.`);
-          const restartBtn = byId('btn-opt-restart');
-          if (restartBtn) restartBtn.hidden = Boolean(res.dry_run);
-        } else {
-          setText('opt-apply-feedback', res.error || `Concluído com avisos: ${res.applied} ok, ${res.failed} falha(s)${rpTxt}${edgeTxt}${browserTxt}.`);
+        let svcApplied = 0;
+        if (typeof api.list_managed_services === 'function' && typeof api.set_service_start_type === 'function') {
+          setProgress(78, 'Otimizando serviços seguros em segundo plano...');
+          const allSvcs = await api.list_managed_services();
+          const safeTargets = (Array.isArray(allSvcs) ? allSvcs : []).filter(
+            (s) => s.exists && s.classification === 'safe' && s.recommended_start === 4 && s.start_type !== 4,
+          );
+          for (const svc of safeTargets) {
+            const sRes = await api.set_service_start_type(svc.name, 4, dryRun);
+            if (sRes && sRes.ok) svcApplied += 1;
+          }
         }
+        const svcTxt = svcApplied > 0 ? ` • ${svcApplied} serviço(s) desativado(s)` : '';
+
+        let tasksDisabled = 0;
+        if (typeof api.list_scheduled_tasks === 'function' && typeof api.set_scheduled_task_enabled === 'function') {
+          setProgress(88, 'Desativando tarefas agendadas de telemetria...');
+          const tList = await api.list_scheduled_tasks(true);
+          const telTasks = (Array.isArray(tList && tList.tasks) ? tList.tasks : []).filter(
+            (t) => t.classification === 'telemetry' && t.status !== 'Disabled',
+          );
+          for (const task of telTasks) {
+            const tRes = await api.set_scheduled_task_enabled(task.name, false, dryRun);
+            if (tRes && tRes.ok) tasksDisabled += 1;
+          }
+        }
+        const taskTxt = tasksDisabled > 0 ? ` • ${tasksDisabled} tarefa(s) desativada(s)` : '';
+
+        let hibTxt = '';
+        if (typeof api.get_power_and_storage_status === 'function' && typeof api.set_hibernation === 'function') {
+          setProgress(70, 'Verificando hibernação (desktop)...');
+          const ps = await api.get_power_and_storage_status();
+          const isDesktop = ps && ps.power && ps.power.form_factor === 'desktop';
+          const hibOn = ps && ps.hibernation && ps.hibernation.enabled === true;
+          if (isDesktop && hibOn) {
+            const hRes = await api.set_hibernation(false, dryRun);
+            if (hRes && hRes.ok) hibTxt = ' • Hibernação desativada';
+          }
+        }
+
+        let deepTxt = '';
+        const runDeep = Boolean(byId('chk-opt-deep') && byId('chk-opt-deep').checked);
+        if (runDeep) {
+          let provCount = 0;
+          let featCount = 0;
+          let capCount = 0;
+          if (typeof api.remove_provisioned_bloatware === 'function') {
+            setProgress(76, 'Removendo pacotes Appx provisionados (bloatware)...');
+            const pr = await api.remove_provisioned_bloatware(false);
+            provCount = Array.isArray(pr && pr.removed) ? pr.removed.length : 0;
+          }
+          if (typeof api.disable_legacy_features === 'function') {
+            setProgress(84, 'Desativando recursos legados via DISM...');
+            const fr = await api.disable_legacy_features(false);
+            featCount = Array.isArray(fr && fr.disabled) ? fr.disabled.length : 0;
+          }
+          if (typeof api.remove_legacy_capabilities === 'function') {
+            setProgress(90, 'Removendo Capabilities legadas via DISM...');
+            const cr = await api.remove_legacy_capabilities(false);
+            capCount = Array.isArray(cr && cr.removed) ? cr.removed.length : 0;
+          }
+          if (typeof api.run_component_cleanup === 'function') {
+            setProgress(94, 'Executando limpeza profunda WinSxS (pode levar alguns minutos)...');
+            await api.run_component_cleanup(false);
+          }
+          deepTxt = ` • Profundo: ${provCount} Appx, ${featCount} feature(s), ${capCount} cap(s)`;
+        }
+
+        setProgress(100, 'Otimização Máxima concluída!');
+        if (res.ok) {
+          setText('opt-apply-feedback', `Otimização aplicada: ${res.applied} ajuste(s) processado(s)${svcTxt}${taskTxt}${hibTxt}${deepTxt}${rpTxt}${edgeTxt}${browserTxt}.`);
+          const restartBtn = byId('btn-opt-restart');
+          if (restartBtn) restartBtn.hidden = false;
+        } else {
+          const detailTxt = failedDetails.length ? ` | Falhas: ${failedDetails.join(' | ')}` : '';
+          setText('opt-apply-feedback', `${res.error || `Concluído com avisos: ${res.applied} ok, ${res.failed} falha(s)`}${svcTxt}${taskTxt}${hibTxt}${deepTxt}${rpTxt}${edgeTxt}${browserTxt}${detailTxt}`);
+          const restartBtn = byId('btn-opt-restart');
+          if (restartBtn) restartBtn.hidden = false;
+        }
+        await loadOptimizerPlan();
         await loadEdgeStatus();
+        await loadManagedServices();
+        await loadScheduledTasks();
+        await loadPowerAndStorage();
+        await loadRollbackSessions();
         await loadRollbackSessions();
       }
     } catch (err) {
       setText('opt-apply-feedback', `Erro: ${err}`);
     } finally {
+      stopProgressTimer();
       if (btn) btn.disabled = false;
     }
   }
@@ -515,6 +686,154 @@
     }
   }
 
+  async function loadFullServicesAudit() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.run_full_services_audit !== 'function') return;
+    const container = byId('opt-svc-audit-summary');
+    if (!container) return;
+    try {
+      const res = await api.run_full_services_audit(false);
+      const s = (res && res.summary) || {};
+      const c = s.categories || {};
+      container.textContent = '';
+      const rows = [
+        { k: 'Total Win32 / Drivers separados', v: `${s.total_services ?? 0} / ${s.drivers_skipped ?? 0}` },
+        { k: 'A (Essencial) • B (Importante) • C (Opcional)', v: `${c.A_essential ?? 0} • ${c.B_important ?? 0} • ${c.C_optional ?? 0}` },
+        { k: 'D (Dispensável) • E (Terceiros) • F (Desconhecido)', v: `${c.D_dispensable ?? 0} • ${c.E_third_party ?? 0} • ${c.F_unknown ?? 0}` },
+        { k: 'Com gatilho (TriggerInfo) • Com dependências', v: `${s.with_trigger_start ?? 0} • ${s.with_dependencies ?? 0}` },
+      ];
+      for (const r of rows) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        const k = document.createElement('span');
+        k.className = 'vh-kv-key';
+        k.textContent = r.k;
+        const v = document.createElement('span');
+        v.className = 'vh-kv-val';
+        v.textContent = r.v;
+        row.appendChild(k);
+        row.appendChild(v);
+        container.appendChild(row);
+      }
+    } catch (_) {
+      // Silencioso se indisponível
+    }
+  }
+
+  async function loadScheduledTasks() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_scheduled_tasks !== 'function') return;
+    const container = byId('opt-tasks-list');
+    if (!container) return;
+    try {
+      const res = await api.list_scheduled_tasks(true);
+      const tasks = Array.isArray(res && res.tasks) ? res.tasks : [];
+      container.textContent = '';
+      if (!tasks.length) {
+        setText('opt-tasks-feedback', 'Nenhuma tarefa de telemetria ativa listada.');
+        return;
+      }
+      for (const t of tasks.filter((x) => x.classification === 'telemetry')) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        const info = document.createElement('span');
+        info.className = 'vh-kv-key';
+        info.textContent = `${t.name} (${t.status})`;
+        const actions = document.createElement('span');
+        actions.className = 'vh-actions';
+        for (const act of [
+          { en: false, label: 'Desativar' },
+          { en: true, label: 'Ativar' },
+        ]) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+          btn.textContent = act.label;
+          btn.addEventListener('click', () => handleSetTask(t.name, act.en));
+          actions.appendChild(btn);
+        }
+        row.appendChild(info);
+        row.appendChild(actions);
+        container.appendChild(row);
+      }
+      const telCount = (res.summary && res.summary.telemetry) || 0;
+      setText('opt-tasks-feedback', `${telCount} tarefa(s) de telemetria encontrada(s).`);
+    } catch (err) {
+      setText('opt-tasks-feedback', `Erro ao listar tarefas: ${err}`);
+    }
+  }
+
+  async function handleSetTask(taskName, enabled) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.set_scheduled_task_enabled !== 'function') return;
+    const dryRun = Boolean(byId('chk-opt-dryrun') && byId('chk-opt-dryrun').checked);
+    try {
+      const res = await api.set_scheduled_task_enabled(taskName, enabled, dryRun);
+      if (res && res.ok) {
+        setText('opt-tasks-feedback', `${dryRun ? 'Simulação OK' : 'Alterado'}: ${taskName} → ${enabled ? 'Ativada' : 'Desativada'}.`);
+        if (!dryRun) await loadScheduledTasks();
+      } else {
+        setText('opt-tasks-feedback', (res && res.error) || 'Não foi possível alterar a tarefa.');
+      }
+    } catch (err) {
+      setText('opt-tasks-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function loadAppxPackages() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_appx_packages !== 'function') return;
+    const container = byId('opt-appx-list');
+    if (!container) return;
+    try {
+      const res = await api.list_appx_packages();
+      const pkgs = Array.isArray(res && res.packages) ? res.packages : [];
+      const candidates = pkgs.filter((p) => p.classification === 'candidate');
+      container.textContent = '';
+      if (!candidates.length) {
+        const s = res.summary || {};
+        setText('opt-appx-feedback', `Nenhum app candidato restante (${s.protected ?? 0} protegidos mantidos).`);
+        return;
+      }
+      for (const p of candidates) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        const info = document.createElement('span');
+        info.className = 'vh-kv-key';
+        info.textContent = p.name;
+        info.title = p.package_full_name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+        btn.textContent = 'Remover';
+        btn.addEventListener('click', () => handleRemoveAppx(p.package_full_name, p.name));
+        row.appendChild(info);
+        row.appendChild(btn);
+        container.appendChild(row);
+      }
+      setText('opt-appx-feedback', `${candidates.length} app(s) candidato(s) seguro(s) encontrado(s).`);
+    } catch (err) {
+      setText('opt-appx-feedback', `Erro ao listar apps: ${err}`);
+    }
+  }
+
+  async function handleRemoveAppx(fullName, displayName) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.remove_appx_package !== 'function') return;
+    const dryRun = Boolean(byId('chk-opt-dryrun') && byId('chk-opt-dryrun').checked);
+    try {
+      const res = await api.remove_appx_package(fullName, dryRun);
+      if (res && res.ok) {
+        setText('opt-appx-feedback', dryRun ? `Simulação OK: removeria ${displayName}.` : `Removido: ${displayName}.`);
+        if (!dryRun) await loadAppxPackages();
+      } else {
+        setText('opt-appx-feedback', (res && res.error) || 'Não foi possível remover este app.');
+      }
+    } catch (err) {
+      setText('opt-appx-feedback', `Erro: ${err}`);
+    }
+  }
+
   async function loadMsiDevices() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.list_msi_devices !== 'function') return;
@@ -545,10 +864,21 @@
         k.textContent = `[${d.device_class.toUpperCase()}] ${d.name}`;
         k.title = d.hw_id || '';
         const v = document.createElement('span');
-        v.className = 'vh-kv-val';
-        v.textContent = d.msi_enabled === true
+        v.className = 'vh-actions';
+        const statusTxt = document.createElement('span');
+        statusTxt.className = 'vh-kv-val';
+        statusTxt.textContent = d.msi_enabled === true
           ? 'MSI Ativo'
           : (d.msi_enabled === false ? 'MSI Desativado' : 'Sem propriedade MSI');
+        v.appendChild(statusTxt);
+        if (d.msi_property_present) {
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'vh-btn vh-btn-secondary vh-row-btn';
+          toggle.textContent = d.msi_enabled ? 'Desativar MSI' : 'Ativar MSI';
+          toggle.addEventListener('click', () => handleToggleMsi(d));
+          v.appendChild(toggle);
+        }
         row.appendChild(k);
         row.appendChild(v);
         container.appendChild(row);
@@ -558,21 +888,141 @@
     }
   }
 
+  async function handleReinstallEdge() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.reinstall_edge_browser !== 'function') return;
+    setText('opt-rb-feedback', 'Reinstalando navegador Microsoft Edge via WinGet...');
+    try {
+      const res = await api.reinstall_edge_browser(false);
+      setText('opt-rb-feedback', res && res.ok ? 'Microsoft Edge reinstalado!' : ((res && res.error) || 'Falha ao reinstalar Edge.'));
+      await loadEdgeStatus();
+    } catch (err) {
+      setText('opt-rb-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function handleExportAudit() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.export_audit_report !== 'function') return;
+    try {
+      const res = await api.export_audit_report();
+      setText('opt-rb-feedback', res && res.ok ? `Relatório salvo em: ${res.path}` : 'Não foi possível exportar o relatório.');
+    } catch (err) {
+      setText('opt-rb-feedback', `Erro ao exportar: ${err}`);
+    }
+  }
+
+  async function handleToggleMsi(dev) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.set_msi_supported !== 'function') return;
+    try {
+      const res = await api.set_msi_supported(dev.hw_id, dev.instance_id, !dev.msi_enabled);
+      setText(
+        'opt-ps-feedback',
+        res && res.ok ? `MSI atualizado para ${dev.name} (reinicie para aplicar).` : ((res && res.error) || 'Falha ao alterar MSI.'),
+      );
+      await loadMsiDevices();
+      await loadRollbackSessions();
+    } catch (err) {
+      setText('opt-ps-feedback', `Erro MSI: ${err}`);
+    }
+  }
+
+  async function loadWindowsUpdateStatus() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_windows_update_pause_status !== 'function') return;
+    try {
+      const st = await api.get_windows_update_pause_status();
+      setText('opt-wu-status', st && st.paused ? `Windows Update: pausado até ${st.expiry}` : 'Windows Update: ativo (padrão)');
+    } catch (_) {
+      // Silencioso
+    }
+  }
+
+  async function handlePauseUpdates() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.pause_windows_updates !== 'function') return;
+    const res = await api.pause_windows_updates(35);
+    setText('opt-rb-feedback', res && res.ok ? `Updates pausados até ${res.expiry}.` : ((res && res.error) || 'Falha ao pausar updates.'));
+    await loadWindowsUpdateStatus();
+  }
+
+  async function handleResumeUpdates() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.resume_windows_updates !== 'function') return;
+    const res = await api.resume_windows_updates();
+    setText('opt-rb-feedback', res && res.ok ? 'Windows Update retomado.' : ((res && res.error) || 'Falha ao retomar updates.'));
+    await loadWindowsUpdateStatus();
+  }
+
+  async function handleExportPreset() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.export_preset_json !== 'function') return;
+    const preset = {
+      schema_version: 1,
+      disable_edge_bg: Boolean(byId('chk-opt-edge') && byId('chk-opt-edge').checked),
+      remove_edge: Boolean(byId('chk-opt-remove-edge') && byId('chk-opt-remove-edge').checked),
+      deep_cleanup: Boolean(byId('chk-opt-deep') && byId('chk-opt-deep').checked),
+      create_restore_point: Boolean(byId('chk-opt-rp') && byId('chk-opt-rp').checked),
+      browser_id: selectedBrowserId,
+    };
+    const res = await api.export_preset_json(preset);
+    setText('opt-rb-feedback', res && res.ok ? `Preset salvo em: ${res.path}` : 'Falha ao exportar preset.');
+  }
+
+  async function handleImportPreset() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.import_preset_json !== 'function') return;
+    const res = await api.import_preset_json();
+    if (res && res.ok && res.preset) {
+      const p = res.preset;
+      if (byId('chk-opt-edge') && typeof p.disable_edge_bg === 'boolean') byId('chk-opt-edge').checked = p.disable_edge_bg;
+      if (byId('chk-opt-remove-edge') && typeof p.remove_edge === 'boolean' && !byId('chk-opt-remove-edge').disabled) byId('chk-opt-remove-edge').checked = p.remove_edge;
+      if (byId('chk-opt-deep') && typeof p.deep_cleanup === 'boolean') byId('chk-opt-deep').checked = p.deep_cleanup;
+      if (byId('chk-opt-rp') && typeof p.create_restore_point === 'boolean') byId('chk-opt-rp').checked = p.create_restore_point;
+      if (typeof p.browser_id === 'string') {
+        selectedBrowserId = p.browser_id;
+        await loadBrowserPicker();
+      }
+      setText('opt-rb-feedback', `Preset importado de: ${res.path}`);
+    } else {
+      setText('opt-rb-feedback', (res && res.error) || 'Nenhum preset encontrado.');
+    }
+  }
+
   function bindEvents() {
-    const btn = byId('btn-run-dryrun');
     const btnApply = byId('btn-apply-opt');
+    const btnWizCancel = byId('btn-wiz-cancel');
+    const btnWizNext = byId('btn-wiz-next');
+    const btnWizBack = byId('btn-wiz-back');
+    const btnWizConfirm = byId('btn-wiz-confirm');
     const btnRestart = byId('btn-opt-restart');
     const btnRp = byId('btn-create-rp');
     const btnRefreshRb = byId('btn-refresh-rb');
+    const btnReinstallEdge = byId('btn-reinstall-edge');
+    const btnExportAudit = byId('btn-export-audit');
+    const btnExportPreset = byId('btn-export-preset');
+    const btnImportPreset = byId('btn-import-preset');
+    const btnWuPause = byId('btn-wu-pause');
+    const btnWuResume = byId('btn-wu-resume');
     const btnRefreshSvc = byId('btn-refresh-svc');
     const btnRetrim = byId('btn-run-retrim');
     const btnRefreshPs = byId('btn-refresh-ps');
 
-    if (btn) btn.addEventListener('click', handleDryRun);
-    if (btnApply) btnApply.addEventListener('click', handleApplyOptimization);
+    if (btnApply) btnApply.addEventListener('click', openWizard);
+    if (btnWizCancel) btnWizCancel.addEventListener('click', closeWizard);
+    if (btnWizNext) btnWizNext.addEventListener('click', () => goWizardStep(2));
+    if (btnWizBack) btnWizBack.addEventListener('click', () => goWizardStep(1));
+    if (btnWizConfirm) btnWizConfirm.addEventListener('click', handleApplyOptimization);
     if (btnRestart) btnRestart.addEventListener('click', handleRestartComputer);
     if (btnRp) btnRp.addEventListener('click', handleCreateRestorePoint);
     if (btnRefreshRb) btnRefreshRb.addEventListener('click', loadRollbackSessions);
+    if (btnReinstallEdge) btnReinstallEdge.addEventListener('click', handleReinstallEdge);
+    if (btnExportAudit) btnExportAudit.addEventListener('click', handleExportAudit);
+    if (btnExportPreset) btnExportPreset.addEventListener('click', handleExportPreset);
+    if (btnImportPreset) btnImportPreset.addEventListener('click', handleImportPreset);
+    if (btnWuPause) btnWuPause.addEventListener('click', handlePauseUpdates);
+    if (btnWuResume) btnWuResume.addEventListener('click', handleResumeUpdates);
     if (btnRefreshSvc) btnRefreshSvc.addEventListener('click', loadManagedServices);
     if (btnRetrim) btnRetrim.addEventListener('click', handleRunRetrim);
     if (btnRefreshPs) btnRefreshPs.addEventListener('click', loadPowerAndStorage);

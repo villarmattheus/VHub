@@ -1,4 +1,4 @@
-"""Sistema de logs rotativos do VHub em %APPDATA%\VHub\logs\."""
+r"""Sistema de logs rotativos do VHub em %APPDATA%\VHub\logs\."""
 
 from __future__ import annotations
 

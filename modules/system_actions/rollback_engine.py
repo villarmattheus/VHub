@@ -19,7 +19,7 @@ logger = logging.getLogger("vhub.system_actions.rollback_engine")
 
 from modules.system_actions.runner import run_silent
 
-SUPPORTED_CATEGORIES = ("registry", "service", "power_plan")
+SUPPORTED_CATEGORIES = ("registry", "service", "power_plan", "task", "hibernation")
 
 
 class RollbackEngine:
@@ -121,6 +121,33 @@ class RollbackEngine:
             return False
 
         prev = json.loads(raw_prev)
+
+        if category == "hibernation":
+            if not is_admin():
+                logger.warning("Sem privilégio de Administrador para reverter hibernação.")
+                return False
+            prev_enabled = prev.get("enabled")
+            if not isinstance(prev_enabled, bool):
+                return False
+            flag = "on" if prev_enabled else "off"
+            res = run_silent(["powercfg.exe", "/h", flag], timeout=15.0)
+            if res.ok:
+                logger.info("Rollback restaurou hibernação: %s", flag)
+            return res.ok
+
+        if category == "task":
+            if not is_admin():
+                logger.warning("Sem privilégio de Administrador para reverter tarefa agendada.")
+                return False
+            task_name = str(prev.get("task_name") or "").strip()
+            prev_enabled = prev.get("enabled")
+            if not task_name or not isinstance(prev_enabled, bool):
+                return False
+            flag = "/enable" if prev_enabled else "/disable"
+            res = run_silent(["schtasks.exe", "/change", "/tn", task_name, flag], timeout=15.0)
+            if res.ok:
+                logger.info("Rollback restaurou tarefa %s -> %s", task_name, flag)
+            return res.ok
 
         if category == "power_plan":
             if not is_admin():

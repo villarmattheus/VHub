@@ -14,7 +14,7 @@ SKINS_DIR = UI_DIR / "skins"
 
 
 def get_app_data_dir() -> Path:
-    """Retorna %APPDATA%\VHub (criando a pasta se ainda não existir)."""
+    r"""Retorna %APPDATA%\VHub (criando a pasta se ainda não existir)."""
     base = os.environ.get("APPDATA")
     if base:
         data_dir = Path(base) / APP_NAME

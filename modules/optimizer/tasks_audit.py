@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import logging
 import sys
+import uuid
 from typing import Any
 
 from core.privileges import is_admin
+from modules.optimizer_db import RollbackStore
 from modules.system_actions import run_silent
 
 logger = logging.getLogger("vhub.optimizer.tasks_audit")
@@ -94,8 +97,13 @@ def list_scheduled_tasks(only_relevant: bool = True) -> dict[str, Any]:
     }
 
 
-def set_scheduled_task_enabled(task_name: str, enabled: bool, dry_run: bool = True) -> dict[str, Any]:
-    """Ativa/desativa uma tarefa de telemetria (bloqueia tarefas protegidas)."""
+def set_scheduled_task_enabled(
+    task_name: str,
+    enabled: bool,
+    dry_run: bool = True,
+    rollback_store: RollbackStore | None = None,
+) -> dict[str, Any]:
+    """Ativa/desativa uma tarefa de telemetria (bloqueia tarefas protegidas) com backup SQLite."""
     if _classify_task(task_name) == "protected" and not enabled:
         return {"ok": False, "error": "Tarefa protegida de segurança/manutenção não pode ser desativada."}
     if dry_run:
@@ -104,4 +112,14 @@ def set_scheduled_task_enabled(task_name: str, enabled: bool, dry_run: bool = Tr
         return {"ok": False, "error": "Alterar tarefas agendadas exige privilégio de Administrador."}
     flag = "/enable" if enabled else "/disable"
     res = run_silent(["schtasks.exe", "/change", "/tn", task_name, flag], timeout=15.0)
+    if res.ok and rollback_store is not None:
+        session_id = f"task-{uuid.uuid4().hex[:8]}"
+        rollback_store.record_change(
+            session_id=session_id,
+            category="task",
+            target=f"TASK:{task_name}",
+            previous_value=json.dumps({"task_name": task_name, "enabled": not enabled}, ensure_ascii=False),
+            applied_value=json.dumps({"task_name": task_name, "enabled": bool(enabled)}, ensure_ascii=False),
+            dry_run=False,
+        )
     return res.to_dict()

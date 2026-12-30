@@ -110,12 +110,27 @@ def get_hibernation_status() -> dict[str, Any]:
     }
 
 
-def set_hibernation(enabled: bool, dry_run: bool = True) -> dict[str, Any]:
-    """Ativa ou desativa a hibernação via powercfg /h on|off."""
+def set_hibernation(
+    enabled: bool,
+    dry_run: bool = True,
+    rollback_store: RollbackStore | None = None,
+) -> dict[str, Any]:
+    """Ativa ou desativa a hibernação via powercfg /h on|off com backup no SQLite."""
     if not dry_run and not is_admin():
         return {"ok": False, "error": "Alterar hibernação exige privilégio de Administrador."}
     flag = "on" if enabled else "off"
     if dry_run:
         return {"ok": True, "dry_run": True, "target": f"powercfg /h {flag}"}
+    prev_enabled = get_hibernation_status().get("enabled")
     res = run_silent(["powercfg.exe", "/h", flag], timeout=15.0)
+    if res.ok and rollback_store is not None and isinstance(prev_enabled, bool):
+        session_id = f"hib-{uuid.uuid4().hex[:8]}"
+        rollback_store.record_change(
+            session_id=session_id,
+            category="hibernation",
+            target="HIBERNATION",
+            previous_value=json.dumps({"enabled": prev_enabled}, ensure_ascii=False),
+            applied_value=json.dumps({"enabled": bool(enabled)}, ensure_ascii=False),
+            dry_run=False,
+        )
     return res.to_dict()
