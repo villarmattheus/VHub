@@ -30,15 +30,23 @@ def launch_optimizer_elevated() -> dict[str, object]:
     if sys.platform != "win32":
         return {"ok": False, "error": "Elevação UAC disponível apenas no Windows."}
 
-    main_script = Path(PROJECT_ROOT) / "main.py"
-    if not main_script.exists():
-        return {"ok": False, "error": "Arquivo main.py não encontrado."}
+    if getattr(sys, "frozen", False):
+        # Executável empacotado (ex.: PyInstaller): eleva o próprio .exe com --optimizer
+        exe_path = Path(sys.executable)
+        executable = str(exe_path)
+        params = "--optimizer"
+        work_dir = str(exe_path.parent)
+    else:
+        main_script = Path(PROJECT_ROOT) / "main.py"
+        if not main_script.exists():
+            return {"ok": False, "error": "Arquivo main.py não encontrado."}
 
-    # Usa pythonw.exe se existir ao lado do python.exe para evitar abrir console preto extra
-    python_exe = Path(sys.executable)
-    pythonw_exe = python_exe.with_name("pythonw.exe")
-    executable = str(pythonw_exe if pythonw_exe.exists() else python_exe)
-    params = f'"{main_script}" --optimizer'
+        # Usa pythonw.exe se existir ao lado do python.exe para evitar abrir console preto extra
+        python_exe = Path(sys.executable)
+        pythonw_exe = python_exe.with_name("pythonw.exe")
+        executable = str(pythonw_exe if pythonw_exe.exists() else python_exe)
+        params = f'"{main_script}" --optimizer'
+        work_dir = str(PROJECT_ROOT)
 
     try:
         shell32 = ctypes.WinDLL("shell32", use_last_error=True)
@@ -57,7 +65,7 @@ def launch_optimizer_elevated() -> dict[str, object]:
             "runas",
             executable,
             params,
-            str(PROJECT_ROOT),
+            work_dir,
             1,
         )
         # ShellExecuteW retorna > 32 em caso de sucesso

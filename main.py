@@ -34,6 +34,12 @@ def run_hub() -> int:
     logger = setup_logging(mode="hub")
     lock = SingleInstanceLock("VHub_Main_Instance")
     if not lock.acquire():
+        if lock.acquire_failed:
+            _show_native_alert(
+                "VHub — Erro de Inicialização",
+                f"Não foi possível criar a trava de instância única (erro {lock.last_error}).",
+            )
+            return 1
         _show_native_alert("VHub", "O VHub já está aberto no seu computador.")
         return 0
 
@@ -82,13 +88,20 @@ def run_optimizer() -> int:
 
     lock = SingleInstanceLock("VHub_Optimizer_Instance")
     if not lock.acquire():
+        if lock.acquire_failed:
+            _show_native_alert(
+                "VHub — Otimização",
+                f"Não foi possível criar a trava de instância única (erro {lock.last_error}).",
+            )
+            return 1
         _show_native_alert("VHub — Otimização", "A janela de Otimização já está aberta.")
         return 0
 
     lifecycle = LifecycleManager()
+    # Registra o lock antes do banco: no shutdown LIFO o SQLite fecha antes de liberar o mutex.
+    lifecycle.register_cleanup(lock.release)
     rollback_store = RollbackStore()
     lifecycle.register_cleanup(rollback_store.close)
-    lifecycle.register_cleanup(lock.release)
 
     config = ConfigManager()
     opt_api = OptimizerAPI(config=config, rollback_store=rollback_store)

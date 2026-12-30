@@ -1,11 +1,10 @@
-﻿"""Gerenciador Central de Música do VHub (exclusividade + polling + cache de capa CSP-safe)."""
+"""Gerenciador Central de Música do VHub (exclusividade + polling + cache de capa CSP-safe)."""
 
 from __future__ import annotations
 
 import base64
 import logging
 import threading
-import time
 from typing import Any
 from urllib.request import Request, urlopen
 
@@ -50,22 +49,34 @@ class MusicManager:
             if target is None:
                 return {"ok": False, "error": f"Provedor desconhecido: {provider_id}"}
 
-            for pid, prov in self._providers.items():
-                if pid != provider_id and prov.is_open():
-                    logger.info("Exclusividade: encerrando %s para priorizar %s.", pid, provider_id)
-                    prov.close()
-
+            to_close = [
+                (pid, prov)
+                for pid, prov in self._providers.items()
+                if pid != provider_id and prov.is_open()
+            ]
             self._active_id = provider_id
 
+        # Fecha outros provedores fora do lock para evitar deadlock caso
+        # o fechamento da janela dispare _on_provider_closed sincronamente.
+        for pid, prov in to_close:
+            logger.info("Exclusividade: encerrando %s para priorizar %s.", pid, provider_id)
+            try:
+                prov.close()
+            except Exception as exc:
+                logger.warning("Erro ao encerrar provedor %s: %s", pid, exc)
+
         res = target.open_or_focus(on_closed_callback=self._on_provider_closed)
-        if res.get("ok"):
-            with self._lock:
-                self._state = TrackState(
-                    provider=provider_id,
-                    connected=True,
-                    title=f"Abrindo {target.display_name}...",
-                    artist="Conectando ao Web Player",
-                )
+        with self._lock:
+            if res.get("ok"):
+                if self._active_id == provider_id:
+                    self._state = TrackState(
+                        provider=provider_id,
+                        connected=True,
+                        title=f"Abrindo {target.display_name}...",
+                        artist="Conectando ao Web Player",
+                    )
+            elif self._active_id == provider_id:
+                self._active_id = None
         return res
 
     def close_active(self) -> dict[str, Any]:
@@ -121,7 +132,7 @@ class MusicManager:
                     with self._lock:
                         if self._active_id == prov.provider_id:
                             self._state = new_state
-            time.sleep(0.6)
+            self._stop_event.wait(0.6)
 
     def get_state(self) -> dict[str, Any]:
         with self._lock:
@@ -162,9 +173,14 @@ class MusicManager:
         with self._lock:
             provs = list(self._providers.values())
             self._active_id = None
+            self._state = TrackState()
         for prov in provs:
             try:
                 prov.close()
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Erro ao fechar provedor %s no shutdown: %s", prov.provider_id, exc)
+        if self._thread.is_alive() and threading.current_thread() is not self._thread:
+            self._thread.join(timeout=2.0)
+            if self._thread.is_alive():
+                logger.warning("Thread de monitoramento de música não finalizou dentro do tempo limite.")
         logger.info("MusicManager encerrado com segurança.")

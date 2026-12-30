@@ -17,8 +17,12 @@ class SingleInstanceLock:
     def __init__(self, name: str) -> None:
         self._name = f"Local\\{name}"
         self._handle: int | None = None
+        self.last_error: int = 0
+        self.acquire_failed: bool = False
 
     def acquire(self) -> bool:
+        self.last_error = 0
+        self.acquire_failed = False
         if sys.platform != "win32":
             return True
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -30,9 +34,12 @@ class SingleInstanceLock:
         handle = kernel32.CreateMutexW(None, False, self._name)
         last_error = ctypes.get_last_error()
         if not handle:
-            logger.warning("Não foi possível criar mutex %s (erro=%s)", self._name, last_error)
-            return True
+            self.last_error = last_error
+            self.acquire_failed = True
+            logger.error("Falha segura ao criar mutex %s (erro=%s)", self._name, last_error)
+            return False
         if last_error == ERROR_ALREADY_EXISTS:
+            self.last_error = last_error
             kernel32.CloseHandle(handle)
             logger.info("Instância já está aberta para %s", self._name)
             return False

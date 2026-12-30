@@ -8,3 +8,8 @@ Este projeto utiliza bibliotecas Open Source sob suas respectivas licenças:
 
 2. psutil (https://github.com/giampaolo/psutil)
    Licença: BSD 3-Clause License
+
+Observação sobre fontes locais:
+- Os arquivos da fonte Spotify Mix presentes em `ui/assets/fonts/` pertencem
+  aos seus respectivos detentores de direitos. Verifique os termos de uso e
+  distribuição antes de publicar ou redistribuir o projeto.
