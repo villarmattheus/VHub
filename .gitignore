@@ -23,3 +23,6 @@ settings.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Atalho local (fica apenas neste PC)
+Salvar_GitHub.bat
