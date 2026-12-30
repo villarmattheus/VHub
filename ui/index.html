@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="components/player/skins/default.css">
   <link rel="stylesheet" href="components/player/skins/spotify.css">
   <link rel="stylesheet" href="components/floating-button/floating-button.css">
+  <link rel="stylesheet" href="components/weather/weather.css">
 </head>
 <body>
   <div class="vh-shell">
@@ -78,7 +79,19 @@
     <path d="M5 12h14"/>
   </svg>
 </button>
+<div class="vh-weather-wrap">
+  <button type="button" class="vh-weather-chip" id="vh-weather-chip" title="Clima global">
+    <span class="vh-weather-temp" id="vh-weather-temp">26°C</span>
+    <span class="vh-weather-city" id="vh-weather-city">Resende</span>
+  </button>
+
+  <div class="vh-weather-popover" id="vh-weather-popover" hidden>
+    <div class="vh-weather-title">Clima Global</div>
+    <input type="text" class="vh-weather-input" id="vh-weather-search" placeholder="Buscar qualquer cidade do mundo...">
+  </div>
+</div>
 
   <script src="js/hub_boot.js"></script>
+  <script src="components/weather/weather.js"></script>
 </body>
 </html>

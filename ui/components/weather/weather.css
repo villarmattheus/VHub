@@ -1,1 +1,71 @@
-﻿.vh-weather-wrap{position:relative}.vh-weather-chip{height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);display:inline-flex;align-items:center;gap:8px;cursor:pointer}.vh-weather-popover{position:absolute;top:42px;right:0;width:320px;background:var(--card);border:1px solid var(--border-strong);border-radius:8px;padding:12px;z-index:50}
+﻿/* VHub — Widget de Clima Global isolado (zero !important, CSP-safe) */
+.vh-weather-wrap {
+  position: fixed;
+  top: 14px;
+  right: 24px;
+  z-index: 65;
+}
+
+.vh-weather-chip {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-btn, 6px);
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
+  background: var(--card, #131a24);
+  color: var(--text, #f1f5f9);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.vh-weather-chip:hover {
+  background: var(--card-hover, #192230);
+  border-color: var(--accent, #38bdf8);
+}
+
+.vh-weather-temp {
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  color: var(--accent, #38bdf8);
+}
+
+.vh-weather-city {
+  color: var(--muted, #8b9bb4);
+}
+
+.vh-weather-popover {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  width: 300px;
+  background: var(--card, #131a24);
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.16));
+  border-radius: var(--radius-card, 8px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vh-weather-popover[hidden] {
+  display: none;
+}
+
+.vh-weather-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text, #f1f5f9);
+}
+
+.vh-weather-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-btn, 6px);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  background: var(--bg, #0b0f14);
+  color: var(--text, #f1f5f9);
+  font-size: 12.5px;
+}
