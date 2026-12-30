@@ -24,7 +24,9 @@
         </div>
 
         <nav class="vh-nav">
-          <button type="button" class="vh-nav-item" data-active="true">Início</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-home" data-view-target="home" data-active="true">Início</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-cleanup" data-view-target="cleanup" data-active="false">Limpeza</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-startup" data-view-target="startup" data-active="false">Inicialização</button>
           <button type="button" class="vh-nav-item" id="btn-nav-optimizer">Otimização (Admin)</button>
         </nav>
       </aside>
@@ -38,62 +40,94 @@
           <span class="vh-badge" id="badge-privilege">Verificando...</span>
         </header>
 
-        <section class="vh-hw-grid" aria-label="Monitoramento de hardware">
-          <article class="vh-card vh-hw-card">
-            <div class="vh-hw-label">CPU</div>
-            <div class="vh-hw-value" id="hw-cpu-pct">--%</div>
-            <div class="vh-hw-meta" id="hw-cpu-name">Detectando...</div>
-          </article>
-          <article class="vh-card vh-hw-card">
-            <div class="vh-hw-label">GPU</div>
-            <div class="vh-hw-value" id="hw-gpu-pct">--%</div>
-            <div class="vh-hw-meta" id="hw-gpu-name">Detectando...</div>
-          </article>
-          <article class="vh-card vh-hw-card">
-            <div class="vh-hw-label">RAM</div>
-            <div class="vh-hw-value" id="hw-ram-pct">--%</div>
-            <div class="vh-hw-meta" id="hw-ram-meta">-- / -- GB</div>
-          </article>
-          <article class="vh-card vh-hw-card">
-            <div class="vh-hw-label">SSD / Disco</div>
-            <div class="vh-hw-value" id="hw-ssd-pct">--%</div>
-            <div class="vh-hw-meta" id="hw-ssd-meta">-- livres</div>
-          </article>
-        </section>
+        <div class="vh-view" id="view-home">
+          <section class="vh-hw-grid" aria-label="Monitoramento de hardware">
+            <article class="vh-card vh-hw-card">
+              <div class="vh-hw-label">CPU</div>
+              <div class="vh-hw-value" id="hw-cpu-pct">--%</div>
+              <div class="vh-hw-meta" id="hw-cpu-name">Detectando...</div>
+            </article>
+            <article class="vh-card vh-hw-card">
+              <div class="vh-hw-label">GPU</div>
+              <div class="vh-hw-value" id="hw-gpu-pct">--%</div>
+              <div class="vh-hw-meta" id="hw-gpu-name">Detectando...</div>
+            </article>
+            <article class="vh-card vh-hw-card">
+              <div class="vh-hw-label">RAM</div>
+              <div class="vh-hw-value" id="hw-ram-pct">--%</div>
+              <div class="vh-hw-meta" id="hw-ram-meta">-- / -- GB</div>
+            </article>
+            <article class="vh-card vh-hw-card">
+              <div class="vh-hw-label">SSD / Disco</div>
+              <div class="vh-hw-value" id="hw-ssd-pct">--%</div>
+              <div class="vh-hw-meta" id="hw-ssd-meta">-- livres</div>
+            </article>
+          </section>
 
-        <section class="vh-grid">
+          <section class="vh-grid">
+            <article class="vh-card">
+              <h2>Diagnóstico do Ambiente</h2>
+              <p>Verificação automática executada na inicialização.</p>
+              <div class="vh-kv-list">
+                <div class="vh-kv"><span class="vh-kv-key">Sistema</span><span class="vh-kv-val" id="env-os">--</span></div>
+                <div class="vh-kv"><span class="vh-kv-key">Tempo ligado</span><span class="vh-kv-val" id="diag-uptime">--</span></div>
+                <div class="vh-kv"><span class="vh-kv-key">Python</span><span class="vh-kv-val" id="env-python">--</span></div>
+                <div class="vh-kv"><span class="vh-kv-key">Winget Oficial</span><span class="vh-kv-val" id="env-winget">--</span></div>
+                <div class="vh-kv"><span class="vh-kv-key">Pasta de Dados</span><span class="vh-kv-val" id="env-data">--</span></div>
+              </div>
+              <div class="vh-actions">
+                <button type="button" class="vh-btn vh-btn-secondary" id="btn-rescan-pc">Reescanear PC</button>
+              </div>
+            </article>
+
+            <article class="vh-card">
+              <h2>Saúde e Top Processos (RAM)</h2>
+              <div class="vh-kv-list" id="diag-recommendations">
+                <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Analisando...</span></div>
+              </div>
+              <div class="vh-kv-list" id="diag-top-processes"></div>
+            </article>
+
+            <article class="vh-card vh-span-2">
+              <h2>Teste das Duas Janelas (Isolamento UAC)</h2>
+              <p>O VHub principal roda sem Administrador. Clique abaixo para abrir a janela dedicada de Otimização com elevação UAC.</p>
+              <div class="vh-actions">
+                <button type="button" class="vh-btn" id="btn-open-optimizer">Abrir Janela de Otimização (Admin)</button>
+              </div>
+              <div class="vh-feedback" id="hub-feedback"></div>
+            </article>
+          </section>
+        </div>
+
+        <div class="vh-view" id="view-cleanup" hidden>
           <article class="vh-card">
-            <h2>Diagnóstico do Ambiente</h2>
-            <p>Verificação automática executada na inicialização.</p>
-            <div class="vh-kv-list">
-              <div class="vh-kv"><span class="vh-kv-key">Sistema</span><span class="vh-kv-val" id="env-os">--</span></div>
-              <div class="vh-kv"><span class="vh-kv-key">Tempo ligado</span><span class="vh-kv-val" id="diag-uptime">--</span></div>
-              <div class="vh-kv"><span class="vh-kv-key">Python</span><span class="vh-kv-val" id="env-python">--</span></div>
-              <div class="vh-kv"><span class="vh-kv-key">Winget Oficial</span><span class="vh-kv-val" id="env-winget">--</span></div>
-              <div class="vh-kv"><span class="vh-kv-key">Pasta de Dados</span><span class="vh-kv-val" id="env-data">--</span></div>
-            </div>
+            <h2>Limpeza Inteligente</h2>
+            <p>Analisa e limpa arquivos temporários seguros e a Lixeira, ignorando automaticamente arquivos em uso.</p>
             <div class="vh-actions">
-              <button type="button" class="vh-btn vh-btn-secondary" id="btn-rescan-pc">Reescanear PC</button>
+              <button type="button" class="vh-btn vh-btn-secondary" id="btn-cleanup-scan">Analisar Espaço</button>
+              <button type="button" class="vh-btn vh-btn-secondary" id="btn-cleanup-dryrun">Simular Limpeza</button>
+              <button type="button" class="vh-btn" id="btn-cleanup-run">Limpar Selecionados</button>
             </div>
+            <div class="vh-kv-list" id="cleanup-list">
+              <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Clique em "Analisar Espaço"</span></div>
+            </div>
+            <div class="vh-feedback" id="cleanup-feedback"></div>
           </article>
+        </div>
 
+        <div class="vh-view" id="view-startup" hidden>
           <article class="vh-card">
-            <h2>Saúde e Top Processos (RAM)</h2>
-            <div class="vh-kv-list" id="diag-recommendations">
-              <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Analisando...</span></div>
-            </div>
-            <div class="vh-kv-list" id="diag-top-processes"></div>
-          </article>
-
-          <article class="vh-card vh-span-2">
-            <h2>Teste das Duas Janelas (Isolamento UAC)</h2>
-            <p>O VHub principal roda sem Administrador. Clique abaixo para abrir a janela dedicada de Otimização com elevação UAC.</p>
+            <h2>Gerenciador de Inicialização</h2>
+            <p>Ative ou desative programas que iniciam com o Windows (mesmo padrão do Gerenciador de Tarefas — não desinstala nenhum app).</p>
             <div class="vh-actions">
-              <button type="button" class="vh-btn" id="btn-open-optimizer">Abrir Janela de Otimização (Admin)</button>
+              <button type="button" class="vh-btn vh-btn-secondary" id="btn-startup-refresh">Atualizar Lista</button>
             </div>
-            <div class="vh-feedback" id="hub-feedback"></div>
+            <div class="vh-kv-list" id="startup-list">
+              <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Clique em "Atualizar Lista"</span></div>
+            </div>
+            <div class="vh-feedback" id="startup-feedback"></div>
           </article>
-        </section>
+        </div>
       </main>
     </div>
   </div>
@@ -203,7 +237,7 @@
     </svg>
   </button>
 
-  <div class="vh-weather-wrap">
+  <div class="vh-weather-wrap" hidden>
     <button type="button" class="vh-weather-chip" id="vh-weather-chip" title="Clima global">
       <span class="vh-weather-temp" id="vh-weather-temp">26°C</span>
       <span class="vh-weather-city" id="vh-weather-city">Resende</span>

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from modules.cleaner import clean_targets, scan_cleanup_targets
 from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
+from modules.startup import list_startup_items, set_startup_item_enabled
 
 from core.config import ConfigManager
 from core.environment import get_environment_report
@@ -42,6 +44,22 @@ class HubAPI:
     def get_diagnostics_summary(self) -> dict[str, Any]:
         """Retorna resumo de saúde, uptime, top processos e recomendações."""
         return get_system_health_summary()
+
+    def scan_cleanup(self) -> dict[str, Any]:
+        """Analisa o espaço seguro que pode ser liberado (somente leitura)."""
+        return scan_cleanup_targets()
+
+    def run_cleanup(self, target_ids: list[str], dry_run: bool = False) -> dict[str, Any]:
+        """Limpa apenas as categorias selecionadas, ignorando arquivos em uso."""
+        return clean_targets(target_ids=target_ids, dry_run=bool(dry_run))
+
+    def list_startup_items(self) -> list[dict[str, Any]]:
+        """Lista programas configurados para iniciar com o Windows."""
+        return list_startup_items()
+
+    def set_startup_enabled(self, scope: str, name: str, enabled: bool) -> dict[str, Any]:
+        """Ativa ou desativa um item de inicialização via StartupApproved."""
+        return set_startup_item_enabled(scope=scope, name=name, enabled=bool(enabled))
 
     def open_optimizer_window(self) -> dict[str, Any]:
         """Dispara o UAC do Windows para abrir a janela separada de Otimização."""

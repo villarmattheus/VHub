@@ -201,15 +201,204 @@
     setText('player-skin-label', `Skin ativa: ${next}`);
   }
 
+  let cleanupTargets = [];
+
+  function switchView(viewName) {
+    const views = ['home', 'cleanup', 'startup'];
+    for (const name of views) {
+      const el = byId(`view-${name}`);
+      if (el) el.hidden = name !== viewName;
+      const nav = byId(`btn-nav-${name}`);
+      if (nav) nav.dataset.active = String(name === viewName);
+    }
+    if (viewName === 'cleanup') handleCleanupScan();
+    if (viewName === 'startup') handleStartupRefresh();
+  }
+
+  function renderCleanupList(data) {
+    const container = byId('cleanup-list');
+    if (!container) return;
+    container.textContent = '';
+    const items = Array.isArray(data && data.items) ? data.items : [];
+    cleanupTargets = items;
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'vh-kv';
+
+      const label = document.createElement('label');
+      label.className = 'vh-check-label';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.cleanupId = item.id;
+      cb.checked = Boolean(item.can_clean && item.size_bytes > 0);
+      cb.disabled = !item.can_clean;
+
+      const text = document.createElement('span');
+      text.textContent = item.requires_admin && !item.can_clean
+        ? `${item.label} (requer Admin)`
+        : item.label;
+
+      label.appendChild(cb);
+      label.appendChild(text);
+
+      const val = document.createElement('span');
+      val.className = 'vh-kv-val';
+      val.textContent = `${item.size_mb ?? 0} MB (${item.file_count ?? 0} itens)`;
+
+      row.appendChild(label);
+      row.appendChild(val);
+      container.appendChild(row);
+    }
+  }
+
+  function getSelectedCleanupIds() {
+    const container = byId('cleanup-list');
+    if (!container) return [];
+    const boxes = container.querySelectorAll('input[type="checkbox"][data-cleanup-id]');
+    const ids = [];
+    for (const box of boxes) {
+      if (box.checked && !box.disabled) ids.push(box.dataset.cleanupId);
+    }
+    return ids;
+  }
+
+  async function handleCleanupScan() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.scan_cleanup !== 'function') return;
+    setText('cleanup-feedback', 'Analisando pastas temporárias e Lixeira...');
+    try {
+      const data = await api.scan_cleanup();
+      renderCleanupList(data);
+      setText('cleanup-feedback', `Total detectado: ${data.total_mb ?? 0} MB.`);
+    } catch (err) {
+      setText('cleanup-feedback', `Erro na análise: ${err}`);
+    }
+  }
+
+  async function handleCleanupRun(dryRun) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.run_cleanup !== 'function') return;
+    const ids = getSelectedCleanupIds();
+    if (!ids.length) {
+      setText('cleanup-feedback', 'Selecione ao menos uma categoria disponível para limpar.');
+      return;
+    }
+    setText('cleanup-feedback', dryRun ? 'Simulando limpeza...' : 'Limpando arquivos selecionados...');
+    try {
+      const res = await api.run_cleanup(ids, Boolean(dryRun));
+      if (res && res.ok) {
+        const freed = Number(res.total_freed_mb ?? 0);
+        const skipped = Number(res.skipped ?? 0);
+        if (!dryRun && freed === 0 && skipped > 0) {
+          setText('cleanup-feedback', `Nada extra pôde ser apagado agora (${skipped} arquivo(s) em uso pelo Windows ou apps abertos).`);
+        } else {
+          const prefix = dryRun ? 'Simulação: seria liberado' : 'Limpeza concluída: liberado';
+          const skipTxt = skipped ? ` (${skipped} em uso ignorados)` : '';
+          setText('cleanup-feedback', `${prefix} ${freed} MB${skipTxt}.`);
+        }
+        if (!dryRun) await handleCleanupScan();
+      } else {
+        setText('cleanup-feedback', (res && res.error) || 'Não foi possível concluir a limpeza.');
+      }
+    } catch (err) {
+      setText('cleanup-feedback', `Erro na limpeza: ${err}`);
+    }
+  }
+
+  function renderStartupList(items) {
+    const container = byId('startup-list');
+    if (!container) return;
+    container.textContent = '';
+
+    if (!Array.isArray(items) || !items.length) {
+      renderKvList('startup-list', [{ key: 'Inicialização', value: 'Nenhum programa encontrado.' }]);
+      return;
+    }
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'vh-kv';
+
+      const info = document.createElement('span');
+      info.className = 'vh-kv-key';
+      const srcTag = item.source_label ? ` [${item.source_label}]` : '';
+      info.textContent = `${item.name}${srcTag}`;
+      info.title = item.command || '';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = item.enabled ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btn.textContent = item.enabled ? 'Ativado' : 'Desativado';
+      btn.disabled = !item.can_toggle;
+      if (!item.can_toggle) {
+        btn.title = 'Requer modo Administrador (HKLM)';
+      } else {
+        btn.addEventListener('click', () => handleToggleStartup(item));
+      }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      container.appendChild(row);
+    }
+  }
+
+  async function handleStartupRefresh() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_startup_items !== 'function') return;
+    setText('startup-feedback', 'Carregando programas de inicialização...');
+    try {
+      const items = await api.list_startup_items();
+      renderStartupList(items);
+      setText('startup-feedback', `${items.length} programa(s) encontrado(s).`);
+    } catch (err) {
+      setText('startup-feedback', `Erro ao listar inicialização: ${err}`);
+    }
+  }
+
+  async function handleToggleStartup(item) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.set_startup_enabled !== 'function') return;
+    const nextState = !item.enabled;
+    try {
+      const targetName = item.registry_name || item.name;
+      const res = await api.set_startup_enabled(item.scope, targetName, nextState);
+      if (res && res.ok) {
+        setText('startup-feedback', `${item.name}: ${nextState ? 'ativado' : 'desativado'} na inicialização.`);
+        await handleStartupRefresh();
+      } else {
+        setText('startup-feedback', (res && res.error) || 'Não foi possível alterar este item.');
+      }
+    } catch (err) {
+      setText('startup-feedback', `Erro ao alterar ${item.name}: ${err}`);
+    }
+  }
+
   function bindEvents() {
     const btnOpt = byId('btn-open-optimizer');
     const btnNavOpt = byId('btn-nav-optimizer');
     const btnSkin = byId('btn-test-player-skin');
     const btnRescan = byId('btn-rescan-pc');
+    const navHome = byId('btn-nav-home');
+    const navCleanup = byId('btn-nav-cleanup');
+    const navStartup = byId('btn-nav-startup');
+    const btnCleanScan = byId('btn-cleanup-scan');
+    const btnCleanDry = byId('btn-cleanup-dryrun');
+    const btnCleanRun = byId('btn-cleanup-run');
+    const btnStartRefresh = byId('btn-startup-refresh');
+
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
     if (btnSkin) btnSkin.addEventListener('click', handleTogglePlayerSkin);
     if (btnRescan) btnRescan.addEventListener('click', handleRescanPc);
+    if (navHome) navHome.addEventListener('click', () => switchView('home'));
+    if (navCleanup) navCleanup.addEventListener('click', () => switchView('cleanup'));
+    if (navStartup) navStartup.addEventListener('click', () => switchView('startup'));
+    if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
+    if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
+    if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));
+    if (btnStartRefresh) btnStartRefresh.addEventListener('click', handleStartupRefresh);
   }
 
   if (document.readyState === 'loading') {
