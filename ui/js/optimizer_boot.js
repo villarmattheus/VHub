@@ -3,7 +3,8 @@
 
   const byId = (id) => document.getElementById(id);
   let booted = false;
-  let activeProfile = 'gamer';
+  let loadedTweaks = [];
+  let selectedBrowserId = 'none';
 
   function setText(id, value) {
     const el = byId(id);
@@ -31,7 +32,9 @@
         badge.dataset.status = info.is_admin ? 'ok' : 'warn';
       }
 
-      await loadOptimizerPlan(activeProfile);
+      await loadOptimizerPlan();
+      await loadEdgeStatus();
+      await loadBrowserPicker();
       await loadRollbackSessions();
       await loadManagedServices();
       await loadPowerAndStorage();
@@ -42,73 +45,112 @@
     }
   }
 
-  function renderProfileButtons(profile) {
-    const map = {
-      balanced: 'btn-prof-balanced',
-      gamer: 'btn-prof-gamer',
-      low_end: 'btn-prof-lowend',
-    };
-    for (const [key, id] of Object.entries(map)) {
-      const btn = byId(id);
-      if (!btn) continue;
-      btn.className = key === profile ? 'vh-btn' : 'vh-btn vh-btn-secondary';
-    }
-  }
-
-  async function loadOptimizerPlan(profile) {
+  async function loadOptimizerPlan() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.get_optimizer_plan !== 'function') return;
-    activeProfile = profile;
-    renderProfileButtons(profile);
     try {
-      const plan = await api.get_optimizer_plan(profile);
-      setText('opt-plan-meta', `Sistema: ${plan.os_family || 'Windows'} • Perfil de hardware: ${plan.pc_tier || '--'}`);
-      const container = byId('opt-tweaks-list');
-      if (!container) return;
-      container.textContent = '';
-
+      const plan = await api.get_optimizer_plan('low_end');
       const tweaks = Array.isArray(plan.tweaks) ? plan.tweaks : [];
+      loadedTweaks = tweaks;
+      const compatible = tweaks.filter((t) => t.compatible !== false);
+
+      setText('opt-wizard-title', `Otimização Máxima — ${plan.os_family || 'Windows'}`);
+      setText(
+        'opt-plan-meta',
+        `Detectado automaticamente: ${plan.os_family || 'Windows'} (${plan.full_build || '--'}). Todos os ajustes compatíveis são aplicados juntos em 1 clique, com backup de reversão.`,
+      );
+      setText('opt-auto-count', `${compatible.length} de ${tweaks.length} ajustes compatíveis`);
+
+      const sec = (plan.capabilities && plan.capabilities.security) || {};
+      const fmtBool = (v) => (v === true ? 'Ativo' : (v === false ? 'Desativado' : '--'));
+      setText(
+        'opt-security-status',
+        `Defender/Update: preservados • Secure Boot: ${fmtBool(sec.secure_boot)} • VBS: ${fmtBool(sec.vbs_configured)} • HVCI: ${fmtBool(sec.hvci_enabled)}`,
+      );
+
+      const summary = byId('opt-tweaks-summary');
+      if (!summary) return;
+      summary.textContent = '';
+
       for (const tweak of tweaks) {
+        if (tweak.id.endsWith('disable_edge_background')) continue;
         const row = document.createElement('div');
         row.className = 'vh-kv';
-
-        const label = document.createElement('label');
-        label.className = 'vh-check-label';
-        label.title = tweak.description || '';
-
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.dataset.tweakId = tweak.id;
-        cb.checked = Boolean(tweak.recommended);
-
-        const text = document.createElement('span');
-        text.textContent = tweak.name;
-
-        label.appendChild(cb);
-        label.appendChild(text);
-
-        const cat = document.createElement('span');
-        cat.className = 'vh-kv-val';
-        cat.textContent = tweak.category || '';
-
-        row.appendChild(label);
-        row.appendChild(cat);
-        container.appendChild(row);
+        const k = document.createElement('span');
+        k.className = 'vh-kv-key';
+        k.textContent = tweak.name;
+        k.title = tweak.blocked_reason || tweak.description || '';
+        const v = document.createElement('span');
+        v.className = 'vh-kv-val';
+        v.textContent = tweak.compatible === false
+          ? 'Bloqueado (incompatível)'
+          : (tweak.is_applied === true ? 'Já ativo' : 'Será aplicado');
+        row.appendChild(k);
+        row.appendChild(v);
+        summary.appendChild(row);
       }
     } catch (err) {
       setText('opt-apply-feedback', `Erro ao carregar plano: ${err}`);
     }
   }
 
-  function getSelectedTweakIds() {
-    const container = byId('opt-tweaks-list');
-    if (!container) return [];
-    const boxes = container.querySelectorAll('input[type="checkbox"][data-tweak-id]');
-    const ids = [];
-    for (const box of boxes) {
-      if (box.checked) ids.push(box.dataset.tweakId);
+  async function loadEdgeStatus() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_edge_status !== 'function') return;
+    try {
+      const st = await api.get_edge_status();
+      const lbl = byId('lbl-opt-remove-edge');
+      const chk = byId('chk-opt-remove-edge');
+      if (!lbl || !chk) return;
+      const wvTxt = st.webview2_installed ? 'WebView2 OK' : 'WebView2 ausente';
+      if (st.browser_installed) {
+        lbl.textContent = `Desinstalar navegador Microsoft Edge (${st.browser_version}) — mantém ${wvTxt}`;
+        chk.disabled = false;
+      } else {
+        lbl.textContent = `Navegador Microsoft Edge já removido — ${wvTxt}`;
+        chk.checked = false;
+        chk.disabled = true;
+      }
+    } catch (_) {
+      // Ignora erro transitório
     }
-    return ids;
+  }
+
+  async function loadBrowserPicker() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_browsers !== 'function') return;
+    const container = byId('opt-browser-picker');
+    if (!container) return;
+    try {
+      const browsers = await api.list_browsers();
+      container.textContent = '';
+      for (const b of browsers) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = b.id === selectedBrowserId
+          ? 'vh-btn vh-row-btn'
+          : 'vh-btn vh-btn-secondary vh-row-btn';
+        btn.textContent = b.id === 'none' ? b.name : `Instalar: ${b.name}`;
+        btn.addEventListener('click', () => {
+          selectedBrowserId = b.id;
+          loadBrowserPicker();
+        });
+        container.appendChild(btn);
+      }
+    } catch (_) {
+      // Silencioso se WinGet/lista indisponível
+    }
+  }
+
+  function getSelectedTweakIds() {
+    const includeEdge = Boolean(byId('chk-opt-edge') && byId('chk-opt-edge').checked);
+    return loadedTweaks
+      .filter((t) => {
+        if (t.compatible === false) return false;
+        if (t.id.endsWith('disable_edge_background') && !includeEdge) return false;
+        return true;
+      })
+      .map((t) => t.id);
   }
 
   async function handleApplyOptimization() {
@@ -131,14 +173,34 @@
         const rpTxt = res.restore_point && res.restore_point.attempted
           ? (res.restore_point.ok ? ' • Ponto de Restauração criado' : ' • Aviso: Ponto de Restauração falhou')
           : '';
+        let edgeTxt = '';
+        const removeEdge = Boolean(byId('chk-opt-remove-edge') && byId('chk-opt-remove-edge').checked);
+        if (removeEdge && typeof api.uninstall_edge_browser === 'function') {
+          setText('opt-apply-feedback', dryRun ? 'Simulando remoção do navegador Edge...' : 'Removendo navegador Microsoft Edge (mantendo WebView2)...');
+          const eRes = await api.uninstall_edge_browser(dryRun);
+          edgeTxt = eRes && eRes.ok
+            ? (dryRun ? ' • Remoção do Edge simulada' : ' • Navegador Edge removido')
+            : ` • Aviso Edge: ${(eRes && eRes.error) || 'falha'}`;
+        }
+
+        let browserTxt = '';
+        if (selectedBrowserId && selectedBrowserId !== 'none' && typeof api.install_browser === 'function') {
+          setText('opt-apply-feedback', 'Processando navegador selecionado via WinGet...');
+          const bRes = await api.install_browser(selectedBrowserId, dryRun);
+          browserTxt = bRes && bRes.ok
+            ? (dryRun ? ` • Navegador simulado (${bRes.name})` : ` • Navegador instalado (${bRes.name})`)
+            : ` • Aviso navegador: ${(bRes && bRes.error) || 'falha'}`;
+        }
+
         if (res.ok) {
           const mode = res.dry_run ? 'Simulação concluída' : 'Otimização aplicada';
-          setText('opt-apply-feedback', `${mode}: ${res.applied} ajuste(s) processado(s)${rpTxt}.`);
+          setText('opt-apply-feedback', `${mode}: ${res.applied} ajuste(s) processado(s)${rpTxt}${edgeTxt}${browserTxt}.`);
           const restartBtn = byId('btn-opt-restart');
           if (restartBtn) restartBtn.hidden = Boolean(res.dry_run);
         } else {
-          setText('opt-apply-feedback', res.error || `Concluído com avisos: ${res.applied} ok, ${res.failed} falha(s)${rpTxt}.`);
+          setText('opt-apply-feedback', res.error || `Concluído com avisos: ${res.applied} ok, ${res.failed} falha(s)${rpTxt}${edgeTxt}${browserTxt}.`);
         }
+        await loadEdgeStatus();
         await loadRollbackSessions();
       }
     } catch (err) {
@@ -505,9 +567,6 @@
     const btnRefreshSvc = byId('btn-refresh-svc');
     const btnRetrim = byId('btn-run-retrim');
     const btnRefreshPs = byId('btn-refresh-ps');
-    const btnBalanced = byId('btn-prof-balanced');
-    const btnGamer = byId('btn-prof-gamer');
-    const btnLowEnd = byId('btn-prof-lowend');
 
     if (btn) btn.addEventListener('click', handleDryRun);
     if (btnApply) btnApply.addEventListener('click', handleApplyOptimization);
@@ -517,9 +576,6 @@
     if (btnRefreshSvc) btnRefreshSvc.addEventListener('click', loadManagedServices);
     if (btnRetrim) btnRetrim.addEventListener('click', handleRunRetrim);
     if (btnRefreshPs) btnRefreshPs.addEventListener('click', loadPowerAndStorage);
-    if (btnBalanced) btnBalanced.addEventListener('click', () => loadOptimizerPlan('balanced'));
-    if (btnGamer) btnGamer.addEventListener('click', () => loadOptimizerPlan('gamer'));
-    if (btnLowEnd) btnLowEnd.addEventListener('click', () => loadOptimizerPlan('low_end'));
     for (const item of INTEGRITY_BUTTONS) {
       const el = byId(item.id);
       if (el) el.addEventListener('click', () => handleIntegrityCheck(item.check, item.label));

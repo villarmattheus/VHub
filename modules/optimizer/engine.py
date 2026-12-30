@@ -23,7 +23,7 @@ from modules.system_actions import (
 
 logger = logging.getLogger("vhub.optimizer.engine")
 
-VALID_PROFILES = ("balanced", "gamer", "competitive", "productivity")
+VALID_PROFILES = ("balanced", "gamer", "competitive", "productivity", "low_end")
 
 
 def _check_tweak_compatibility(
@@ -71,9 +71,7 @@ class OptimizerEngine:
         win = caps["windows"]
         os_key = str(win.get("os_key") or "unknown")
         os_family = str(win.get("os_family") or "Windows")
-        clean_profile = profile if profile in VALID_PROFILES else (
-            "gamer" if profile == "low_end" else "gamer"
-        )
+        clean_profile = profile if profile in VALID_PROFILES else "gamer"
 
         items: list[dict[str, Any]] = []
         for tweak in get_tweaks_for_os(os_key):
@@ -92,7 +90,11 @@ class OptimizerEngine:
                     "compatible": compatible,
                     "blocked_reason": blocked_reason,
                     "is_applied": is_applied,
-                    "recommended": compatible and (clean_profile in tweak.get("profiles", [])),
+                    "recommended": compatible and (
+                        ("low_end" in tweak.get("profiles", []) or "gamer" in tweak.get("profiles", []))
+                        if clean_profile == "low_end"
+                        else (clean_profile in tweak.get("profiles", []))
+                    ),
                     "change_count": len(tweak["changes"]),
                 }
             )

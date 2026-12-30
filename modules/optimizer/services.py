@@ -114,6 +114,62 @@ MANAGED_SERVICES_CATALOG: list[dict[str, Any]] = [
         "recommended_start": None,
         "warning": "Preservado por padrão. Só altere após avaliar uso real (especialmente em HDD).",
     },
+    {
+        "name": "DPS",
+        "label": "Diagnostic Policy Service",
+        "classification": "gaming",
+        "recommended_start": None,
+        "warning": "Usado pelo solucionador de problemas do Windows.",
+    },
+    {
+        "name": "WdiServiceHost",
+        "label": "Diagnostic Service Host",
+        "classification": "gaming",
+        "recommended_start": 3,
+        "warning": "Auxiliar do serviço de diagnóstico.",
+    },
+    {
+        "name": "WdiSystemHost",
+        "label": "Diagnostic System Host",
+        "classification": "gaming",
+        "recommended_start": 3,
+        "warning": "Auxiliar do serviço de diagnóstico.",
+    },
+    {
+        "name": "PcaSvc",
+        "label": "Program Compatibility Assistant",
+        "classification": "gaming",
+        "recommended_start": 3,
+        "warning": "Mantém avisos de compatibilidade de apps antigos.",
+    },
+    {
+        "name": "TrkWks",
+        "label": "Distributed Link Tracking Client",
+        "classification": "safe",
+        "recommended_start": 4,
+        "warning": "Rastreia atalhos NTFS entre máquinas em rede corporativa.",
+    },
+    {
+        "name": "RemoteRegistry",
+        "label": "Registro Remoto",
+        "classification": "safe",
+        "recommended_start": 4,
+        "warning": "Desnecessário e mais seguro manter desativado em PCs pessoais.",
+    },
+    {
+        "name": "WalletService",
+        "label": "Serviço de Carteira",
+        "classification": "safe",
+        "recommended_start": 4,
+        "warning": "Usado apenas pela Carteira da Microsoft.",
+    },
+    {
+        "name": "wisvc",
+        "label": "Windows Insider Service",
+        "classification": "safe",
+        "recommended_start": 4,
+        "warning": "Desnecessário se você não participa do programa Windows Insider.",
+    },
 ]
 
 _SERVICES_BY_NAME: dict[str, dict[str, Any]] = {s["name"]: s for s in MANAGED_SERVICES_CATALOG}

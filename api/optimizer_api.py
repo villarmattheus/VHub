@@ -12,16 +12,25 @@ from core.privileges import is_admin
 from modules.diagnostics import run_integrity_check
 from modules.optimizer import (
     OptimizerEngine,
+    get_edge_status,
     get_hibernation_status,
     get_pagefile_status,
     get_trim_status,
+    install_browser,
+    list_appx_packages,
+    list_browsers,
     list_managed_services,
     list_msi_devices,
     list_power_plans,
+    list_scheduled_tasks,
+    reinstall_edge_browser,
     run_drive_retrim,
+    run_full_services_audit,
     set_active_power_plan,
     set_hibernation,
+    set_scheduled_task_enabled,
     set_service_start_type,
+    uninstall_edge_browser,
 )
 from modules.optimizer_db import RollbackStore
 from modules.system_actions import RollbackEngine, create_restore_point
@@ -133,6 +142,55 @@ class OptimizerAPI:
     def list_msi_devices(self) -> list[dict[str, Any]]:
         """Enumera dispositivos PCI relevantes e seu estado atual de MSI Mode (somente leitura)."""
         return list_msi_devices()
+
+    def list_browsers(self) -> list[dict[str, str]]:
+        """Lista os navegadores oficiais disponíveis para instalação via WinGet."""
+        return list_browsers()
+
+    def install_browser(self, browser_id: str, dry_run: bool = True) -> dict[str, Any]:
+        """Instala (ou simula) um navegador oficial silenciosamente via WinGet."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return install_browser(browser_id=browser_id, dry_run=bool(dry_run))
+
+    def get_edge_status(self) -> dict[str, Any]:
+        """Verifica separadamente se o navegador Edge e o WebView2 Runtime estão presentes."""
+        return get_edge_status()
+
+    def uninstall_edge_browser(self, dry_run: bool = True) -> dict[str, Any]:
+        """Remove apenas o navegador Microsoft Edge (preserva WebView2 Runtime)."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return uninstall_edge_browser(dry_run=bool(dry_run))
+
+    def reinstall_edge_browser(self, dry_run: bool = True) -> dict[str, Any]:
+        """Reinstala o navegador Microsoft Edge oficialmente via WinGet."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return reinstall_edge_browser(dry_run=bool(dry_run))
+
+    def run_full_services_audit(self, include_drivers: bool = False) -> dict[str, Any]:
+        """Audita todos os serviços Win32 da máquina e classifica nas Categorias A–F."""
+        return run_full_services_audit(include_drivers=bool(include_drivers))
+
+    def list_scheduled_tasks(self, only_relevant: bool = True) -> dict[str, Any]:
+        """Lista tarefas agendadas de telemetria/protegidas via schtasks."""
+        return list_scheduled_tasks(only_relevant=bool(only_relevant))
+
+    def set_scheduled_task_enabled(
+        self,
+        task_name: str,
+        enabled: bool,
+        dry_run: bool = True,
+    ) -> dict[str, Any]:
+        """Ativa/desativa uma tarefa de telemetria (bloqueia tarefas protegidas)."""
+        if not dry_run and not is_admin():
+            return {"ok": False, "error": "Esta ação precisa estar em modo Administrador."}
+        return set_scheduled_task_enabled(task_name=task_name, enabled=bool(enabled), dry_run=bool(dry_run))
+
+    def list_appx_packages(self) -> dict[str, Any]:
+        """Lista aplicativos UWP/Appx com proteção de frameworks e Store."""
+        return list_appx_packages()
 
     def run_dry_run_check(self) -> dict[str, Any]:
         """Testa o fluxo completo de registro no SQLite sem alterar nada no Windows."""

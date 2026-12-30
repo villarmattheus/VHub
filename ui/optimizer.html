@@ -37,28 +37,50 @@
       </article>
 
       <article class="vh-card vh-span-2">
-        <h2>Otimização do Windows (100% Reversível)</h2>
-        <p id="opt-plan-meta">Detectando perfil compatível com o seu Windows...</p>
-        <div class="vh-actions">
-          <button type="button" class="vh-btn vh-btn-secondary" data-opt-profile="balanced" id="btn-prof-balanced">Equilibrado</button>
-          <button type="button" class="vh-btn" data-opt-profile="gamer" id="btn-prof-gamer">Gamer / Desempenho</button>
-          <button type="button" class="vh-btn vh-btn-secondary" data-opt-profile="low_end" id="btn-prof-lowend">PC Fraco (Máximo)</button>
+        <h2 id="opt-wizard-title">Otimização Máxima do Windows</h2>
+        <p id="opt-plan-meta">Detectando versão do Windows automaticamente...</p>
+
+        <div class="vh-kv-list">
+          <div class="vh-kv">
+            <span class="vh-kv-key">Ajustes compatíveis que serão aplicados</span>
+            <span class="vh-kv-val" id="opt-auto-count">--</span>
+          </div>
+          <div class="vh-kv">
+            <span class="vh-kv-key">Proteções preservadas (leitura)</span>
+            <span class="vh-kv-val" id="opt-security-status">Verificando...</span>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-edge" checked>
+              <span>Desativar Microsoft Edge em segundo plano e Startup Boost (mantém WebView2 intacto)</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-remove-edge">
+              <span id="lbl-opt-remove-edge">Desinstalar completamente o navegador Microsoft Edge (mantém WebView2 Runtime)</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-rp" checked>
+              <span>Criar Ponto de Restauração automático antes de aplicar</span>
+            </label>
+          </div>
+          <div class="vh-kv">
+            <label class="vh-check-label">
+              <input type="checkbox" id="chk-opt-dryrun" checked>
+              <span>Modo Simulação (DRY_RUN — não altera nada enquanto testa)</span>
+            </label>
+          </div>
         </div>
-        <div class="vh-kv-list" id="opt-tweaks-list">
-          <div class="vh-kv"><span class="vh-kv-key">Carregando</span><span class="vh-kv-val">Aguarde...</span></div>
-        </div>
+
+        <div class="vh-actions" id="opt-browser-picker" aria-label="Navegador opcional"></div>
+
+        <div class="vh-kv-list" id="opt-tweaks-summary"></div>
+
         <div class="vh-actions">
-          <label class="vh-check-label">
-            <input type="checkbox" id="chk-opt-rp" checked>
-            <span>Criar Ponto de Restauração antes de aplicar</span>
-          </label>
-          <label class="vh-check-label">
-            <input type="checkbox" id="chk-opt-dryrun" checked>
-            <span>Modo Simulação (DRY_RUN — seguro)</span>
-          </label>
-        </div>
-        <div class="vh-actions">
-          <button type="button" class="vh-btn" id="btn-apply-opt">Iniciar Otimização</button>
+          <button type="button" class="vh-btn" id="btn-apply-opt">Iniciar Otimização Máxima</button>
           <button type="button" class="vh-btn vh-btn-secondary" id="btn-opt-restart" hidden>Reiniciar Computador</button>
         </div>
         <div class="vh-feedback" id="opt-apply-feedback"></div>

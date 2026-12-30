@@ -215,13 +215,62 @@ WIN10_TWEAKS: list[dict[str, Any]] = [
         "category": "Sistema e Debloat",
         "os_targets": ["win10"],
         "min_build": 10240,
-        "profiles": ["balanced", "gamer", "competitive", "productivity"],
+        "profiles": ["balanced", "gamer", "competitive", "productivity", "low_end"],
         "risk": "low",
         "evidence": "documented",
         "requires_reboot": False,
         "source": "Windows Desktop MenuShowDelay",
         "changes": [
             {"root": "HKCU", "subkey": r"Control Panel\Desktop", "name": "MenuShowDelay", "value": "0", "reg_type": "REG_SZ"}
+        ],
+    },
+    {
+        "id": "w10_disable_visual_animations",
+        "name": "Desativar animações de janelas (PC Fraco)",
+        "description": "Minimizar/maximizar instantâneo para reduzir uso de CPU/GPU na interface.",
+        "category": "PC Fraco",
+        "os_targets": ["win10"],
+        "min_build": 10240,
+        "profiles": ["low_end"],
+        "risk": "low",
+        "evidence": "documented",
+        "requires_reboot": False,
+        "source": "Windows Desktop WindowMetrics",
+        "changes": [
+            {"root": "HKCU", "subkey": r"Control Panel\Desktop\WindowMetrics", "name": "MinAnimate", "value": "0", "reg_type": "REG_SZ"}
+        ],
+    },
+    {
+        "id": "w10_disable_edge_background",
+        "name": "Desativar Microsoft Edge em segundo plano e Startup Boost",
+        "description": "Impede o Edge de rodar oculto e iniciar sozinho. Mantém o WebView2 intacto (necessário para o VHub).",
+        "category": "Sistema e Debloat",
+        "os_targets": ["win10"],
+        "min_build": 10240,
+        "profiles": ["balanced", "gamer", "competitive", "productivity", "low_end"],
+        "risk": "low",
+        "evidence": "documented",
+        "requires_reboot": False,
+        "source": "Microsoft Edge Enterprise Policy",
+        "changes": [
+            {"root": "HKLM", "subkey": r"SOFTWARE\Policies\Microsoft\Edge", "name": "StartupBoostEnabled", "value": 0, "reg_type": "REG_DWORD"},
+            {"root": "HKLM", "subkey": r"SOFTWARE\Policies\Microsoft\Edge", "name": "BackgroundModeEnabled", "value": 0, "reg_type": "REG_DWORD"},
+        ],
+    },
+    {
+        "id": "w10_disable_transparency",
+        "name": "Desativar efeitos de transparência (PC Fraco)",
+        "description": "Remove transparência da interface para aliviar GPUs fracas ou integradas.",
+        "category": "PC Fraco",
+        "os_targets": ["win10"],
+        "min_build": 10240,
+        "profiles": ["low_end"],
+        "risk": "low",
+        "evidence": "documented",
+        "requires_reboot": False,
+        "source": "Windows Personalize Settings",
+        "changes": [
+            {"root": "HKCU", "subkey": r"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "name": "EnableTransparency", "value": 0, "reg_type": "REG_DWORD"}
         ],
     },
 ]
