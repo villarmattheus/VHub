@@ -23,6 +23,7 @@
     isLiked: false,
     draggingProgress: false,
     draggingVolume: false,
+    optimisticUntil: 0,
     pollTimer: null,
   };
 
@@ -64,11 +65,69 @@
     pollMusicState();
   }
 
+  function applyControlIcons() {
+    setHidden(byId('icon-pl-play'), state.isPlaying);
+    setHidden(byId('icon-pl-pause'), !state.isPlaying);
+
+    const shuffleBtn = byId('btn-pl-shuffle');
+    if (shuffleBtn) {
+      shuffleBtn.dataset.shuffle = state.shuffleMode;
+    }
+    setHidden(byId('icon-pl-shuffle-normal'), state.shuffleMode === 'smart');
+    setHidden(byId('icon-pl-shuffle-smart'), state.shuffleMode !== 'smart');
+
+    const repeatBtn = byId('btn-pl-repeat');
+    if (repeatBtn) {
+      repeatBtn.dataset.repeat = state.repeatMode;
+    }
+    setHidden(byId('icon-pl-repeat-all'), state.repeatMode === 'track');
+    setHidden(byId('icon-pl-repeat-one'), state.repeatMode !== 'track');
+
+    const likeBtn = byId('btn-pl-like');
+    if (likeBtn) {
+      likeBtn.dataset.liked = state.isLiked ? 'true' : 'false';
+    }
+    setHidden(byId('icon-pl-like-add'), state.isLiked);
+    setHidden(byId('icon-pl-like-check'), !state.isLiked);
+
+    updateVolumeIcon();
+  }
+
+  function applyOptimistic(action) {
+    if (!state.connected) return;
+    if (action === 'play_pause') {
+      state.isPlaying = !state.isPlaying;
+    } else if (action === 'shuffle') {
+      const order = ['off', 'normal', 'smart'];
+      const idx = order.indexOf(state.shuffleMode);
+      state.shuffleMode = order[(idx + 1) % order.length];
+    } else if (action === 'repeat') {
+      const order = ['off', 'context', 'track'];
+      const idx = order.indexOf(state.repeatMode);
+      state.repeatMode = order[(idx + 1) % order.length];
+    } else if (action === 'like') {
+      state.isLiked = !state.isLiked;
+    } else if (action === 'mute') {
+      state.muted = !state.muted;
+      const vol = byId('pl-volume');
+      const displayVol = state.muted ? 0 : state.volume;
+      if (vol) {
+        vol.value = String(displayVol);
+        setRangeFill(vol, displayVol, 100);
+      }
+    } else {
+      return;
+    }
+    state.optimisticUntil = Date.now() + 500;
+    applyControlIcons();
+  }
+
   async function sendControl(action, value = null) {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.music_control !== 'function') return;
+    applyOptimistic(action);
     await api.music_control(action, value);
-    window.setTimeout(pollMusicState, 220);
+    window.setTimeout(pollMusicState, 120);
   }
 
   function renderState(data) {
@@ -96,13 +155,17 @@
     const provider = data.connected ? (data.provider || 'default') : 'default';
     state.connected = Boolean(data.connected);
     state.provider = provider;
-    state.isPlaying = Boolean(data.is_playing);
     state.elapsed = Number(data.elapsed) || 0;
     state.duration = Number(data.duration) || 0;
-    state.shuffleMode = data.shuffle_mode || 'off';
-    state.repeatMode = data.repeat_mode || 'off';
-    state.isLiked = Boolean(data.is_liked);
-    state.muted = Boolean(data.is_muted);
+
+    // Durante janela curta após clique no mini player, mantém o ícone otimista sem piscar
+    if (Date.now() >= state.optimisticUntil) {
+      state.isPlaying = Boolean(data.is_playing);
+      state.shuffleMode = data.shuffle_mode || 'off';
+      state.repeatMode = data.repeat_mode || 'off';
+      state.isLiked = Boolean(data.is_liked);
+      state.muted = Boolean(data.is_muted);
+    }
 
     if (dock) dock.dataset.provider = provider;
     if (titleEl) titleEl.textContent = data.title || 'Nenhuma faixa ativa';
@@ -201,7 +264,7 @@
   function startPolling() {
     if (state.pollTimer) return;
     pollMusicState();
-    state.pollTimer = window.setInterval(pollMusicState, 650);
+    state.pollTimer = window.setInterval(pollMusicState, 250);
   }
 
   function bindUI() {

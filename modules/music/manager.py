@@ -22,6 +22,7 @@ class MusicManager:
     def __init__(self, stop_event: threading.Event | None = None) -> None:
         self._lock = threading.Lock()
         self._stop_event = stop_event or threading.Event()
+        self._wake_event = threading.Event()
         self._providers: dict[str, BaseMusicProvider] = {
             "spotify": SpotifyProvider(),
         }
@@ -132,7 +133,10 @@ class MusicManager:
                     with self._lock:
                         if self._active_id == prov.provider_id:
                             self._state = new_state
-            self._stop_event.wait(0.6)
+            if self._stop_event.is_set():
+                break
+            self._wake_event.wait(0.22)
+            self._wake_event.clear()
 
     def get_state(self) -> dict[str, Any]:
         with self._lock:
@@ -166,10 +170,13 @@ class MusicManager:
         else:
             return {"ok": False, "error": f"Ação inválida: {action}"}
 
+        if ok:
+            self._wake_event.set()
         return {"ok": ok}
 
     def shutdown(self) -> None:
         self._stop_event.set()
+        self._wake_event.set()
         with self._lock:
             provs = list(self._providers.values())
             self._active_id = None

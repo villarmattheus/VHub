@@ -1,4 +1,4 @@
-﻿/* Fonte oficial Spotify Mix (local, 100% CSP 'self') */
+/* Fonte oficial Spotify Mix (local, 100% CSP 'self') */
 @font-face {
   font-family: "Spotify Mix";
   src: url("../fonts/spotify-mix/SpotifyMix-Regular.woff2") format("woff2");
@@ -39,7 +39,7 @@
   --pl-bar-hover: #1db954;
   --pl-thumb: #ffffff;
   --pl-font: "Spotify Mix", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-  --pl-radius: 12px;
+  --pl-radius: var(--radius-card, 6px);
   --pl-cover-size: 56px;
   --pl-cover-radius: 4px;
   --pl-track-h: 4px;

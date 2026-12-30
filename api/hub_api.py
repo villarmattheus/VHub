@@ -15,7 +15,17 @@ from modules.cleaner import (
 )
 from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
-from modules.post_install import load_catalog, run_initial_environment_check
+from modules.post_install import (
+    delete_named_list,
+    export_list_json,
+    get_favorites_summary,
+    import_list_json,
+    load_catalog,
+    run_initial_environment_check,
+    save_favorites,
+    save_last_selection,
+    save_named_list,
+)
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
 from modules.startup import (
     list_autoruns_extra,
@@ -91,7 +101,41 @@ class HubAPI:
         return {
             "environment": run_initial_environment_check(force_rescan=False),
             "catalog": load_catalog(),
+            "favorites": get_favorites_summary(),
         }
+
+    def save_post_install_favorites(self, item_ids: list[str]) -> dict[str, Any]:
+        """Salva os aplicativos favoritos selecionados."""
+        return save_favorites(item_ids=item_ids)
+
+    def save_post_install_last_selection(self, item_ids: list[str]) -> dict[str, Any]:
+        """Registra a última seleção de aplicativos."""
+        return save_last_selection(item_ids=item_ids)
+
+    def save_post_install_list(self, name: str, item_ids: list[str], overwrite: bool = False) -> dict[str, Any]:
+        """Salva uma lista personalizada nomeada."""
+        try:
+            return save_named_list(name=name, item_ids=item_ids, overwrite=bool(overwrite))
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def delete_post_install_list(self, name: str) -> dict[str, Any]:
+        """Remove uma lista personalizada salva."""
+        try:
+            return delete_named_list(name=name)
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def export_post_install_list(self, name: str, item_ids: list[str]) -> dict[str, Any]:
+        """Exporta seleção para JSON em %APPDATA%\\VHub\\post_install_list_export.json."""
+        try:
+            return export_list_json(name=name, item_ids=item_ids)
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def import_post_install_list(self) -> dict[str, Any]:
+        """Importa seleção validada de %APPDATA%\\VHub\\post_install_list_export.json."""
+        return import_list_json()
 
     def open_official_url(self, url: str) -> dict[str, Any]:
         """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""

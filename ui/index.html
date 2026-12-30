@@ -5,9 +5,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
-  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=7">
-  <link rel="stylesheet" href="components/player/skins/default.css?v=6">
-  <link rel="stylesheet" href="components/player/skins/spotify.css?v=4">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=8">
+  <link rel="stylesheet" href="components/player/skins/default.css?v=8">
+  <link rel="stylesheet" href="components/player/skins/spotify.css?v=5">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
   <link rel="stylesheet" href="components/weather/weather.css?v=2">
   <link rel="stylesheet" href="components/sports/sports.css?v=1">
@@ -128,27 +128,53 @@
         </div>
 
         <div class="vh-view" id="view-postinstall" hidden>
-          <article class="vh-card">
-            <div class="vh-actions">
+          <article class="vh-card pi-topbar">
+            <div class="pi-topbar-tabs">
               <button type="button" class="vh-btn vh-row-btn" id="pi-subtab-apps" data-active="true">Aplicativos (WinGet)</button>
               <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-drivers" data-active="false">Drivers e Atualizações</button>
             </div>
-            <p id="pi-env-status">Verificando internet, WinGet e hardware...</p>
+            <p class="pi-env-line" id="pi-env-status">Verificando internet, WinGet e hardware...</p>
           </article>
 
-          <article class="vh-card" id="pi-panel-apps">
-            <h2>Aplicativos via WinGet</h2>
-            <div class="vh-actions">
-              <input type="search" class="vh-input" id="pi-search" placeholder="Buscar aplicativo...">
-              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-essential">Essencial</button>
-              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-gamer">Gamer</button>
-              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-complete">Completo</button>
-              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-select-all">Selecionar tudo</button>
-              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-clear-all">Limpar seleção</button>
-            </div>
-            <div class="vh-actions" id="pi-category-tabs"></div>
-            <div class="vh-feedback" id="pi-feedback">0 item(ns) selecionado(s).</div>
-            <div class="vh-kv-list vh-scroll-list" id="pi-catalog-list"></div>
+          <article class="vh-card pi-store" id="pi-panel-apps">
+            <aside class="pi-sidebar" aria-label="Categorias e listas">
+              <div class="pi-side-group">
+                <div class="pi-side-label">Categorias</div>
+                <div class="pi-cat-list" id="pi-category-tabs"></div>
+              </div>
+
+              <div class="pi-side-divider"></div>
+
+              <div class="pi-side-group">
+                <div class="pi-side-label">Perfis</div>
+                <div class="pi-cat-list">
+                  <button type="button" class="pi-side-btn" id="pi-prof-essential">Essencial</button>
+                  <button type="button" class="pi-side-btn" id="pi-prof-gamer">Gamer</button>
+                  <button type="button" class="pi-side-btn" id="pi-prof-complete">Completo</button>
+                </div>
+              </div>
+
+              <div class="pi-side-divider"></div>
+
+              <div class="pi-side-group">
+                <div class="pi-side-label">Minhas Listas</div>
+                <div class="pi-cat-list">
+                  <button type="button" class="pi-side-btn" id="pi-fav-load">Favoritos</button>
+                  <div class="pi-cat-list" id="pi-saved-lists"></div>
+                  <button type="button" class="pi-side-btn pi-side-btn-accent" id="pi-lists-open">+ Gerenciar listas</button>
+                </div>
+              </div>
+            </aside>
+
+            <section class="pi-content">
+              <div class="pi-content-head">
+                <input type="search" class="vh-input pi-search-input" id="pi-search" placeholder="Buscar aplicativo...">
+                <span class="pi-selected-count" id="pi-feedback">0 selecionado(s)</span>
+                <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-select-all">Marcar filtrados</button>
+                <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-clear-all">Limpar</button>
+              </div>
+              <div class="pi-grid vh-scroll-list" id="pi-catalog-list"></div>
+            </section>
           </article>
 
           <article class="vh-card" id="pi-panel-drivers" hidden>
@@ -293,8 +319,41 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js?v=4"></script>
+  <div class="vh-modal-backdrop" id="pi-lists-modal" hidden>
+    <div class="vh-modal-card" role="dialog" aria-modal="true" aria-labelledby="pi-lists-title">
+      <h2 id="pi-lists-title">Favoritos e Listas Personalizadas</h2>
+      <p>Salve sua seleção atual como Favoritos ou como uma lista com nome para reutilizar depois.</p>
+
+      <div class="vh-actions">
+        <button type="button" class="vh-btn vh-row-btn" id="pi-fav-save">Salvar seleção nos Favoritos</button>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-fav-load-modal">Carregar Favoritos</button>
+      </div>
+
+      <div class="vh-actions">
+        <input type="text" class="vh-input" id="pi-list-name" placeholder="Nome da nova lista (ex.: MeuPC)">
+        <button type="button" class="vh-btn vh-row-btn" id="pi-list-save">Salvar Lista</button>
+      </div>
+
+      <div class="vh-actions">
+        <select class="vh-input" id="pi-list-select" aria-label="Listas salvas">
+          <option value="">Nenhuma lista salva</option>
+        </select>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-list-load">Carregar</button>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-list-del">Excluir</button>
+      </div>
+
+      <div class="vh-actions">
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-list-export">Exportar JSON</button>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-list-import">Importar JSON</button>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-lists-close">Fechar</button>
+      </div>
+
+      <div class="vh-feedback" id="pi-modal-feedback"></div>
+    </div>
+  </div>
+
+  <script src="js/hub_boot.js?v=6"></script>
   <script src="components/weather/weather.js"></script>
-  <script src="components/player/player.js?v=6"></script>
+  <script src="components/player/player.js?v=7"></script>
 </body>
 </html>

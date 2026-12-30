@@ -1,7 +1,7 @@
 /* VHub — Ilha Flutuante (#media-dock) — Base Estrutural e Tema Padrão */
 .vh-player-dock {
   --pl-bg: var(--card, #131a24);
-  --pl-border: var(--border-strong, rgba(255, 255, 255, 0.16));
+  --pl-border: var(--border, rgba(255, 255, 255, 0.09));
   --pl-text: var(--text, #f1f5f9);
   --pl-muted: var(--muted, #8b9bb4);
   --pl-accent: var(--accent, #38bdf8);
@@ -14,7 +14,7 @@
   --pl-bar-hover: var(--accent, #38bdf8);
   --pl-thumb: #ffffff;
   --pl-font: var(--font-main, "Segoe UI", system-ui, sans-serif);
-  --pl-radius: 16px;
+  --pl-radius: var(--radius-card, 6px);
   --pl-cover-size: 52px;
   --pl-cover-radius: 8px;
   --pl-track-h: 4px;
@@ -37,7 +37,6 @@
   gap: 16px;
   color: var(--pl-text);
   font-family: var(--pl-font);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, border-radius 0.18s ease;
 }
 

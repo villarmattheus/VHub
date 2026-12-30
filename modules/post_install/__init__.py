@@ -22,9 +22,20 @@ from modules.post_install.environment_check import (
     get_winget_status,
     run_initial_environment_check,
 )
+from modules.post_install.favorites import (
+    FavoritesValidationError,
+    delete_named_list,
+    export_list_json,
+    get_favorites_summary,
+    import_list_json,
+    load_favorites_store,
+    save_favorites,
+    save_last_selection,
+    save_named_list,
+)
 
 MODULE_NAME = "post_install"
-MODULE_VERSION = "0.3.0"
+MODULE_VERSION = "0.4.0"
 
 __all__ = [
     "MODULE_NAME",
@@ -45,4 +56,13 @@ __all__ = [
     "detect_motherboard_and_bios",
     "detect_hardware_drivers_summary",
     "run_initial_environment_check",
+    "FavoritesValidationError",
+    "load_favorites_store",
+    "get_favorites_summary",
+    "save_favorites",
+    "save_last_selection",
+    "save_named_list",
+    "delete_named_list",
+    "export_list_json",
+    "import_list_json",
 ]

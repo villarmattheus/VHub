@@ -11,6 +11,7 @@
   let piActiveCategory = 'all';
   let piSearchQuery = '';
   let piSelectedIds = new Set();
+  let piFavoritesData = { favorites: [], last_selection: [], lists: {}, list_names: [] };
 
   function setText(id, value) {
     const el = byId(id);
@@ -481,7 +482,18 @@
   }
 
   function updatePiFeedback() {
-    setText('pi-feedback', `${piSelectedIds.size} item(ns) selecionado(s) de ${piCatalog.items.length}.`);
+    setText('pi-feedback', `${piSelectedIds.size} selecionado(s)`);
+  }
+
+  function openPiListsModal() {
+    const modal = byId('pi-lists-modal');
+    if (modal) modal.hidden = false;
+    setText('pi-modal-feedback', '');
+  }
+
+  function closePiListsModal() {
+    const modal = byId('pi-lists-modal');
+    if (modal) modal.hidden = true;
   }
 
   function getFilteredPiItems() {
@@ -505,9 +517,8 @@
     for (const cat of allTabs) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = cat.id === piActiveCategory
-        ? 'vh-btn vh-row-btn'
-        : 'vh-btn vh-btn-secondary vh-row-btn';
+      btn.className = 'pi-side-btn';
+      btn.dataset.active = String(cat.id === piActiveCategory);
       btn.textContent = cat.label;
       btn.addEventListener('click', () => {
         piActiveCategory = cat.id;
@@ -518,6 +529,14 @@
     }
   }
 
+  function getAppMonogram(name) {
+    const clean = String(name || '').replace(/[^a-zA-Z0-9\s]/g, '').trim();
+    if (!clean) return '?';
+    const parts = clean.split(/\s+/);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  }
+
   function renderPiCatalog() {
     const container = byId('pi-catalog-list');
     if (!container) return;
@@ -525,66 +544,51 @@
     const items = getFilteredPiItems();
     if (!items.length) {
       const empty = document.createElement('div');
-      empty.className = 'vh-kv';
-      const k = document.createElement('span');
-      k.className = 'vh-kv-key';
-      k.textContent = 'Nenhum item encontrado para o filtro atual.';
-      empty.appendChild(k);
+      empty.className = 'pi-app-meta';
+      empty.textContent = 'Nenhum aplicativo encontrado para o filtro atual.';
       container.appendChild(empty);
+      updatePiFeedback();
       return;
     }
 
     for (const item of items) {
-      const row = document.createElement('div');
-      row.className = 'vh-kv';
-
-      const label = document.createElement('label');
-      label.className = 'vh-check-label';
-      label.title = item.description || '';
+      const card = document.createElement('label');
+      card.className = 'pi-app-card';
+      card.dataset.selected = String(piSelectedIds.has(item.id));
+      card.title = item.description || item.name;
 
       const cb = document.createElement('input');
       cb.type = 'checkbox';
+      cb.className = 'pi-app-check';
       cb.checked = piSelectedIds.has(item.id);
       cb.addEventListener('change', () => {
         if (cb.checked) piSelectedIds.add(item.id);
         else piSelectedIds.delete(item.id);
+        card.dataset.selected = String(cb.checked);
         updatePiFeedback();
       });
 
+      const icon = document.createElement('span');
+      icon.className = 'pi-app-icon';
+      icon.textContent = getAppMonogram(item.name);
+
+      const info = document.createElement('span');
+      info.className = 'pi-app-info';
+
       const title = document.createElement('span');
-      const statusTag = item.install_method === 'winget' && !item.winget_validated
-        ? ' [ID pendente de validação]'
-        : '';
-      title.textContent = `${item.name}${statusTag}`;
+      title.className = 'pi-app-name';
+      title.textContent = item.name;
 
-      label.appendChild(cb);
-      label.appendChild(title);
+      const meta = document.createElement('span');
+      meta.className = 'pi-app-meta';
+      meta.textContent = item.install_method === 'winget' ? 'winget' : item.source;
 
-      const right = document.createElement('span');
-      right.className = 'vh-actions';
-
-      const src = document.createElement('span');
-      src.className = 'vh-kv-val';
-      src.textContent = item.source;
-      right.appendChild(src);
-
-      if (item.official_url) {
-        const openBtn = document.createElement('button');
-        openBtn.type = 'button';
-        openBtn.className = 'vh-btn vh-btn-secondary vh-row-btn';
-        openBtn.textContent = 'Site oficial';
-        openBtn.addEventListener('click', () => {
-          const api = window.pywebview && window.pywebview.api;
-          if (api && typeof api.open_official_url === 'function') {
-            api.open_official_url(item.official_url);
-          }
-        });
-        right.appendChild(openBtn);
-      }
-
-      row.appendChild(label);
-      row.appendChild(right);
-      container.appendChild(row);
+      info.appendChild(title);
+      info.appendChild(meta);
+      card.appendChild(cb);
+      card.appendChild(icon);
+      card.appendChild(info);
+      container.appendChild(card);
     }
     updatePiFeedback();
   }
@@ -597,6 +601,170 @@
       }
     }
     renderPiCatalog();
+  }
+
+  function renderPiSavedLists() {
+    const sel = byId('pi-list-select');
+    if (sel) {
+      sel.textContent = '';
+      const opt0 = document.createElement('option');
+      opt0.value = '';
+      const names = Array.isArray(piFavoritesData.list_names) ? piFavoritesData.list_names : [];
+      opt0.textContent = names.length ? `Listas salvas (${names.length})...` : 'Nenhuma lista salva';
+      sel.appendChild(opt0);
+      for (const name of names) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        const count = Array.isArray(piFavoritesData.lists && piFavoritesData.lists[name])
+          ? piFavoritesData.lists[name].length
+          : 0;
+        opt.textContent = `${name} (${count})`;
+        sel.appendChild(opt);
+      }
+    }
+
+    const sideBox = byId('pi-saved-lists');
+    if (sideBox) {
+      sideBox.textContent = '';
+      const names = Array.isArray(piFavoritesData.list_names) ? piFavoritesData.list_names : [];
+      for (const name of names) {
+        const count = Array.isArray(piFavoritesData.lists && piFavoritesData.lists[name])
+          ? piFavoritesData.lists[name].length
+          : 0;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pi-side-btn';
+        btn.textContent = `${name} (${count})`;
+        btn.addEventListener('click', () => {
+          const ids = (piFavoritesData.lists && piFavoritesData.lists[name]) || [];
+          setPiSelection(ids, `Lista "${name}" carregada`);
+        });
+        sideBox.appendChild(btn);
+      }
+    }
+  }
+
+  function setPiSelection(ids, message) {
+    piSelectedIds.clear();
+    const valid = new Set(piCatalog.items.map((i) => i.id));
+    for (const id of (Array.isArray(ids) ? ids : [])) {
+      if (valid.has(id)) piSelectedIds.add(id);
+    }
+    renderPiCatalog();
+    if (message) {
+      setText('pi-modal-feedback', message);
+    }
+  }
+
+  async function handlePiSaveFavorites() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.save_post_install_favorites !== 'function') return;
+    const res = await api.save_post_install_favorites(Array.from(piSelectedIds));
+    if (res && res.ok) {
+      piFavoritesData.favorites = res.favorites || [];
+      setText('pi-modal-feedback', `Favoritos salvos (${res.count} item(ns)).`);
+    } else {
+      setText('pi-modal-feedback', (res && res.error) || 'Não foi possível salvar os favoritos.');
+    }
+  }
+
+  function handlePiLoadFavorites() {
+    const favs = Array.isArray(piFavoritesData.favorites) ? piFavoritesData.favorites : [];
+    if (!favs.length) {
+      setText('pi-modal-feedback', 'Nenhum favorito salvo ainda.');
+      openPiListsModal();
+      setText('pi-modal-feedback', 'Nenhum favorito salvo ainda. Marque apps e clique em "Salvar seleção nos Favoritos".');
+      return;
+    }
+    setPiSelection(favs, `Favoritos carregados (${favs.length} item(ns)).`);
+  }
+
+  async function handlePiSaveList() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.save_post_install_list !== 'function') return;
+    const nameInput = byId('pi-list-name');
+    const name = (nameInput && nameInput.value || '').trim();
+    if (!name) {
+      setText('pi-modal-feedback', 'Digite um nome para salvar a lista.');
+      return;
+    }
+    const ids = Array.from(piSelectedIds);
+    let res = await api.save_post_install_list(name, ids, false);
+    if (res && res.exists) {
+      if (!window.confirm(`Já existe uma lista chamada "${name}". Deseja sobrescrever?`)) {
+        setText('pi-modal-feedback', 'Salvamento cancelado.');
+        return;
+      }
+      res = await api.save_post_install_list(name, ids, true);
+    }
+    if (res && res.ok) {
+      piFavoritesData.lists = piFavoritesData.lists || {};
+      piFavoritesData.lists[res.name] = ids;
+      piFavoritesData.list_names = res.list_names || [];
+      renderPiSavedLists();
+      if (nameInput) nameInput.value = '';
+      setText('pi-modal-feedback', `Lista "${res.name}" salva (${res.count} item(ns)).`);
+    } else {
+      setText('pi-modal-feedback', (res && res.error) || 'Erro ao salvar lista.');
+    }
+  }
+
+  function handlePiLoadList() {
+    const sel = byId('pi-list-select');
+    const name = (sel && sel.value) || '';
+    if (!name) {
+      setText('pi-modal-feedback', 'Escolha uma lista salva no menu.');
+      return;
+    }
+    const ids = (piFavoritesData.lists && piFavoritesData.lists[name]) || [];
+    setPiSelection(ids, `Lista "${name}" carregada (${ids.length} item(ns)).`);
+  }
+
+  async function handlePiDeleteList() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.delete_post_install_list !== 'function') return;
+    const sel = byId('pi-list-select');
+    const name = (sel && sel.value) || '';
+    if (!name) {
+      setText('pi-modal-feedback', 'Escolha uma lista salva para excluir.');
+      return;
+    }
+    const res = await api.delete_post_install_list(name);
+    if (res && res.ok) {
+      if (piFavoritesData.lists) delete piFavoritesData.lists[name];
+      piFavoritesData.list_names = res.list_names || [];
+      renderPiSavedLists();
+      setText('pi-modal-feedback', `Lista "${name}" excluída.`);
+    } else {
+      setText('pi-modal-feedback', (res && res.error) || 'Erro ao excluir lista.');
+    }
+  }
+
+  async function handlePiExportList() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.export_post_install_list !== 'function') return;
+    const nameInput = byId('pi-list-name');
+    const name = ((nameInput && nameInput.value) || '').trim() || 'MinhaLista';
+    const res = await api.export_post_install_list(name, Array.from(piSelectedIds));
+    if (res && res.ok) {
+      setText('pi-modal-feedback', `Exportada (${res.count} item(ns)) em: ${res.path}`);
+    } else {
+      setText('pi-modal-feedback', (res && res.error) || 'Erro ao exportar JSON.');
+    }
+  }
+
+  async function handlePiImportList() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.import_post_install_list !== 'function') return;
+    const res = await api.import_post_install_list();
+    if (res && res.ok) {
+      const ignored = Array.isArray(res.ignored) && res.ignored.length
+        ? ` (${res.ignored.length} desconhecido(s) ignorado(s))`
+        : '';
+      setPiSelection(res.item_ids || [], `Importada "${res.name}": ${(res.item_ids || []).length} item(ns)${ignored}.`);
+    } else {
+      setText('pi-modal-feedback', (res && res.error) || 'Erro ao importar JSON.');
+    }
   }
 
   async function loadPostInstallBootstrap() {
@@ -619,7 +787,9 @@
       setText('pi-env-status', parts.join(' • '));
 
       piCatalog = data.catalog || { categories: [], items: [] };
+      piFavoritesData = data.favorites || { favorites: [], last_selection: [], lists: {}, list_names: [] };
       renderPiCategories();
+      renderPiSavedLists();
       renderPiCatalog();
     } catch (err) {
       piLoaded = false;
@@ -649,6 +819,16 @@
     const piProfComp = byId('pi-prof-complete');
     const piSelectAll = byId('pi-select-all');
     const piClearAll = byId('pi-clear-all');
+    const piFavSave = byId('pi-fav-save');
+    const piFavLoad = byId('pi-fav-load');
+    const piFavLoadModal = byId('pi-fav-load-modal');
+    const piListsOpen = byId('pi-lists-open');
+    const piListsClose = byId('pi-lists-close');
+    const piListSave = byId('pi-list-save');
+    const piListLoad = byId('pi-list-load');
+    const piListDel = byId('pi-list-del');
+    const piListExport = byId('pi-list-export');
+    const piListImport = byId('pi-list-import');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
@@ -686,6 +866,16 @@
         renderPiCatalog();
       });
     }
+    if (piFavSave) piFavSave.addEventListener('click', handlePiSaveFavorites);
+    if (piFavLoad) piFavLoad.addEventListener('click', handlePiLoadFavorites);
+    if (piFavLoadModal) piFavLoadModal.addEventListener('click', handlePiLoadFavorites);
+    if (piListsOpen) piListsOpen.addEventListener('click', openPiListsModal);
+    if (piListsClose) piListsClose.addEventListener('click', closePiListsModal);
+    if (piListSave) piListSave.addEventListener('click', handlePiSaveList);
+    if (piListLoad) piListLoad.addEventListener('click', handlePiLoadList);
+    if (piListDel) piListDel.addEventListener('click', handlePiDeleteList);
+    if (piListExport) piListExport.addEventListener('click', handlePiExportList);
+    if (piListImport) piListImport.addEventListener('click', handlePiImportList);
   }
 
   if (document.readyState === 'loading') {
