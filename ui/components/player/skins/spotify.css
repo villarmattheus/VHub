@@ -1,18 +1,1 @@
-/* ==========================================================================
-   VHub — Skin Isolada do Spotify (só ativa quando data-provider="spotify")
-   Alterar ou apagar este arquivo nunca afeta o restante do player ou do VHub.
-   ========================================================================== */
-
-.vh-player-dock[data-provider="spotify"] {
-  background: #000000;
-  border-top-color: #282828;
-}
-
-.vh-player-dock[data-provider="spotify"] .vh-player-title {
-  color: #ffffff;
-}
-
-.vh-player-dock[data-provider="spotify"] .vh-player-sub,
-.vh-player-dock[data-provider="spotify"] .vh-player-status {
-  color: #1db954;
-}
+﻿.vh-player-dock[data-provider="spotify"]{--pl-bg:#000;--pl-border:#282828;--pl-text:#fff;--pl-muted:#b3b3b3;--pl-accent:#1db954;--pl-accent-text:#000}
