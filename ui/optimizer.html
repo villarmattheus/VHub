@@ -35,6 +35,18 @@
         </div>
         <div class="vh-feedback" id="opt-feedback"></div>
       </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Integridade do Sistema (SFC / DISM)</h2>
+        <p>Ferramentas nativas do Windows executadas silenciosamente (sem abrir janela preta). Exigem privilégio de Administrador.</p>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-sfc-verify">Verificar (SFC /verifyonly)</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-sfc-scannow">Reparar (SFC /scannow)</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-dism-check">Checar (DISM CheckHealth)</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-dism-scan">Analisar (DISM ScanHealth)</button>
+        </div>
+        <div class="vh-feedback" id="opt-integrity-feedback">Pronto para executar verificações silenciosas.</div>
+      </article>
     </section>
   </main>
 

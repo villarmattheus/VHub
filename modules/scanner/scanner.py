@@ -9,6 +9,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -25,6 +26,38 @@ logger = logging.getLogger("vhub.scanner")
 PROFILE_SCHEMA_VERSION = 1
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 _CPU_WARMED_UP = False
+_NET_LAST_TIME: float = 0.0
+_NET_LAST_SENT: int = 0
+_NET_LAST_RECV: int = 0
+
+
+def _read_net_speeds() -> dict[str, float]:
+    """Calcula velocidade instantânea de download/upload em KB/s (sem Admin)."""
+    global _NET_LAST_TIME, _NET_LAST_SENT, _NET_LAST_RECV
+    try:
+        counters = psutil.net_io_counters()
+        now = time.monotonic()
+        if _NET_LAST_TIME == 0.0:
+            _NET_LAST_TIME = now
+            _NET_LAST_SENT = int(counters.bytes_sent)
+            _NET_LAST_RECV = int(counters.bytes_recv)
+            return {"net_down_kbps": 0.0, "net_up_kbps": 0.0}
+
+        dt = now - _NET_LAST_TIME
+        if dt <= 0.05:
+            return {"net_down_kbps": 0.0, "net_up_kbps": 0.0}
+
+        down_bytes = max(0, int(counters.bytes_recv) - _NET_LAST_RECV)
+        up_bytes = max(0, int(counters.bytes_sent) - _NET_LAST_SENT)
+        _NET_LAST_TIME = now
+        _NET_LAST_SENT = int(counters.bytes_sent)
+        _NET_LAST_RECV = int(counters.bytes_recv)
+        return {
+            "net_down_kbps": round((down_bytes / dt) / 1024.0, 1),
+            "net_up_kbps": round((up_bytes / dt) / 1024.0, 1),
+        }
+    except Exception:
+        return {"net_down_kbps": 0.0, "net_up_kbps": 0.0}
 
 
 def _bytes_to_gb(value: int | float) -> float:
@@ -425,6 +458,7 @@ def get_live_metrics() -> dict[str, Any]:
             cpu_percent = round(float(psutil.cpu_percent(interval=None)), 1)
 
     vm = psutil.virtual_memory()
+    net = _read_net_speeds()
     disks = []
     for part in psutil.disk_partitions(all=False):
         if "cdrom" in (part.opts or "").lower() or not part.fstype:
@@ -451,5 +485,7 @@ def get_live_metrics() -> dict[str, Any]:
         "ram_percent": round(float(vm.percent), 1),
         "ram_used_gb": _bytes_to_gb(vm.used),
         "ram_total_gb": _bytes_to_gb(vm.total),
+        "net_down_kbps": net["net_down_kbps"],
+        "net_up_kbps": net["net_up_kbps"],
         "disks": disks,
     }

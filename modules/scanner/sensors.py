@@ -19,6 +19,7 @@ import time
 from typing import Any
 
 from modules.scanner.lhm_reader import NativeLHMReader
+from modules.scanner.sensor_helper import read_helper_snapshot
 
 logger = logging.getLogger("vhub.scanner.sensors")
 
@@ -179,6 +180,11 @@ class SensorCollector:
         self._lhm.close()
 
     def _collect_once(self) -> dict[str, Any]:
+        # 0. Helper elevado separado (--sensor-helper): entrega CPU °C ao Hub sem Admin
+        helper_snap = read_helper_snapshot(max_age_sec=5.0)
+        if helper_snap:
+            return helper_snap
+
         # 1. Leitor nativo embutido no VHub (sem depender de nenhum app externo)
         native = self._lhm.read()
         if native:

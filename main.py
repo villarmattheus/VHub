@@ -15,6 +15,7 @@ from core.lifecycle import LifecycleManager
 from core.logger import setup_logging
 from core.paths import UI_DIR, get_webview_profile_dir
 from modules.music import MusicManager
+from modules.scanner.sensor_helper import run_sensor_helper
 from core.privileges import is_admin
 from core.single_instance import SingleInstanceLock
 from modules.optimizer_db import RollbackStore
@@ -126,6 +127,19 @@ def run_optimizer() -> int:
     return 0
 
 
+def run_helper() -> int:
+    logger = setup_logging(mode="sensor_helper")
+    if not is_admin():
+        logger.warning("Helper de sensores iniciado sem Admin (CPU °C pode ficar indisponível).")
+    lock = SingleInstanceLock("VHub_Sensor_Helper")
+    if not lock.acquire():
+        return 0
+    try:
+        return run_sensor_helper()
+    finally:
+        lock.release()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="VHub — Hub modular para Windows")
     parser.add_argument(
@@ -133,9 +147,16 @@ def main() -> int:
         action="store_true",
         help="Abre a janela isolada de Otimização (processo elevado).",
     )
+    parser.add_argument(
+        "--sensor-helper",
+        action="store_true",
+        help="Executa apenas o leitor de sensores em segundo plano (somente leitura).",
+    )
     args = parser.parse_args()
     if args.optimizer:
         return run_optimizer()
+    if args.sensor_helper:
+        return run_helper()
     return run_hub()
 
 
