@@ -52,18 +52,22 @@ textarea {
 .vh-workspace {
   display: grid;
   grid-template-columns: 230px 1fr;
-  height: 100vh;
+  height: calc(100vh - 124px); /* 20px fundo + 84px player + 20px exatos acima do player */
   min-height: 0;
   overflow: hidden;
 }
 
 .vh-sidebar {
   background: var(--sidebar);
-  border-right: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  margin: var(--gap-grid) 0 0 var(--gap-grid);
   padding: 18px 14px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .vh-brand {
@@ -120,7 +124,6 @@ textarea {
 }
 
 .vh-main {
-  margin-bottom: 124px; /* 20px fundo + 84px player + 20px exatos acima do player */
   padding: var(--gap-grid) var(--gap-grid) 0;
   overflow: hidden;
   display: flex;
@@ -183,22 +186,39 @@ textarea {
 }
 
 .vh-hw-card {
-  gap: 4px;
+  aspect-ratio: 1 / 1;
+  min-height: 180px;
+  justify-content: space-between;
+  padding: 22px;
 }
 
 .vh-hw-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
+.vh-hw-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .vh-hw-value {
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: clamp(28px, 3vw, 44px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.vh-hw-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .vh-hw-meta {
@@ -221,15 +241,22 @@ textarea {
   min-height: 0;
 }
 
-.vh-view[hidden] {
+.vh-view[hidden],
+.vh-card[hidden] {
   display: none;
 }
 
 #view-cleanup > .vh-card:last-child,
-#view-startup > .vh-card:last-child {
+#view-startup > .vh-card:last-child,
+#pi-panel-apps,
+#pi-panel-drivers {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+#view-postinstall > .vh-card:first-child {
+  flex: 0 0 auto;
 }
 
 #view-home {
@@ -255,6 +282,17 @@ textarea {
 .vh-row-btn {
   padding: 5px 10px;
   font-size: 12px;
+}
+
+.vh-input {
+  padding: 6px 10px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  flex: 1 1 180px;
+  min-width: 160px;
+  max-width: 320px;
 }
 
 .vh-modal-backdrop {

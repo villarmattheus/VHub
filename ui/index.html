@@ -5,11 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
-  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=2">
-  <link rel="stylesheet" href="components/player/skins/default.css?v=4">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=7">
+  <link rel="stylesheet" href="components/player/skins/default.css?v=6">
   <link rel="stylesheet" href="components/player/skins/spotify.css?v=4">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
-  <link rel="stylesheet" href="components/weather/weather.css">
+  <link rel="stylesheet" href="components/weather/weather.css?v=2">
+  <link rel="stylesheet" href="components/sports/sports.css?v=1">
 </head>
 <body>
   <div class="vh-shell">
@@ -27,6 +28,7 @@
           <button type="button" class="vh-nav-item" id="btn-nav-home" data-view-target="home" data-active="true">Início</button>
           <button type="button" class="vh-nav-item" id="btn-nav-cleanup" data-view-target="cleanup" data-active="false">Limpeza</button>
           <button type="button" class="vh-nav-item" id="btn-nav-startup" data-view-target="startup" data-active="false">Inicialização</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-postinstall" data-view-target="postinstall" data-active="false">Pós-Formatação</button>
           <button type="button" class="vh-nav-item" id="btn-nav-optimizer">Otimização (Admin)</button>
         </nav>
       </aside>
@@ -44,59 +46,38 @@
           <section class="vh-hw-grid" aria-label="Monitoramento de hardware">
             <article class="vh-card vh-hw-card">
               <div class="vh-hw-label">CPU</div>
-              <div class="vh-hw-value" id="hw-cpu-pct">--%</div>
+              <div class="vh-hw-main">
+                <div class="vh-hw-value" id="hw-cpu-pct">--%</div>
+                <div class="vh-hw-sub" id="hw-cpu-temp">--°C</div>
+              </div>
               <div class="vh-hw-meta" id="hw-cpu-name">Detectando...</div>
             </article>
             <article class="vh-card vh-hw-card">
               <div class="vh-hw-label">GPU</div>
-              <div class="vh-hw-value" id="hw-gpu-pct">--%</div>
+              <div class="vh-hw-main">
+                <div class="vh-hw-value" id="hw-gpu-pct">--%</div>
+                <div class="vh-hw-sub" id="hw-gpu-temp">--°C</div>
+              </div>
               <div class="vh-hw-meta" id="hw-gpu-name">Detectando...</div>
             </article>
             <article class="vh-card vh-hw-card">
               <div class="vh-hw-label">RAM</div>
-              <div class="vh-hw-value" id="hw-ram-pct">--%</div>
-              <div class="vh-hw-meta" id="hw-ram-meta">-- / -- GB</div>
+              <div class="vh-hw-main">
+                <div class="vh-hw-value" id="hw-ram-pct">--%</div>
+                <div class="vh-hw-sub" id="hw-ram-used">-- / -- GB</div>
+              </div>
+              <div class="vh-hw-meta" id="hw-ram-meta">Memória do sistema</div>
             </article>
             <article class="vh-card vh-hw-card">
               <div class="vh-hw-label">SSD / Disco</div>
-              <div class="vh-hw-value" id="hw-ssd-pct">--%</div>
+              <div class="vh-hw-main">
+                <div class="vh-hw-value" id="hw-ssd-pct">--%</div>
+                <div class="vh-hw-sub" id="hw-ssd-temp">--°C</div>
+              </div>
               <div class="vh-hw-meta" id="hw-ssd-meta">-- livres</div>
             </article>
           </section>
-
-          <section class="vh-grid">
-            <article class="vh-card">
-              <h2>Diagnóstico do Ambiente</h2>
-              <p>Verificação automática executada na inicialização.</p>
-              <div class="vh-kv-list">
-                <div class="vh-kv"><span class="vh-kv-key">Sistema</span><span class="vh-kv-val" id="env-os">--</span></div>
-                <div class="vh-kv"><span class="vh-kv-key">Tempo ligado</span><span class="vh-kv-val" id="diag-uptime">--</span></div>
-                <div class="vh-kv"><span class="vh-kv-key">Python</span><span class="vh-kv-val" id="env-python">--</span></div>
-                <div class="vh-kv"><span class="vh-kv-key">Winget Oficial</span><span class="vh-kv-val" id="env-winget">--</span></div>
-                <div class="vh-kv"><span class="vh-kv-key">Pasta de Dados</span><span class="vh-kv-val" id="env-data">--</span></div>
-              </div>
-              <div class="vh-actions">
-                <button type="button" class="vh-btn vh-btn-secondary" id="btn-rescan-pc">Reescanear PC</button>
-              </div>
-            </article>
-
-            <article class="vh-card">
-              <h2>Saúde e Top Processos (RAM)</h2>
-              <div class="vh-kv-list" id="diag-recommendations">
-                <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Analisando...</span></div>
-              </div>
-              <div class="vh-kv-list" id="diag-top-processes"></div>
-            </article>
-
-            <article class="vh-card vh-span-2">
-              <h2>Teste das Duas Janelas (Isolamento UAC)</h2>
-              <p>O VHub principal roda sem Administrador. Clique abaixo para abrir a janela dedicada de Otimização com elevação UAC.</p>
-              <div class="vh-actions">
-                <button type="button" class="vh-btn" id="btn-open-optimizer">Abrir Janela de Otimização (Admin)</button>
-              </div>
-              <div class="vh-feedback" id="hub-feedback"></div>
-            </article>
-          </section>
+          <div class="vh-feedback" id="hub-feedback"></div>
         </div>
 
         <div class="vh-view" id="view-cleanup" hidden>
@@ -143,6 +124,36 @@
             <h2>Auditoria Avançada (Estilo Autoruns)</h2>
             <p>Somente leitura: exibe entradas extras de RunOnce e Winlogon para inspeção técnica.</p>
             <div class="vh-kv-list" id="autoruns-extra-list"></div>
+          </article>
+        </div>
+
+        <div class="vh-view" id="view-postinstall" hidden>
+          <article class="vh-card">
+            <div class="vh-actions">
+              <button type="button" class="vh-btn vh-row-btn" id="pi-subtab-apps" data-active="true">Aplicativos (WinGet)</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-drivers" data-active="false">Drivers e Atualizações</button>
+            </div>
+            <p id="pi-env-status">Verificando internet, WinGet e hardware...</p>
+          </article>
+
+          <article class="vh-card" id="pi-panel-apps">
+            <h2>Aplicativos via WinGet</h2>
+            <div class="vh-actions">
+              <input type="search" class="vh-input" id="pi-search" placeholder="Buscar aplicativo...">
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-essential">Essencial</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-gamer">Gamer</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-prof-complete">Completo</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-select-all">Selecionar tudo</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-clear-all">Limpar seleção</button>
+            </div>
+            <div class="vh-actions" id="pi-category-tabs"></div>
+            <div class="vh-feedback" id="pi-feedback">0 item(ns) selecionado(s).</div>
+            <div class="vh-kv-list vh-scroll-list" id="pi-catalog-list"></div>
+          </article>
+
+          <article class="vh-card" id="pi-panel-drivers" hidden>
+            <h2>Drivers e Atualizações</h2>
+            <p>Área separada dos aplicativos WinGet. Aqui serão exibidos os drivers oficiais por fabricante (CPU, GPU, placa-mãe, rede e áudio) na Etapa 7 — pronta para receber tema visual por marca (ex.: AMD, Intel e NVIDIA) no polimento final.</p>
           </article>
         </div>
       </main>
@@ -247,14 +258,14 @@
     </div>
   </footer>
 
-  <button type="button" class="vh-fab" id="vh-floating-btn" aria-label="Ação rápida">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 5v14"/>
-      <path d="M5 12h14"/>
-    </svg>
-  </button>
+  <div class="vh-sports-wrap" id="vh-sports-widget">
+    <button type="button" class="vh-sports-card" id="vh-sports-chip" title="Resultados de jogos ao vivo (em breve)">
+      <span class="vh-sports-title">Jogos ao Vivo</span>
+      <span class="vh-sports-sub">Placares em breve</span>
+    </button>
+  </div>
 
-  <div class="vh-weather-wrap" hidden>
+  <div class="vh-weather-wrap">
     <button type="button" class="vh-weather-chip" id="vh-weather-chip" title="Clima global">
       <span class="vh-weather-temp" id="vh-weather-temp">26°C</span>
       <span class="vh-weather-city" id="vh-weather-city">Resende</span>
@@ -282,7 +293,7 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js"></script>
+  <script src="js/hub_boot.js?v=4"></script>
   <script src="components/weather/weather.js"></script>
   <script src="components/player/player.js?v=6"></script>
 </body>

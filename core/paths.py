@@ -46,6 +46,14 @@ def get_sensors_live_path() -> Path:
     return get_app_data_dir() / "sensors_live.json"
 
 
+def get_post_install_catalog_path() -> Path:
+    return get_app_data_dir() / "post_install_catalog.json"
+
+
+def get_post_install_favorites_path() -> Path:
+    return get_app_data_dir() / "post_install_favorites.json"
+
+
 def get_webview_profile_dir() -> Path:
     profile_dir = get_app_data_dir() / "webview_profile"
     profile_dir.mkdir(parents=True, exist_ok=True)

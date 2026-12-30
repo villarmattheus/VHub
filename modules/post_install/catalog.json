@@ -1,0 +1,3162 @@
+{
+  "schema_version": 1,
+  "categories": [
+    {
+      "id": "essentials",
+      "label": "Essenciais"
+    },
+    {
+      "id": "browsers",
+      "label": "Navegadores"
+    },
+    {
+      "id": "games",
+      "label": "Jogos"
+    },
+    {
+      "id": "communication",
+      "label": "Comunicação"
+    },
+    {
+      "id": "media",
+      "label": "Música e Mídia"
+    },
+    {
+      "id": "creation",
+      "label": "Criação e Edição"
+    },
+    {
+      "id": "utilities",
+      "label": "Utilitários"
+    }
+  ],
+  "items": [
+    {
+      "id": "vcredist_2015_x86",
+      "name": "Visual C++ 2015-2022 (x86)",
+      "category": "essentials",
+      "description": "Bibliotecas C++ 32-bit exigidas por jogos e programas.",
+      "icon": "essentials-vcredist_2015_x86",
+      "winget_id_candidate": "Microsoft.VCRedist.2015+.x86",
+      "winget_query": "Microsoft.VCRedist.2015+.x86",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "vcredist_2015_x64",
+      "name": "Visual C++ 2015-2022 (x64)",
+      "category": "essentials",
+      "description": "Bibliotecas C++ 64-bit exigidas por jogos e programas.",
+      "icon": "essentials-vcredist_2015_x64",
+      "winget_id_candidate": "Microsoft.VCRedist.2015+.x64",
+      "winget_query": "Microsoft.VCRedist.2015+.x64",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "vcredist_2013_x86",
+      "name": "Visual C++ 2013 (x86)",
+      "category": "essentials",
+      "description": "Bibliotecas C++ 2013 32-bit para jogos clássicos.",
+      "icon": "essentials-vcredist_2013_x86",
+      "winget_id_candidate": "Microsoft.VCRedist.2013.x86",
+      "winget_query": "Microsoft.VCRedist.2013.x86",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "vcredist_2013_x64",
+      "name": "Visual C++ 2013 (x64)",
+      "category": "essentials",
+      "description": "Bibliotecas C++ 2013 64-bit para jogos clássicos.",
+      "icon": "essentials-vcredist_2013_x64",
+      "winget_id_candidate": "Microsoft.VCRedist.2013.x64",
+      "winget_query": "Microsoft.VCRedist.2013.x64",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "vcredist_2010_x64",
+      "name": "Visual C++ 2010 (x64)",
+      "category": "essentials",
+      "description": "Bibliotecas C++ 2010 64-bit para jogos antigos.",
+      "icon": "essentials-vcredist_2010_x64",
+      "winget_id_candidate": "Microsoft.VCRedist.2010.x64",
+      "winget_query": "Microsoft.VCRedist.2010.x64",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "directx_runtime",
+      "name": "DirectX End-User Runtime",
+      "category": "essentials",
+      "description": "Componentes DirectX legados para jogos antigos.",
+      "icon": "essentials-directx_runtime",
+      "winget_id_candidate": "Microsoft.DirectX",
+      "winget_query": "Microsoft.DirectX",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://www.microsoft.com/en-us/download/details.aspx?id=35",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "dotnet_desktop_8",
+      "name": ".NET Desktop Runtime 8",
+      "category": "essentials",
+      "description": "Runtime oficial para aplicativos desktop .NET 8.",
+      "icon": "essentials-dotnet_desktop_8",
+      "winget_id_candidate": "Microsoft.DotNet.DesktopRuntime.8",
+      "winget_query": "Microsoft.DotNet.DesktopRuntime.8",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://dotnet.microsoft.com/en-us/download/dotnet/8.0",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "dotnet_desktop_9",
+      "name": ".NET Desktop Runtime 9",
+      "category": "essentials",
+      "description": "Runtime oficial para aplicativos desktop .NET 9.",
+      "icon": "essentials-dotnet_desktop_9",
+      "winget_id_candidate": "Microsoft.DotNet.DesktopRuntime.9",
+      "winget_query": "Microsoft.DotNet.DesktopRuntime.9",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://dotnet.microsoft.com/en-us/download/dotnet/9.0",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "dotnet_desktop_6",
+      "name": ".NET Desktop Runtime 6",
+      "category": "essentials",
+      "description": "Runtime oficial para aplicativos desktop .NET 6.",
+      "icon": "essentials-dotnet_desktop_6",
+      "winget_id_candidate": "Microsoft.DotNet.DesktopRuntime.6",
+      "winget_query": "Microsoft.DotNet.DesktopRuntime.6",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://dotnet.microsoft.com/en-us/download/dotnet/6.0",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "webview2_runtime",
+      "name": "Microsoft Edge WebView2 Runtime",
+      "category": "essentials",
+      "description": "Motor de renderização exigido pelo VHub e outros apps.",
+      "icon": "essentials-webview2_runtime",
+      "winget_id_candidate": "Microsoft.EdgeWebView2Runtime",
+      "winget_query": "Microsoft.EdgeWebView2Runtime",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "java_temurin_21",
+      "name": "Java (Eclipse Temurin 21 LTS)",
+      "category": "essentials",
+      "description": "Runtime Java open-source recomendado.",
+      "icon": "essentials-java_temurin_21",
+      "winget_id_candidate": "EclipseAdoptium.Temurin.21.JRE",
+      "winget_query": "EclipseAdoptium.Temurin.21.JRE",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://adoptium.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "java_temurin_17",
+      "name": "Java (Eclipse Temurin 17 LTS)",
+      "category": "essentials",
+      "description": "Runtime Java 17 LTS para mods e ferramentas.",
+      "icon": "essentials-java_temurin_17",
+      "winget_id_candidate": "EclipseAdoptium.Temurin.17.JRE",
+      "winget_query": "EclipseAdoptium.Temurin.17.JRE",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://adoptium.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "windows_terminal",
+      "name": "Windows Terminal",
+      "category": "essentials",
+      "description": "Terminal moderno com abas da Microsoft.",
+      "icon": "essentials-windows_terminal",
+      "winget_id_candidate": "Microsoft.WindowsTerminal",
+      "winget_query": "Microsoft.WindowsTerminal",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://github.com/microsoft/terminal",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "powershell_7",
+      "name": "PowerShell 7",
+      "category": "essentials",
+      "description": "Shell moderno multiplataforma da Microsoft.",
+      "icon": "essentials-powershell_7",
+      "winget_id_candidate": "Microsoft.PowerShell",
+      "winget_query": "Microsoft.PowerShell",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://github.com/PowerShell/PowerShell",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "category": "browsers",
+      "description": "Navegador oficial do Google.",
+      "icon": "browsers-chrome",
+      "winget_id_candidate": "Google.Chrome",
+      "winget_query": "Google.Chrome",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.google.com/chrome/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "category": "browsers",
+      "description": "Navegador open-source da Mozilla.",
+      "icon": "browsers-firefox",
+      "winget_id_candidate": "Mozilla.Firefox",
+      "winget_query": "Mozilla.Firefox",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.mozilla.org/firefox/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "brave",
+      "name": "Brave Browser",
+      "category": "browsers",
+      "description": "Navegador focado em privacidade com bloqueador nativo.",
+      "icon": "browsers-brave",
+      "winget_id_candidate": "Brave.Brave",
+      "winget_query": "Brave.Brave",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://brave.com/download/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "operagx",
+      "name": "Opera GX",
+      "category": "browsers",
+      "description": "Navegador voltado para jogos.",
+      "icon": "browsers-operagx",
+      "winget_id_candidate": "Opera.OperaGX",
+      "winget_query": "Opera.OperaGX",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.opera.com/gx",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "category": "browsers",
+      "description": "Navegador altamente personalizável.",
+      "icon": "browsers-vivaldi",
+      "winget_id_candidate": "Vivaldi.Vivaldi",
+      "winget_query": "Vivaldi.Vivaldi",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://vivaldi.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "librewolf",
+      "name": "LibreWolf",
+      "category": "browsers",
+      "description": "Fork do Firefox endurecido para privacidade.",
+      "icon": "browsers-librewolf",
+      "winget_id_candidate": "LibreWolf.LibreWolf",
+      "winget_query": "LibreWolf.LibreWolf",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://librewolf.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "zen_browser",
+      "name": "Zen Browser",
+      "category": "browsers",
+      "description": "Navegador minimalista baseado em Firefox.",
+      "icon": "browsers-zen_browser",
+      "winget_id_candidate": "Zen-Team.Zen-Browser",
+      "winget_query": "Zen-Team.Zen-Browser",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://zen-browser.app/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "tor_browser",
+      "name": "Tor Browser",
+      "category": "browsers",
+      "description": "Navegador focado em anonimato na rede Tor.",
+      "icon": "browsers-tor_browser",
+      "winget_id_candidate": "TorProject.TorBrowser",
+      "winget_query": "TorProject.TorBrowser",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.torproject.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "duckduckgo_browser",
+      "name": "DuckDuckGo Browser",
+      "category": "browsers",
+      "description": "Navegador simples com foco em privacidade.",
+      "icon": "browsers-duckduckgo_browser",
+      "winget_id_candidate": "DuckDuckGo.DesktopBrowser",
+      "winget_query": "DuckDuckGo.DesktopBrowser",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://duckduckgo.com/app",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "category": "games",
+      "description": "Plataforma oficial de jogos Steam.",
+      "icon": "games-steam",
+      "winget_id_candidate": "Valve.Steam",
+      "winget_query": "Valve.Steam",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://store.steampowered.com/about/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "epic_games",
+      "name": "Epic Games Launcher",
+      "category": "games",
+      "description": "Plataforma oficial Epic Games.",
+      "icon": "games-epic_games",
+      "winget_id_candidate": "EpicGames.EpicGamesLauncher",
+      "winget_query": "EpicGames.EpicGamesLauncher",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://store.epicgames.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "battlenet",
+      "name": "Battle.net",
+      "category": "games",
+      "description": "Launcher oficial Blizzard Battle.net.",
+      "icon": "games-battlenet",
+      "winget_id_candidate": "Blizzard.BattleNet",
+      "winget_query": "Blizzard.BattleNet",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://download.battle.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "ea_app",
+      "name": "EA app",
+      "category": "games",
+      "description": "Launcher oficial Electronic Arts.",
+      "icon": "games-ea_app",
+      "winget_id_candidate": "ElectronicArts.EADesktop",
+      "winget_query": "ElectronicArts.EADesktop",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.ea.com/ea-app",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "ubisoft_connect",
+      "name": "Ubisoft Connect",
+      "category": "games",
+      "description": "Launcher oficial Ubisoft Connect.",
+      "icon": "games-ubisoft_connect",
+      "winget_id_candidate": "Ubisoft.Connect",
+      "winget_query": "Ubisoft.Connect",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.ubisoft.com/en-us/ubisoft-connect",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "gog_galaxy",
+      "name": "GOG Galaxy",
+      "category": "games",
+      "description": "Plataforma oficial GOG sem DRM.",
+      "icon": "games-gog_galaxy",
+      "winget_id_candidate": "GOG.Galaxy",
+      "winget_query": "GOG.Galaxy",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.gog.com/galaxy",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "rockstar_launcher",
+      "name": "Rockstar Games Launcher",
+      "category": "games",
+      "description": "Launcher oficial para GTA V e Red Dead.",
+      "icon": "games-rockstar_launcher",
+      "winget_id_candidate": "RockstarGames.Launcher",
+      "winget_query": "RockstarGames.Launcher",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://socialclub.rockstargames.com/rockstar-games-launcher",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "riot_valorant",
+      "name": "VALORANT (Riot Games)",
+      "category": "games",
+      "description": "Cliente Riot / VALORANT.",
+      "icon": "games-riot_valorant",
+      "winget_id_candidate": "RiotGames.Valorant.NA",
+      "winget_query": "RiotGames.Valorant.NA",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://playvalorant.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": true
+    },
+    {
+      "id": "minecraft_launcher",
+      "name": "Minecraft Launcher",
+      "category": "games",
+      "description": "Launcher oficial do Minecraft.",
+      "icon": "games-minecraft_launcher",
+      "winget_id_candidate": "Mojang.MinecraftLauncher",
+      "winget_query": "Mojang.MinecraftLauncher",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://www.minecraft.net/download",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "playnite",
+      "name": "Playnite",
+      "category": "games",
+      "description": "Biblioteca unificada open-source de jogos.",
+      "icon": "games-playnite",
+      "winget_id_candidate": "Playnite.Playnite",
+      "winget_query": "Playnite.Playnite",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://playnite.link/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "heroic_launcher",
+      "name": "Heroic Games Launcher",
+      "category": "games",
+      "description": "Launcher open-source para Epic, GOG e Amazon.",
+      "icon": "games-heroic_launcher",
+      "winget_id_candidate": "HeroicGamesLauncher.HeroicGamesLauncher",
+      "winget_query": "HeroicGamesLauncher.HeroicGamesLauncher",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://heroicgameslauncher.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "prism_launcher",
+      "name": "Prism Launcher",
+      "category": "games",
+      "description": "Launcher open-source de Minecraft com mods.",
+      "icon": "games-prism_launcher",
+      "winget_id_candidate": "PrismLauncher.PrismLauncher",
+      "winget_query": "PrismLauncher.PrismLauncher",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://prismlauncher.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "category": "games",
+      "description": "Frontend open-source para emuladores clássicos.",
+      "icon": "games-retroarch",
+      "winget_id_candidate": "Libretro.RetroArch",
+      "winget_query": "Libretro.RetroArch",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.retroarch.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "itch_io",
+      "name": "itch.io App",
+      "category": "games",
+      "description": "Cliente oficial para jogos indie.",
+      "icon": "games-itch_io",
+      "winget_id_candidate": "ItchIo.Itch",
+      "winget_query": "ItchIo.Itch",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://itch.io/app",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "curseforge",
+      "name": "CurseForge",
+      "category": "games",
+      "description": "Gerenciador oficial de mods para jogos.",
+      "icon": "games-curseforge",
+      "winget_id_candidate": "Overwolf.CurseForge",
+      "winget_query": "Overwolf.CurseForge",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.curseforge.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "modrinth_app",
+      "name": "Modrinth App",
+      "category": "games",
+      "description": "Launcher moderno e leve de mods para Minecraft.",
+      "icon": "games-modrinth_app",
+      "winget_id_candidate": "Modrinth.ModrinthApp",
+      "winget_query": "Modrinth.ModrinthApp",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://modrinth.com/app",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "parsec",
+      "name": "Parsec",
+      "category": "games",
+      "description": "Streaming de jogos de baixa latência.",
+      "icon": "games-parsec",
+      "winget_id_candidate": "Parsec.Parsec",
+      "winget_query": "Parsec.Parsec",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://parsec.app/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "sunshine",
+      "name": "Sunshine",
+      "category": "games",
+      "description": "Servidor open-source de streaming de jogos.",
+      "icon": "games-sunshine",
+      "winget_id_candidate": "LizardByte.Sunshine",
+      "winget_query": "LizardByte.Sunshine",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://app.lizardbyte.dev/Sunshine/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "moonlight",
+      "name": "Moonlight",
+      "category": "games",
+      "description": "Cliente open-source de streaming de jogos.",
+      "icon": "games-moonlight",
+      "winget_id_candidate": "MoonlightGameStreamingProject.Moonlight",
+      "winget_query": "MoonlightGameStreamingProject.Moonlight",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://moonlight-stream.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "msi_afterburner",
+      "name": "MSI Afterburner",
+      "category": "games",
+      "description": "Monitoramento e ajuste de GPU.",
+      "icon": "games-msi_afterburner",
+      "winget_id_candidate": "Guru3D.Afterburner",
+      "winget_query": "Guru3D.Afterburner",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.msi.com/Landing/afterburner/graphics-cards",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "category": "communication",
+      "description": "Comunicação por voz, texto e vídeo.",
+      "icon": "communication-discord",
+      "winget_id_candidate": "Discord.Discord",
+      "winget_query": "Discord.Discord",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://discord.com/download",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram Desktop",
+      "category": "communication",
+      "description": "Mensageiro rápido para desktop.",
+      "icon": "communication-telegram",
+      "winget_id_candidate": "Telegram.TelegramDesktop",
+      "winget_query": "Telegram.TelegramDesktop",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://desktop.telegram.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "communication",
+      "description": "Chat e colaboração para equipes.",
+      "icon": "communication-slack",
+      "winget_id_candidate": "SlackTechnologies.Slack",
+      "winget_query": "SlackTechnologies.Slack",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://slack.com/downloads/windows",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom Workplace",
+      "category": "communication",
+      "description": "Videoconferências e reuniões online.",
+      "icon": "communication-zoom",
+      "winget_id_candidate": "Zoom.Zoom",
+      "winget_query": "Zoom.Zoom",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://zoom.us/download",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "teams",
+      "name": "Microsoft Teams",
+      "category": "communication",
+      "description": "Chamadas e reuniões Microsoft Teams.",
+      "icon": "communication-teams",
+      "winget_id_candidate": "Microsoft.Teams",
+      "winget_query": "Microsoft.Teams",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://www.microsoft.com/microsoft-teams/download-app",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "teamspeak",
+      "name": "TeamSpeak 3",
+      "category": "communication",
+      "description": "Voz de baixa latência para jogos.",
+      "icon": "communication-teamspeak",
+      "winget_id_candidate": "TeamSpeakSystems.TeamSpeakClient",
+      "winget_query": "TeamSpeakSystems.TeamSpeakClient",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.teamspeak.com/en/downloads/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "signal",
+      "name": "Signal Desktop",
+      "category": "communication",
+      "description": "Mensageiro focado em privacidade e criptografia.",
+      "icon": "communication-signal",
+      "winget_id_candidate": "OpenWhisperSystems.Signal",
+      "winget_query": "OpenWhisperSystems.Signal",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://signal.org/download/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "thunderbird",
+      "name": "Mozilla Thunderbird",
+      "category": "communication",
+      "description": "Cliente de e-mail gratuito e open-source.",
+      "icon": "communication-thunderbird",
+      "winget_id_candidate": "Mozilla.Thunderbird",
+      "winget_query": "Mozilla.Thunderbird",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.thunderbird.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "element",
+      "name": "Element",
+      "category": "communication",
+      "description": "Mensageiro descentralizado baseado em Matrix.",
+      "icon": "communication-element",
+      "winget_id_candidate": "Element.Element",
+      "winget_query": "Element.Element",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://element.io/download",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "vesktop",
+      "name": "Vesktop",
+      "category": "communication",
+      "description": "Cliente Discord leve com suporte a Vencord.",
+      "icon": "communication-vesktop",
+      "winget_id_candidate": "Vencord.Vesktop",
+      "winget_query": "Vencord.Vesktop",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://github.com/Vencord/Vesktop",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "media",
+      "description": "Streaming oficial de música e podcasts.",
+      "icon": "media-spotify",
+      "winget_id_candidate": "Spotify.Spotify",
+      "winget_query": "Spotify.Spotify",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.spotify.com/download/windows/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "vlc",
+      "name": "VLC Media Player",
+      "category": "media",
+      "description": "Reprodutor universal de áudio e vídeo open-source.",
+      "icon": "media-vlc",
+      "winget_id_candidate": "VideoLAN.VLC",
+      "winget_query": "VideoLAN.VLC",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.videolan.org/vlc/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "mpv",
+      "name": "mpv Media Player",
+      "category": "media",
+      "description": "Player de vídeo minimalista de alta qualidade.",
+      "icon": "media-mpv",
+      "winget_id_candidate": "shinchiro.mpv",
+      "winget_query": "shinchiro.mpv",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://mpv.io/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "potplayer",
+      "name": "PotPlayer",
+      "category": "media",
+      "description": "Player multimídia leve com aceleração por hardware.",
+      "icon": "media-potplayer",
+      "winget_id_candidate": "Daum.PotPlayer",
+      "winget_query": "Daum.PotPlayer",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://potplayer.daum.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "foobar2000",
+      "name": "foobar2000",
+      "category": "media",
+      "description": "Reprodutor de áudio ultraleve para audiófilos.",
+      "icon": "media-foobar2000",
+      "winget_id_candidate": "PeterPawlowski.foobar2000",
+      "winget_query": "PeterPawlowski.foobar2000",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.foobar2000.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "aimp",
+      "name": "AIMP",
+      "category": "media",
+      "description": "Reprodutor de áudio leve com equalizador avançado.",
+      "icon": "media-aimp",
+      "winget_id_candidate": "AIMP.AIMP",
+      "winget_query": "AIMP.AIMP",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.aimp.ru/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "stremio",
+      "name": "Stremio",
+      "category": "media",
+      "description": "Central de streaming e organização de mídia.",
+      "icon": "media-stremio",
+      "winget_id_candidate": "Stremio.Stremio",
+      "winget_query": "Stremio.Stremio",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.stremio.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "tidal",
+      "name": "TIDAL",
+      "category": "media",
+      "description": "Streaming de música em alta fidelidade.",
+      "icon": "media-tidal",
+      "winget_id_candidate": "TIDALMusicAS.TIDAL",
+      "winget_query": "TIDALMusicAS.TIDAL",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://tidal.com/download",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "kodi",
+      "name": "Kodi",
+      "category": "media",
+      "description": "Central de mídia open-source para TV e PC.",
+      "icon": "media-kodi",
+      "winget_id_candidate": "XBMCFoundation.Kodi",
+      "winget_query": "XBMCFoundation.Kodi",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://kodi.tv/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "irfanview",
+      "name": "IrfanView",
+      "category": "media",
+      "description": "Visualizador de imagens extremamente rápido.",
+      "icon": "media-irfanview",
+      "winget_id_candidate": "IrfanSkiljan.IrfanView",
+      "winget_query": "IrfanSkiljan.IrfanView",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.irfanview.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "imageglass",
+      "name": "ImageGlass",
+      "category": "media",
+      "description": "Visualizador moderno e leve de imagens.",
+      "icon": "media-imageglass",
+      "winget_id_candidate": "DuongDieuPhap.ImageGlass",
+      "winget_query": "DuongDieuPhap.ImageGlass",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://imageglass.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "obs_studio",
+      "name": "OBS Studio",
+      "category": "creation",
+      "description": "Gravação de tela e transmissão ao vivo open-source.",
+      "icon": "creation-obs_studio",
+      "winget_id_candidate": "OBSProject.OBSStudio",
+      "winget_query": "OBSProject.OBSStudio",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://obsproject.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "audacity",
+      "name": "Audacity",
+      "category": "creation",
+      "description": "Editor e gravador de áudio gratuito e open-source.",
+      "icon": "creation-audacity",
+      "winget_id_candidate": "Audacity.Audacity",
+      "winget_query": "Audacity.Audacity",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.audacityteam.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "handbrake",
+      "name": "HandBrake",
+      "category": "creation",
+      "description": "Conversor e compressor de vídeo open-source.",
+      "icon": "creation-handbrake",
+      "winget_id_candidate": "HandBrake.HandBrake",
+      "winget_query": "HandBrake.HandBrake",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://handbrake.fr/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "category": "creation",
+      "description": "Editor avançado de imagens open-source.",
+      "icon": "creation-gimp",
+      "winget_id_candidate": "GIMP.GIMP",
+      "winget_query": "GIMP.GIMP",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.gimp.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "paintnet",
+      "name": "Paint.NET",
+      "category": "creation",
+      "description": "Editor de imagens leve, rápido e completo.",
+      "icon": "creation-paintnet",
+      "winget_id_candidate": "dotPDN.PaintDotNet",
+      "winget_query": "dotPDN.PaintDotNet",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.getpaint.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "inkscape",
+      "name": "Inkscape",
+      "category": "creation",
+      "description": "Editor de gráficos vetoriais SVG open-source.",
+      "icon": "creation-inkscape",
+      "winget_id_candidate": "Inkscape.Inkscape",
+      "winget_query": "Inkscape.Inkscape",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://inkscape.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "category": "creation",
+      "description": "Pintura digital e ilustração open-source.",
+      "icon": "creation-krita",
+      "winget_id_candidate": "KDE.Krita",
+      "winget_query": "KDE.Krita",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://krita.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "creation",
+      "description": "Suite 3D profissional gratuita e open-source.",
+      "icon": "creation-blender",
+      "winget_id_candidate": "BlenderFoundation.Blender",
+      "winget_query": "BlenderFoundation.Blender",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.blender.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "kdenlive",
+      "name": "Kdenlive",
+      "category": "creation",
+      "description": "Editor de vídeo gratuito e open-source.",
+      "icon": "creation-kdenlive",
+      "winget_id_candidate": "KDE.Kdenlive",
+      "winget_query": "KDE.Kdenlive",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://kdenlive.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "shotcut",
+      "name": "Shotcut",
+      "category": "creation",
+      "description": "Editor de vídeo simples e leve open-source.",
+      "icon": "creation-shotcut",
+      "winget_id_candidate": "Meltytech.Shotcut",
+      "winget_query": "Meltytech.Shotcut",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://shotcut.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "category": "creation",
+      "description": "Ferramenta essencial de conversão de áudio/vídeo.",
+      "icon": "creation-ffmpeg",
+      "winget_id_candidate": "Gyan.FFmpeg",
+      "winget_query": "Gyan.FFmpeg",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://ffmpeg.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "capcut",
+      "name": "CapCut",
+      "category": "creation",
+      "description": "Editor de vídeo popular para redes sociais.",
+      "icon": "creation-capcut",
+      "winget_id_candidate": "ByteDance.CapCut",
+      "winget_query": "ByteDance.CapCut",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.capcut.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "sharex",
+      "name": "ShareX",
+      "category": "creation",
+      "description": "Captura de tela, GIFs e gravação rápida.",
+      "icon": "creation-sharex",
+      "winget_id_candidate": "ShareX.ShareX",
+      "winget_query": "ShareX.ShareX",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://getsharex.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "flameshot",
+      "name": "Flameshot",
+      "category": "creation",
+      "description": "Captura de tela minimalista com anotações.",
+      "icon": "creation-flameshot",
+      "winget_id_candidate": "Flameshot.Flameshot",
+      "winget_query": "Flameshot.Flameshot",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://flameshot.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "sevenzip",
+      "name": "7-Zip",
+      "category": "utilities",
+      "description": "Compactador leve, gratuito e open-source.",
+      "icon": "utilities-sevenzip",
+      "winget_id_candidate": "7zip.7zip",
+      "winget_query": "7zip.7zip",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.7-zip.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "peazip",
+      "name": "PeaZip",
+      "category": "utilities",
+      "description": "Compactador moderno open-source.",
+      "icon": "utilities-peazip",
+      "winget_id_candidate": "Giorgiotani.Peazip",
+      "winget_query": "Giorgiotani.Peazip",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://peazip.github.io/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "winrar",
+      "name": "WinRAR",
+      "category": "utilities",
+      "description": "Compactador oficial RAR e ZIP.",
+      "icon": "utilities-winrar",
+      "winget_id_candidate": "RARLab.WinRAR",
+      "winget_query": "RARLab.WinRAR",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.win-rar.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "sumatrapdf",
+      "name": "SumatraPDF",
+      "category": "utilities",
+      "description": "Leitor de PDF ultraleve e rápido.",
+      "icon": "utilities-sumatrapdf",
+      "winget_id_candidate": "SumatraPDF.SumatraPDF",
+      "winget_query": "SumatraPDF.SumatraPDF",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.sumatrapdfreader.org/free-pdf-reader",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "everything",
+      "name": "Everything",
+      "category": "utilities",
+      "description": "Busca instantânea de arquivos no Windows.",
+      "icon": "utilities-everything",
+      "winget_id_candidate": "voidtools.Everything",
+      "winget_query": "voidtools.Everything",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.voidtools.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "wiztree",
+      "name": "WizTree",
+      "category": "utilities",
+      "description": "Analisador ultrarrápido de espaço em disco.",
+      "icon": "utilities-wiztree",
+      "winget_id_candidate": "AntibodySoftware.WizTree",
+      "winget_query": "AntibodySoftware.WizTree",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://diskanalyzer.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "essential",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "treesize_free",
+      "name": "TreeSize Free",
+      "category": "utilities",
+      "description": "Análise visual de pastas e espaço ocupado.",
+      "icon": "utilities-treesize_free",
+      "winget_id_candidate": "JAMSoftware.TreeSize.Free",
+      "winget_query": "JAMSoftware.TreeSize.Free",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.jam-software.com/treesize_free",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "powertoys",
+      "name": "Microsoft PowerToys",
+      "category": "utilities",
+      "description": "Suite oficial de produtividade da Microsoft.",
+      "icon": "utilities-powertoys",
+      "winget_id_candidate": "Microsoft.PowerToys",
+      "winget_query": "Microsoft.PowerToys",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://learn.microsoft.com/en-us/windows/powertoys/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "category": "utilities",
+      "description": "Editor de código leve da Microsoft.",
+      "icon": "utilities-vscode",
+      "winget_id_candidate": "Microsoft.VisualStudioCode",
+      "winget_query": "Microsoft.VisualStudioCode",
+      "winget_validated": true,
+      "source": "microsoft_official",
+      "install_method": "winget",
+      "official_url": "https://code.visualstudio.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "vscodium",
+      "name": "VSCodium",
+      "category": "utilities",
+      "description": "VS Code open-source sem telemetria.",
+      "icon": "utilities-vscodium",
+      "winget_id_candidate": "VSCodium.VSCodium",
+      "winget_query": "VSCodium.VSCodium",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://vscodium.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "notepadpp",
+      "name": "Notepad++",
+      "category": "utilities",
+      "description": "Editor de texto avançado, leve e gratuito.",
+      "icon": "utilities-notepadpp",
+      "winget_id_candidate": "Notepad++.Notepad++",
+      "winget_query": "Notepad++.Notepad++",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://notepad-plus-plus.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "git",
+      "name": "Git for Windows",
+      "category": "utilities",
+      "description": "Controle de versão Git oficial.",
+      "icon": "utilities-git",
+      "winget_id_candidate": "Git.Git",
+      "winget_query": "Git.Git",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://git-scm.com/download/win",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "python_312",
+      "name": "Python 3.12",
+      "category": "utilities",
+      "description": "Interpretador Python 3.12 oficial.",
+      "icon": "utilities-python_312",
+      "winget_id_candidate": "Python.Python.3.12",
+      "winget_query": "Python.Python.3.12",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.python.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "nodejs_lts",
+      "name": "Node.js LTS",
+      "category": "utilities",
+      "description": "Runtime JavaScript LTS oficial.",
+      "icon": "utilities-nodejs_lts",
+      "winget_id_candidate": "OpenJS.NodeJS.LTS",
+      "winget_query": "OpenJS.NodeJS.LTS",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://nodejs.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "category": "utilities",
+      "description": "Gerenciador de senhas open-source.",
+      "icon": "utilities-bitwarden",
+      "winget_id_candidate": "Bitwarden.Bitwarden",
+      "winget_query": "Bitwarden.Bitwarden",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://bitwarden.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC",
+      "category": "utilities",
+      "description": "Gerenciador de senhas offline e open-source.",
+      "icon": "utilities-keepassxc",
+      "winget_id_candidate": "KeePassXCTeam.KeePassXC",
+      "winget_query": "KeePassXCTeam.KeePassXC",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://keepassxc.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "protonvpn",
+      "name": "Proton VPN",
+      "category": "utilities",
+      "description": "VPN focada em privacidade.",
+      "icon": "utilities-protonvpn",
+      "winget_id_candidate": "Proton.ProtonVPN",
+      "winget_query": "Proton.ProtonVPN",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://protonvpn.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "utilities",
+      "description": "Rede privada mesh fácil sobre WireGuard.",
+      "icon": "utilities-tailscale",
+      "winget_id_candidate": "Tailscale.Tailscale",
+      "winget_query": "Tailscale.Tailscale",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://tailscale.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "wireguard",
+      "name": "WireGuard",
+      "category": "utilities",
+      "description": "VPN moderna, leve e rápida.",
+      "icon": "utilities-wireguard",
+      "winget_id_candidate": "WireGuard.WireGuard",
+      "winget_query": "WireGuard.WireGuard",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.wireguard.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend",
+      "category": "utilities",
+      "description": "Envio rápido de arquivos na rede local (estilo AirDrop).",
+      "icon": "utilities-localsend",
+      "winget_id_candidate": "LocalSend.LocalSend",
+      "winget_query": "LocalSend.LocalSend",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://localsend.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "ditto",
+      "name": "Ditto Clipboard",
+      "category": "utilities",
+      "description": "Histórico avançado da área de transferência.",
+      "icon": "utilities-ditto",
+      "winget_id_candidate": "Ditto.Ditto",
+      "winget_query": "Ditto.Ditto",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://ditto-cp.sourceforge.io/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "autohotkey",
+      "name": "AutoHotkey v2",
+      "category": "utilities",
+      "description": "Automação e atalhos personalizados no Windows.",
+      "icon": "utilities-autohotkey",
+      "winget_id_candidate": "AutoHotkey.AutoHotkey",
+      "winget_query": "AutoHotkey.AutoHotkey",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.autohotkey.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "rufus",
+      "name": "Rufus",
+      "category": "utilities",
+      "description": "Criador rápido de pendrives bootáveis.",
+      "icon": "utilities-rufus",
+      "winget_id_candidate": "Rufus.Rufus",
+      "winget_query": "Rufus.Rufus",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://rufus.ie/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "ventoy",
+      "name": "Ventoy",
+      "category": "utilities",
+      "description": "Pendrive multiboot para várias ISOs.",
+      "icon": "utilities-ventoy",
+      "winget_id_candidate": "Ventoy.Ventoy",
+      "winget_query": "Ventoy.Ventoy",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.ventoy.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "cpuz",
+      "name": "CPU-Z",
+      "category": "utilities",
+      "description": "Informações detalhadas de CPU, RAM e placa-mãe.",
+      "icon": "utilities-cpuz",
+      "winget_id_candidate": "CPUID.CPU-Z",
+      "winget_query": "CPUID.CPU-Z",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.cpuid.com/softwares/cpu-z.html",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "gpuz",
+      "name": "GPU-Z",
+      "category": "utilities",
+      "description": "Informações técnicas detalhadas da GPU.",
+      "icon": "utilities-gpuz",
+      "winget_id_candidate": "TechPowerUp.GPU-Z",
+      "winget_query": "TechPowerUp.GPU-Z",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.techpowerup.com/gpuz/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "hwinfo",
+      "name": "HWiNFO",
+      "category": "utilities",
+      "description": "Monitoramento completo de sensores e hardware.",
+      "icon": "utilities-hwinfo",
+      "winget_id_candidate": "REALiX.HWiNFO",
+      "winget_query": "REALiX.HWiNFO",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.hwinfo.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "gamer",
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "crystaldiskinfo",
+      "name": "CrystalDiskInfo",
+      "category": "utilities",
+      "description": "Saúde S.M.A.R.T. de SSDs, NVMe e HDDs.",
+      "icon": "utilities-crystaldiskinfo",
+      "winget_id_candidate": "CrystalDewWorld.CrystalDiskInfo",
+      "winget_query": "CrystalDewWorld.CrystalDiskInfo",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://crystalmark.info/en/software/crystaldiskinfo/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "crystaldiskmark",
+      "name": "CrystalDiskMark",
+      "category": "utilities",
+      "description": "Teste rápido de velocidade de SSDs e HDDs.",
+      "icon": "utilities-crystaldiskmark",
+      "winget_id_candidate": "CrystalDewWorld.CrystalDiskMark",
+      "winget_query": "CrystalDewWorld.CrystalDiskMark",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://crystalmark.info/en/software/crystaldiskmark/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "revo_uninstaller",
+      "name": "Revo Uninstaller",
+      "category": "utilities",
+      "description": "Desinstalador que remove sobras e registros.",
+      "icon": "utilities-revo_uninstaller",
+      "winget_id_candidate": "RevoUninstaller.RevoUninstaller",
+      "winget_query": "RevoUninstaller.RevoUninstaller",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.revouninstaller.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "bcuninstaller",
+      "name": "Bulk Crap Uninstaller",
+      "category": "utilities",
+      "description": "Desinstalador em lote open-source.",
+      "icon": "utilities-bcuninstaller",
+      "winget_id_candidate": "Klocman.BulkCrapUninstaller",
+      "winget_query": "Klocman.BulkCrapUninstaller",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.bcuninstaller.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "anydesk",
+      "name": "AnyDesk",
+      "category": "utilities",
+      "description": "Acesso remoto leve e rápido.",
+      "icon": "utilities-anydesk",
+      "winget_id_candidate": "AnyDesk.AnyDesk",
+      "winget_query": "AnyDesk.AnyDesk",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://anydesk.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "winscp",
+      "name": "WinSCP",
+      "category": "utilities",
+      "description": "Cliente SFTP/FTP gratuito para Windows.",
+      "icon": "utilities-winscp",
+      "winget_id_candidate": "WinSCP.WinSCP",
+      "winget_query": "WinSCP.WinSCP",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://winscp.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "putty",
+      "name": "PuTTY",
+      "category": "utilities",
+      "description": "Cliente SSH e Telnet clássico.",
+      "icon": "utilities-putty",
+      "winget_id_candidate": "PuTTY.PuTTY",
+      "winget_query": "PuTTY.PuTTY",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.putty.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "qbittorrent",
+      "name": "qBittorrent",
+      "category": "utilities",
+      "description": "Cliente torrent leve e open-source.",
+      "icon": "utilities-qbittorrent",
+      "winget_id_candidate": "qBittorrent.qBittorrent",
+      "winget_query": "qBittorrent.qBittorrent",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.qbittorrent.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "fdm",
+      "name": "Free Download Manager",
+      "category": "utilities",
+      "description": "Gerenciador moderno de downloads.",
+      "icon": "utilities-fdm",
+      "winget_id_candidate": "SoftDeluxe.FreeDownloadManager",
+      "winget_query": "SoftDeluxe.FreeDownloadManager",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.freedownloadmanager.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "bleachbit",
+      "name": "BleachBit",
+      "category": "utilities",
+      "description": "Limpeza open-source de arquivos temporários.",
+      "icon": "utilities-bleachbit",
+      "winget_id_candidate": "BleachBit.BleachBit",
+      "winget_query": "BleachBit.BleachBit",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.bleachbit.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "nilesoft_shell",
+      "name": "Nilesoft Shell",
+      "category": "utilities",
+      "description": "Menu de contexto avançado e rápido para Windows.",
+      "icon": "utilities-nilesoft_shell",
+      "winget_id_candidate": "Nilesoft.Shell",
+      "winget_query": "Nilesoft.Shell",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://nilesoft.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "translucenttb",
+      "name": "TranslucentTB",
+      "category": "utilities",
+      "description": "Deixa a barra de tarefas transparente ou minimalista.",
+      "icon": "utilities-translucenttb",
+      "winget_id_candidate": "CharlesMilette.TranslucentTB",
+      "winget_query": "CharlesMilette.TranslucentTB",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://github.com/TranslucentTB/TranslucentTB",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "flow_launcher",
+      "name": "Flow Launcher",
+      "category": "utilities",
+      "description": "Buscador rápido de apps e arquivos (estilo Spotlight).",
+      "icon": "utilities-flow_launcher",
+      "winget_id_candidate": "Flow-Launcher.Flow-Launcher",
+      "winget_query": "Flow-Launcher.Flow-Launcher",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.flowlauncher.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "twinkle_tray",
+      "name": "Twinkle Tray",
+      "category": "utilities",
+      "description": "Controle de brilho para múltiplos monitores.",
+      "icon": "utilities-twinkle_tray",
+      "winget_id_candidate": "xanderfrangos.twinkletray",
+      "winget_query": "xanderfrangos.twinkletray",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://twinkletray.com/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "eartrumpet",
+      "name": "EarTrumpet",
+      "category": "utilities",
+      "description": "Controle de volume individual por aplicativo.",
+      "icon": "utilities-eartrumpet",
+      "winget_id_candidate": "File-New-Project.EarTrumpet",
+      "winget_query": "File-New-Project.EarTrumpet",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://github.com/File-New-Project/EarTrumpet",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "category": "utilities",
+      "description": "Suite Office gratuita e open-source.",
+      "icon": "utilities-libreoffice",
+      "winget_id_candidate": "TheDocumentFoundation.LibreOffice",
+      "winget_query": "TheDocumentFoundation.LibreOffice",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.libreoffice.org/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "category": "utilities",
+      "description": "Notas e base de conhecimento em Markdown.",
+      "icon": "utilities-obsidian",
+      "winget_id_candidate": "Obsidian.Obsidian",
+      "winget_query": "Obsidian.Obsidian",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://obsidian.md/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "utilities",
+      "description": "Espaço de notas, projetos e organização.",
+      "icon": "utilities-notion",
+      "winget_id_candidate": "Notion.Notion",
+      "winget_query": "Notion.Notion",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://www.notion.so/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": false,
+      "requires_reboot": false
+    },
+    {
+      "id": "anki",
+      "name": "Anki",
+      "category": "utilities",
+      "description": "Flashcards com repetição espaçada.",
+      "icon": "utilities-anki",
+      "winget_id_candidate": "Anki.Anki",
+      "winget_query": "Anki.Anki",
+      "winget_validated": true,
+      "source": "winget",
+      "install_method": "winget",
+      "official_url": "https://apps.ankiweb.net/",
+      "os_targets": [
+        "win10",
+        "win11"
+      ],
+      "architectures": [
+        "x64"
+      ],
+      "profiles": [
+        "complete"
+      ],
+      "requires_admin": true,
+      "requires_reboot": false
+    }
+  ]
+}

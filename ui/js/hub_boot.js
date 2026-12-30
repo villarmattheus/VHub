@@ -6,6 +6,11 @@
   let metricsTimer = null;
   let isPollingMetrics = false;
   let cachedGpuMeta = 'Detectando...';
+  let piLoaded = false;
+  let piCatalog = { categories: [], items: [] };
+  let piActiveCategory = 'all';
+  let piSearchQuery = '';
+  let piSelectedIds = new Set();
 
   function setText(id, value) {
     const el = byId(id);
@@ -61,31 +66,34 @@
     if (!live) return;
     const cpuPct = live.cpu_percent ?? '--';
     const cpuTemp = live.cpu_temp_c !== null && live.cpu_temp_c !== undefined
-      ? ` • ${live.cpu_temp_c}°C`
-      : ' • --°C';
-    setText('hw-cpu-pct', `${cpuPct}%${cpuTemp}`);
+      ? `${live.cpu_temp_c}°C`
+      : '--°C';
+    setText('hw-cpu-pct', `${cpuPct}%`);
+    setText('hw-cpu-temp', cpuTemp);
 
     const gpuPct = live.gpu_percent !== null && live.gpu_percent !== undefined
       ? `${live.gpu_percent}%`
       : '--%';
     const gpuTemp = live.gpu_temp_c !== null && live.gpu_temp_c !== undefined
-      ? ` • ${live.gpu_temp_c}°C`
-      : ' • --°C';
-    setText('hw-gpu-pct', `${gpuPct}${gpuTemp}`);
+      ? `${live.gpu_temp_c}°C`
+      : '--°C';
+    setText('hw-gpu-pct', gpuPct);
+    setText('hw-gpu-temp', gpuTemp);
     if (cachedGpuMeta) setText('hw-gpu-name', cachedGpuMeta);
 
     const ramUsed = typeof live.ram_used_gb === 'number' ? live.ram_used_gb.toFixed(2) : (live.ram_used_gb ?? '--');
     const ramTotal = typeof live.ram_total_gb === 'number' ? live.ram_total_gb.toFixed(2) : (live.ram_total_gb ?? '--');
     setText('hw-ram-pct', `${live.ram_percent ?? '--'}%`);
-    setText('hw-ram-meta', `${ramUsed} / ${ramTotal} GB`);
+    setText('hw-ram-used', `${ramUsed} / ${ramTotal} GB`);
 
     const disks = Array.isArray(live.disks) ? live.disks : [];
     const primary = disks.find((d) => String(d.mountpoint || '').toUpperCase().startsWith('C:')) || disks[0];
     if (primary) {
       const ssdTemp = live.storage_temp_c !== null && live.storage_temp_c !== undefined
-        ? ` • ${live.storage_temp_c}°C`
-        : '';
-      setText('hw-ssd-pct', `${primary.percent ?? '--'}%${ssdTemp}`);
+        ? `${live.storage_temp_c}°C`
+        : '--°C';
+      setText('hw-ssd-pct', `${primary.percent ?? '--'}%`);
+      setText('hw-ssd-temp', ssdTemp);
       setText('hw-ssd-meta', `${primary.mountpoint} • ${primary.free_gb ?? '--'} GB livres`);
     }
   }
@@ -222,7 +230,7 @@
   }
 
   function switchView(viewName) {
-    const views = ['home', 'cleanup', 'startup'];
+    const views = ['home', 'cleanup', 'startup', 'postinstall'];
     for (const name of views) {
       const el = byId(`view-${name}`);
       if (el) el.hidden = name !== viewName;
@@ -231,6 +239,7 @@
     }
     if (viewName === 'cleanup') handleCleanupScan();
     if (viewName === 'startup') handleStartupRefresh();
+    if (viewName === 'postinstall' && !piLoaded) loadPostInstallBootstrap();
   }
 
   function renderCleanupList(data) {
@@ -453,6 +462,171 @@
     }
   }
 
+  function switchPiSubtab(tab) {
+    const isApps = tab === 'apps';
+    const panelApps = byId('pi-panel-apps');
+    const panelDrivers = byId('pi-panel-drivers');
+    const btnApps = byId('pi-subtab-apps');
+    const btnDrivers = byId('pi-subtab-drivers');
+    if (panelApps) panelApps.hidden = !isApps;
+    if (panelDrivers) panelDrivers.hidden = isApps;
+    if (btnApps) {
+      btnApps.className = isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btnApps.dataset.active = String(isApps);
+    }
+    if (btnDrivers) {
+      btnDrivers.className = !isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btnDrivers.dataset.active = String(!isApps);
+    }
+  }
+
+  function updatePiFeedback() {
+    setText('pi-feedback', `${piSelectedIds.size} item(ns) selecionado(s) de ${piCatalog.items.length}.`);
+  }
+
+  function getFilteredPiItems() {
+    const q = piSearchQuery.trim().toLowerCase();
+    return piCatalog.items.filter((item) => {
+      if (piActiveCategory !== 'all' && item.category !== piActiveCategory) return false;
+      if (!q) return true;
+      return (
+        String(item.name || '').toLowerCase().includes(q)
+        || String(item.description || '').toLowerCase().includes(q)
+        || String(item.source || '').toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderPiCategories() {
+    const tabs = byId('pi-category-tabs');
+    if (!tabs) return;
+    tabs.textContent = '';
+    const allTabs = [{ id: 'all', label: `Todas (${piCatalog.items.length})` }, ...piCatalog.categories];
+    for (const cat of allTabs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = cat.id === piActiveCategory
+        ? 'vh-btn vh-row-btn'
+        : 'vh-btn vh-btn-secondary vh-row-btn';
+      btn.textContent = cat.label;
+      btn.addEventListener('click', () => {
+        piActiveCategory = cat.id;
+        renderPiCategories();
+        renderPiCatalog();
+      });
+      tabs.appendChild(btn);
+    }
+  }
+
+  function renderPiCatalog() {
+    const container = byId('pi-catalog-list');
+    if (!container) return;
+    container.textContent = '';
+    const items = getFilteredPiItems();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'vh-kv';
+      const k = document.createElement('span');
+      k.className = 'vh-kv-key';
+      k.textContent = 'Nenhum item encontrado para o filtro atual.';
+      empty.appendChild(k);
+      container.appendChild(empty);
+      return;
+    }
+
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'vh-kv';
+
+      const label = document.createElement('label');
+      label.className = 'vh-check-label';
+      label.title = item.description || '';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = piSelectedIds.has(item.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) piSelectedIds.add(item.id);
+        else piSelectedIds.delete(item.id);
+        updatePiFeedback();
+      });
+
+      const title = document.createElement('span');
+      const statusTag = item.install_method === 'winget' && !item.winget_validated
+        ? ' [ID pendente de validação]'
+        : '';
+      title.textContent = `${item.name}${statusTag}`;
+
+      label.appendChild(cb);
+      label.appendChild(title);
+
+      const right = document.createElement('span');
+      right.className = 'vh-actions';
+
+      const src = document.createElement('span');
+      src.className = 'vh-kv-val';
+      src.textContent = item.source;
+      right.appendChild(src);
+
+      if (item.official_url) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+        openBtn.textContent = 'Site oficial';
+        openBtn.addEventListener('click', () => {
+          const api = window.pywebview && window.pywebview.api;
+          if (api && typeof api.open_official_url === 'function') {
+            api.open_official_url(item.official_url);
+          }
+        });
+        right.appendChild(openBtn);
+      }
+
+      row.appendChild(label);
+      row.appendChild(right);
+      container.appendChild(row);
+    }
+    updatePiFeedback();
+  }
+
+  function applyPiProfile(profileId) {
+    piSelectedIds.clear();
+    for (const item of piCatalog.items) {
+      if (Array.isArray(item.profiles) && item.profiles.includes(profileId)) {
+        piSelectedIds.add(item.id);
+      }
+    }
+    renderPiCatalog();
+  }
+
+  async function loadPostInstallBootstrap() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_post_install_bootstrap !== 'function') return;
+    piLoaded = true;
+    try {
+      const data = await api.get_post_install_bootstrap();
+      const env = data.environment || {};
+      const net = env.internet || {};
+      const wg = env.winget || {};
+      const mobo = env.motherboard || {};
+
+      const parts = [
+        net.online ? 'Internet: OK' : 'Internet: OFFLINE',
+        wg.available ? `WinGet: ${wg.version || 'OK'}` : 'WinGet: indisponível',
+      ];
+      if (mobo.product) parts.push(`Placa-mãe: ${mobo.manufacturer || ''} ${mobo.product}`.trim());
+      if (mobo.bios_version) parts.push(`BIOS: ${mobo.bios_version}`);
+      setText('pi-env-status', parts.join(' • '));
+
+      piCatalog = data.catalog || { categories: [], items: [] };
+      renderPiCategories();
+      renderPiCatalog();
+    } catch (err) {
+      piLoaded = false;
+      setText('pi-env-status', `Erro ao carregar catálogo Pós-Formatação: ${err}`);
+    }
+  }
+
   function bindEvents() {
     const btnOpt = byId('btn-open-optimizer');
     const btnNavOpt = byId('btn-nav-optimizer');
@@ -460,12 +634,21 @@
     const navHome = byId('btn-nav-home');
     const navCleanup = byId('btn-nav-cleanup');
     const navStartup = byId('btn-nav-startup');
+    const navPostInstall = byId('btn-nav-postinstall');
     const btnCleanScan = byId('btn-cleanup-scan');
     const btnCleanDry = byId('btn-cleanup-dryrun');
     const btnCleanRun = byId('btn-cleanup-run');
     const btnScanLarge = byId('btn-scan-large');
     const btnScanDups = byId('btn-scan-dups');
     const btnStartRefresh = byId('btn-startup-refresh');
+    const piSearch = byId('pi-search');
+    const piSubApps = byId('pi-subtab-apps');
+    const piSubDrivers = byId('pi-subtab-drivers');
+    const piProfEss = byId('pi-prof-essential');
+    const piProfGamer = byId('pi-prof-gamer');
+    const piProfComp = byId('pi-prof-complete');
+    const piSelectAll = byId('pi-select-all');
+    const piClearAll = byId('pi-clear-all');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
@@ -473,12 +656,36 @@
     if (navHome) navHome.addEventListener('click', () => switchView('home'));
     if (navCleanup) navCleanup.addEventListener('click', () => switchView('cleanup'));
     if (navStartup) navStartup.addEventListener('click', () => switchView('startup'));
+    if (navPostInstall) navPostInstall.addEventListener('click', () => switchView('postinstall'));
     if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
     if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
     if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));
     if (btnScanLarge) btnScanLarge.addEventListener('click', handleScanLargeFiles);
     if (btnScanDups) btnScanDups.addEventListener('click', handleScanDuplicates);
     if (btnStartRefresh) btnStartRefresh.addEventListener('click', handleStartupRefresh);
+    if (piSubApps) piSubApps.addEventListener('click', () => switchPiSubtab('apps'));
+    if (piSubDrivers) piSubDrivers.addEventListener('click', () => switchPiSubtab('drivers'));
+    if (piSearch) {
+      piSearch.addEventListener('input', () => {
+        piSearchQuery = piSearch.value || '';
+        renderPiCatalog();
+      });
+    }
+    if (piProfEss) piProfEss.addEventListener('click', () => applyPiProfile('essential'));
+    if (piProfGamer) piProfGamer.addEventListener('click', () => applyPiProfile('gamer'));
+    if (piProfComp) piProfComp.addEventListener('click', () => applyPiProfile('complete'));
+    if (piSelectAll) {
+      piSelectAll.addEventListener('click', () => {
+        for (const item of getFilteredPiItems()) piSelectedIds.add(item.id);
+        renderPiCatalog();
+      });
+    }
+    if (piClearAll) {
+      piClearAll.addEventListener('click', () => {
+        piSelectedIds.clear();
+        renderPiCatalog();
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

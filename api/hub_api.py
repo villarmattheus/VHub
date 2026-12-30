@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import logging
+import webbrowser
 from typing import Any
+from urllib.parse import urlparse
+
 from modules.cleaner import (
     clean_targets,
     find_duplicate_files,
@@ -12,6 +15,7 @@ from modules.cleaner import (
 )
 from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
+from modules.post_install import load_catalog, run_initial_environment_check
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
 from modules.startup import (
     list_autoruns_extra,
@@ -81,6 +85,22 @@ class HubAPI:
     def list_autoruns_extra(self) -> list[dict[str, Any]]:
         """Auditoria somente leitura de RunOnce e Winlogon (estilo Autoruns)."""
         return list_autoruns_extra()
+
+    def get_post_install_bootstrap(self) -> dict[str, Any]:
+        """Retorna ambiente detectado e catálogo validado da Central de Pós-Formatação."""
+        return {
+            "environment": run_initial_environment_check(force_rescan=False),
+            "catalog": load_catalog(),
+        }
+
+    def open_official_url(self, url: str) -> dict[str, Any]:
+        """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""
+        raw = str(url or "").strip()
+        parsed = urlparse(raw)
+        if parsed.scheme != "https" or not parsed.netloc:
+            return {"ok": False, "error": "URL inválida ou não HTTPS bloqueada."}
+        webbrowser.open(raw)
+        return {"ok": True, "url": raw}
 
     def mark_first_run_completed(self) -> dict[str, Any]:
         """Registra que a varredura inicial de boas-vindas foi concluída."""
