@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
+  <title>VHub</title>
+  <link rel="stylesheet" href="skins/tech-minimal/tokens.css">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css">
+  <link rel="stylesheet" href="components/player/skins/default.css">
+  <link rel="stylesheet" href="components/player/skins/spotify.css">
+</head>
+<body>
+  <div class="vh-shell">
+    <div class="vh-workspace">
+      <aside class="vh-sidebar" aria-label="Menu principal">
+        <div class="vh-brand">
+          <span class="vh-brand-mark">V</span>
+          <div>
+            <div class="vh-brand-title">VHub</div>
+            <div class="vh-brand-sub">Fase 1 — Fundação</div>
+          </div>
+        </div>
+
+        <nav class="vh-nav">
+          <button type="button" class="vh-nav-item" data-active="true">Início</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-optimizer">Otimização (Admin)</button>
+        </nav>
+      </aside>
+
+      <main class="vh-main">
+        <header class="vh-header">
+          <div>
+            <h1>Fundação do VHub</h1>
+            <p>Arquitetura modular, segura e pronta para evoluir sem conflitos.</p>
+          </div>
+          <span class="vh-badge" id="badge-privilege">Verificando...</span>
+        </header>
+
+        <section class="vh-grid">
+          <article class="vh-card">
+            <h2>Diagnóstico do Ambiente</h2>
+            <p>Verificação automática executada na inicialização.</p>
+            <div class="vh-kv-list">
+              <div class="vh-kv"><span class="vh-kv-key">Sistema</span><span class="vh-kv-val" id="env-os">--</span></div>
+              <div class="vh-kv"><span class="vh-kv-key">Python</span><span class="vh-kv-val" id="env-python">--</span></div>
+              <div class="vh-kv"><span class="vh-kv-key">Winget Oficial</span><span class="vh-kv-val" id="env-winget">--</span></div>
+              <div class="vh-kv"><span class="vh-kv-key">Pasta de Dados</span><span class="vh-kv-val" id="env-data">--</span></div>
+            </div>
+          </article>
+
+          <article class="vh-card">
+            <h2>Teste das Duas Janelas (Isolamento UAC)</h2>
+            <p>O VHub principal roda sem Administrador. Clique abaixo para abrir a janela dedicada de Otimização com elevação UAC.</p>
+            <div class="vh-actions">
+              <button type="button" class="vh-btn" id="btn-open-optimizer">Abrir Janela de Otimização (Admin)</button>
+            </div>
+            <div class="vh-feedback" id="hub-feedback"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <footer class="vh-player-dock" id="media-dock" data-provider="default" aria-label="Player de música">
+      <div class="vh-player-meta">
+        <span class="vh-player-title">Player Fixo do VHub</span>
+        <span class="vh-player-sub">Base pronta para skins isoladas (Padrão / Spotify)</span>
+      </div>
+      <div class="vh-actions">
+        <button type="button" class="vh-btn vh-btn-secondary" id="btn-test-player-skin">Testar troca: Padrão / Spotify</button>
+      </div>
+      <div class="vh-player-status" id="player-skin-label">Skin ativa: default</div>
+    </footer>
+  </div>
+
+  <script src="js/hub_boot.js"></script>
+</body>
+</html>

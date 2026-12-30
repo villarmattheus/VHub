@@ -1,0 +1,25 @@
+# Ambiente virtual Python
+.venv/
+venv/
+
+# Cache e compilados do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build e empacotamento
+build/
+dist/
+*.spec
+
+# Dados locais e logs (nunca subir para o GitHub)
+*.log
+*.db
+*.sqlite3
+settings.json
+.env
+
+# Configs pessoais de editor / SO
+.vscode/
+.DS_Store
+Thumbs.db

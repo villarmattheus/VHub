@@ -1,0 +1,30 @@
+/* ==========================================================================
+   VHub — Tokens Oficiais da Skin (Única fonte de verdade visual)
+   Regra: ZERO !important. Para trocar a fonte do VHub inteiro (incluindo a
+   janela de Otimização), basta alterar --font-main abaixo.
+   ========================================================================== */
+
+:root {
+  /* Tipografia global (ex.: coloque sua fonte em ui/assets/fonts/ e troque aqui) */
+  --font-main: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", monospace;
+
+  /* Paleta base */
+  --bg: #0d1117;
+  --sidebar: #11161f;
+  --card: #151b26;
+  --card-hover: #1b2230;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f3f6fc;
+  --muted: #93a1b7;
+  --accent: #38bdf8;
+  --accent-text: #06131c;
+  --success: #34d399;
+  --warning: #fbbf24;
+
+  /* Geometria (bordas finas tech) */
+  --radius-card: 6px;
+  --radius-btn: 5px;
+  --gap-grid: 16px;
+  --pad-card: 18px;
+}

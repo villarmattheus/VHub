@@ -1,0 +1,10 @@
+VHub — Licenças de Bibliotecas de Terceiros
+===========================================
+
+Este projeto utiliza bibliotecas Open Source sob suas respectivas licenças:
+
+1. pywebview (https://pywebview.flowrl.com/)
+   Licença: BSD 3-Clause License
+
+2. psutil (https://github.com/giampaolo/psutil)
+   Licença: BSD 3-Clause License

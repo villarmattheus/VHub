@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
+  <title>VHub — Otimização</title>
+  <link rel="stylesheet" href="skins/tech-minimal/tokens.css">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css">
+</head>
+<body>
+  <main class="vh-opt-shell">
+    <header class="vh-header">
+      <div>
+        <h1>VHub — Otimização do Sistema</h1>
+        <p>Janela isolada em processo administrativo separado (compartilha os mesmos tokens visuais).</p>
+      </div>
+      <span class="vh-badge" id="opt-admin-badge">Verificando...</span>
+    </header>
+
+    <section class="vh-grid">
+      <article class="vh-card">
+        <h2>Status de Segurança</h2>
+        <div class="vh-kv-list">
+          <div class="vh-kv"><span class="vh-kv-key">Sistema detectado</span><span class="vh-kv-val" id="opt-os">--</span></div>
+          <div class="vh-kv"><span class="vh-kv-key">Modo Simulação (DRY_RUN)</span><span class="vh-kv-val" id="opt-dryrun">--</span></div>
+          <div class="vh-kv"><span class="vh-kv-key">Registros no Rollback SQLite</span><span class="vh-kv-val" id="opt-entries">--</span></div>
+        </div>
+      </article>
+
+      <article class="vh-card">
+        <h2>Teste do Motor Seguro</h2>
+        <p>Grava um registro simulado em %APPDATA%\VHub\rollback.db sem modificar nada no Windows.</p>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn" id="btn-run-dryrun">Testar Simulação (DRY_RUN)</button>
+        </div>
+        <div class="vh-feedback" id="opt-feedback"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="js/optimizer_boot.js"></script>
+</body>
+</html>
