@@ -17,7 +17,9 @@ from modules.system_actions.registry_ops import (
 
 logger = logging.getLogger("vhub.system_actions.rollback_engine")
 
-SUPPORTED_CATEGORIES = ("registry",)
+from modules.system_actions.runner import run_silent
+
+SUPPORTED_CATEGORIES = ("registry", "service", "power_plan")
 
 
 class RollbackEngine:
@@ -113,16 +115,47 @@ class RollbackEngine:
     def revert_entry(self, entry: dict[str, Any]) -> bool:
         """Reverte uma única entrada registrada no RollbackStore."""
         category = str(entry.get("category") or "").strip().lower()
-        if category != "registry":
-            logger.warning("Categoria de rollback ainda não suportada: %s", category)
-            return False
-
         raw_prev = entry.get("previous_value")
         if not raw_prev:
             logger.warning("Entrada #%s sem previous_value válido.", entry.get("id"))
             return False
 
         prev = json.loads(raw_prev)
+
+        if category == "power_plan":
+            if not is_admin():
+                logger.warning("Sem privilégio de Administrador para reverter plano de energia.")
+                return False
+            guid = str(prev.get("guid") or "").strip().lower()
+            if not guid:
+                return False
+            res = run_silent(["powercfg.exe", "/setactive", guid], timeout=10.0)
+            if res.ok:
+                logger.info("Rollback restaurou plano de energia: %s", guid)
+            return res.ok
+
+        if category == "service":
+            if not is_admin():
+                logger.warning("Sem privilégio de Administrador para reverter serviço %s", entry.get("target"))
+                return False
+            svc_name = str(prev.get("service_name") or "").strip()
+            start_type = prev.get("start_type")
+            if not svc_name or not isinstance(start_type, int):
+                return False
+            write_registry_value(
+                "HKLM",
+                rf"SYSTEM\CurrentControlSet\Services\{svc_name}",
+                "Start",
+                int(start_type),
+                reg_type="REG_DWORD",
+            )
+            logger.info("Rollback restaurou serviço %s -> Start=%s", svc_name, start_type)
+            return True
+
+        if category != "registry":
+            logger.warning("Categoria de rollback ainda não suportada: %s", category)
+            return False
+
         norm_root = normalize_root_name(str(prev["root"]))
         subkey = str(prev["subkey"])
         name = str(prev["name"])

@@ -37,6 +37,81 @@
       </article>
 
       <article class="vh-card vh-span-2">
+        <h2>Otimização do Windows (100% Reversível)</h2>
+        <p id="opt-plan-meta">Detectando perfil compatível com o seu Windows...</p>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" data-opt-profile="balanced" id="btn-prof-balanced">Equilibrado</button>
+          <button type="button" class="vh-btn" data-opt-profile="gamer" id="btn-prof-gamer">Gamer / Desempenho</button>
+          <button type="button" class="vh-btn vh-btn-secondary" data-opt-profile="low_end" id="btn-prof-lowend">PC Fraco (Máximo)</button>
+        </div>
+        <div class="vh-kv-list" id="opt-tweaks-list">
+          <div class="vh-kv"><span class="vh-kv-key">Carregando</span><span class="vh-kv-val">Aguarde...</span></div>
+        </div>
+        <div class="vh-actions">
+          <label class="vh-check-label">
+            <input type="checkbox" id="chk-opt-rp" checked>
+            <span>Criar Ponto de Restauração antes de aplicar</span>
+          </label>
+          <label class="vh-check-label">
+            <input type="checkbox" id="chk-opt-dryrun" checked>
+            <span>Modo Simulação (DRY_RUN — seguro)</span>
+          </label>
+        </div>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn" id="btn-apply-opt">Iniciar Otimização</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-opt-restart" hidden>Reiniciar Computador</button>
+        </div>
+        <div class="vh-feedback" id="opt-apply-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Ferramentas de Recuperação (Rollback)</h2>
+        <p>Crie um Ponto de Restauração manual ou reverta qualquer sessão real aplicada pelo VHub.</p>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-create-rp">Criar Ponto de Restauração</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-refresh-rb">Atualizar Sessões</button>
+        </div>
+        <div class="vh-kv-list" id="opt-rb-sessions">
+          <div class="vh-kv"><span class="vh-kv-key">Sessões</span><span class="vh-kv-val">Nenhuma alteração real pendente.</span></div>
+        </div>
+        <div class="vh-feedback" id="opt-rb-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Central de Serviços (Auditada e Reversível)</h2>
+        <p>Exibe o estado real dos serviços do Windows e dependências. Usa o mesmo modo Simulação (DRY_RUN) acima.</p>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-refresh-svc">Atualizar Serviços</button>
+        </div>
+        <div class="vh-kv-list" id="opt-services-list">
+          <div class="vh-kv"><span class="vh-kv-key">Serviços</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+        <div class="vh-feedback" id="opt-svc-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Energia e Armazenamento (TRIM / Pagefile)</h2>
+        <p>Planos reais via powercfg, status de hibernação, TRIM e configuração atual do Pagefile. Usa o modo Simulação (DRY_RUN) acima.</p>
+        <div class="vh-kv-list" id="opt-power-storage-info">
+          <div class="vh-kv"><span class="vh-kv-key">Status</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+        <div class="vh-actions" id="opt-power-plans"></div>
+        <div class="vh-actions">
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-run-retrim">Executar ReTRIM (C:)</button>
+          <button type="button" class="vh-btn vh-btn-secondary" id="btn-refresh-ps">Atualizar Energia/Disco</button>
+        </div>
+        <div class="vh-feedback" id="opt-ps-feedback"></div>
+      </article>
+
+      <article class="vh-card vh-span-2">
+        <h2>Avançado — Auditoria MSI Mode (PCI)</h2>
+        <p>Leitura técnica segura dos dispositivos GPU, Rede, USB e Armazenamento. Não força MSI automaticamente em dispositivos não verificados.</p>
+        <div class="vh-kv-list" id="opt-msi-list">
+          <div class="vh-kv"><span class="vh-kv-key">PCI</span><span class="vh-kv-val">Carregando...</span></div>
+        </div>
+      </article>
+
+      <article class="vh-card vh-span-2">
         <h2>Integridade do Sistema (SFC / DISM)</h2>
         <p>Ferramentas nativas do Windows executadas silenciosamente (sem abrir janela preta). Exigem privilégio de Administrador.</p>
         <div class="vh-actions">
