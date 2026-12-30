@@ -1,1 +1,116 @@
-﻿.vh-player-dock[data-provider="spotify"]{--pl-bg:#000;--pl-border:#282828;--pl-text:#fff;--pl-muted:#b3b3b3;--pl-accent:#1db954;--pl-accent-text:#000}
+﻿/* Fonte oficial Spotify Mix (local, 100% CSP 'self') */
+@font-face {
+  font-family: "Spotify Mix";
+  src: url("../fonts/spotify-mix/SpotifyMix-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Spotify Mix";
+  src: url("../fonts/spotify-mix/SpotifyMix-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Spotify Mix";
+  src: url("../fonts/spotify-mix/SpotifyMix-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tema 1:1 Literal — Spotify Web / Desktop Player */
+.vh-player-dock[data-provider="spotify"] {
+  --pl-bg: #000000;
+  --pl-border: #282828;
+  --pl-text: #ffffff;
+  --pl-muted: #b3b3b3;
+  --pl-accent: #1db954;
+  --pl-accent-text: #000000;
+  --pl-cover-bg: #181818;
+  --pl-play-bg: #ffffff;
+  --pl-play-fg: #000000;
+  --pl-bar-track: #4d4d4d;
+  --pl-bar-fill: #ffffff;
+  --pl-bar-hover: #1db954;
+  --pl-thumb: #ffffff;
+  --pl-font: "Spotify Mix", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --pl-radius: 12px;
+  --pl-cover-size: 56px;
+  --pl-cover-radius: 4px;
+  --pl-track-h: 4px;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-cover {
+  border-color: transparent;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-title {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-title:hover {
+  text-decoration: underline;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-artist {
+  font-size: 12px;
+  font-weight: 400;
+  color: #b3b3b3;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-artist:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-time {
+  color: #a7a7a7;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn {
+  color: #b3b3b3;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn:hover {
+  color: #ffffff;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-shuffle="normal"],
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-shuffle="smart"],
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-repeat="context"],
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-repeat="track"] {
+  color: #1db954;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-shuffle="normal"]:hover,
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-shuffle="smart"]:hover,
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-repeat="context"]:hover,
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-repeat="track"]:hover {
+  color: #1ed760;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-like-btn[data-liked="true"] {
+  color: #1ed760;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-provider-btn {
+  background: #1db954;
+  color: #000000;
+  border-color: #1db954;
+  padding: 4px 10px;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-provider-btn:hover {
+  background: #1ed760;
+  border-color: #1ed760;
+}

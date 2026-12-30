@@ -1,0 +1,170 @@
+﻿"""Gerenciador Central de Música do VHub (exclusividade + polling + cache de capa CSP-safe)."""
+
+from __future__ import annotations
+
+import base64
+import logging
+import threading
+import time
+from typing import Any
+from urllib.request import Request, urlopen
+
+from modules.music.base import BaseMusicProvider, TrackState
+from modules.music.spotify import SpotifyProvider
+
+logger = logging.getLogger("vhub.music.manager")
+
+MAX_COVER_BYTES = 2 * 1024 * 1024  # 2 MB
+
+
+class MusicManager:
+    """Coordena todos os provedores de música e garante apenas 1 ativo por vez."""
+
+    def __init__(self, stop_event: threading.Event | None = None) -> None:
+        self._lock = threading.Lock()
+        self._stop_event = stop_event or threading.Event()
+        self._providers: dict[str, BaseMusicProvider] = {
+            "spotify": SpotifyProvider(),
+        }
+        self._active_id: str | None = None
+        self._state = TrackState()
+        self._cover_cache_url: str = ""
+        self._cover_cache_data: str = ""
+        self._thread = threading.Thread(target=self._poll_loop, name="vhub-music-poll", daemon=True)
+        self._thread.start()
+
+    def list_providers(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [
+                {
+                    "id": pid,
+                    "name": prov.display_name,
+                    "active": pid == self._active_id and prov.is_open(),
+                }
+                for pid, prov in self._providers.items()
+            ]
+
+    def open_provider(self, provider_id: str) -> dict[str, Any]:
+        with self._lock:
+            target = self._providers.get(provider_id)
+            if target is None:
+                return {"ok": False, "error": f"Provedor desconhecido: {provider_id}"}
+
+            for pid, prov in self._providers.items():
+                if pid != provider_id and prov.is_open():
+                    logger.info("Exclusividade: encerrando %s para priorizar %s.", pid, provider_id)
+                    prov.close()
+
+            self._active_id = provider_id
+
+        res = target.open_or_focus(on_closed_callback=self._on_provider_closed)
+        if res.get("ok"):
+            with self._lock:
+                self._state = TrackState(
+                    provider=provider_id,
+                    connected=True,
+                    title=f"Abrindo {target.display_name}...",
+                    artist="Conectando ao Web Player",
+                )
+        return res
+
+    def close_active(self) -> dict[str, Any]:
+        with self._lock:
+            pid = self._active_id
+            prov = self._providers.get(pid) if pid else None
+            self._active_id = None
+            self._state = TrackState()
+        if prov:
+            prov.close()
+        return {"ok": True}
+
+    def _on_provider_closed(self, provider_id: str) -> None:
+        with self._lock:
+            if self._active_id == provider_id:
+                self._active_id = None
+                self._state = TrackState()
+
+    def _fetch_cover_data_uri(self, url: str) -> str:
+        if not url or not url.startswith("https://"):
+            return ""
+        if url == self._cover_cache_url:
+            return self._cover_cache_data
+        try:
+            req = Request(url, headers={"User-Agent": "VHub-Desktop/2.0"})
+            with urlopen(req, timeout=3.0) as resp:
+                ctype = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
+                if not ctype.startswith("image/"):
+                    return ""
+                raw = resp.read(MAX_COVER_BYTES + 1)
+                if len(raw) > MAX_COVER_BYTES:
+                    return ""
+            encoded = base64.b64encode(raw).decode("ascii")
+            data_uri = f"data:{ctype};base64,{encoded}"
+            self._cover_cache_url = url
+            self._cover_cache_data = data_uri
+            return data_uri
+        except Exception:
+            return ""
+
+    def _poll_loop(self) -> None:
+        while not self._stop_event.is_set():
+            prov = None
+            with self._lock:
+                if self._active_id:
+                    prov = self._providers.get(self._active_id)
+
+            if prov is not None and prov.is_open():
+                new_state = prov.read_state()
+                if new_state is not None:
+                    if new_state.cover_url:
+                        new_state.cover_data = self._fetch_cover_data_uri(new_state.cover_url)
+                    with self._lock:
+                        if self._active_id == prov.provider_id:
+                            self._state = new_state
+            time.sleep(0.6)
+
+    def get_state(self) -> dict[str, Any]:
+        with self._lock:
+            return self._state.to_dict()
+
+    def control(self, action: str, value: Any = None) -> dict[str, Any]:
+        with self._lock:
+            prov = self._providers.get(self._active_id) if self._active_id else None
+        if prov is None or not prov.is_open():
+            return {"ok": False, "error": "Nenhum serviço de música aberto."}
+
+        ok = False
+        if action == "play_pause":
+            ok = prov.play_pause()
+        elif action == "next":
+            ok = prov.next_track()
+        elif action == "prev":
+            ok = prov.prev_track()
+        elif action == "shuffle":
+            ok = prov.toggle_shuffle()
+        elif action == "repeat":
+            ok = prov.toggle_repeat()
+        elif action == "like":
+            ok = prov.toggle_like()
+        elif action == "mute":
+            ok = prov.toggle_mute()
+        elif action == "seek" and value is not None:
+            ok = prov.seek_ratio(float(value))
+        elif action == "volume" and value is not None:
+            ok = prov.set_volume(int(value))
+        else:
+            return {"ok": False, "error": f"Ação inválida: {action}"}
+
+        return {"ok": ok}
+
+    def shutdown(self) -> None:
+        self._stop_event.set()
+        with self._lock:
+            provs = list(self._providers.values())
+            self._active_id = None
+        for prov in provs:
+            try:
+                prov.close()
+            except Exception:
+                pass
+        logger.info("MusicManager encerrado com segurança.")

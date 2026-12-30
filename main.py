@@ -13,7 +13,8 @@ from api.optimizer_api import OptimizerAPI
 from core.config import ConfigManager
 from core.lifecycle import LifecycleManager
 from core.logger import setup_logging
-from core.paths import UI_DIR
+from core.paths import UI_DIR, get_webview_profile_dir
+from modules.music import MusicManager
 from core.privileges import is_admin
 from core.single_instance import SingleInstanceLock
 from modules.optimizer_db import RollbackStore
@@ -40,7 +41,9 @@ def run_hub() -> int:
     lifecycle.register_cleanup(lock.release)
 
     config = ConfigManager()
-    hub_api = HubAPI(config=config)
+    music_manager = MusicManager(stop_event=lifecycle.stop_event)
+    lifecycle.register_cleanup(music_manager.shutdown)
+    hub_api = HubAPI(config=config, music_manager=music_manager)
     entry_html = str((UI_DIR / "index.html").resolve())
 
     logger.info("Abrindo janela principal do VHub (Admin=%s)", is_admin())
@@ -56,7 +59,12 @@ def run_hub() -> int:
     window.events.closed += lifecycle.shutdown
 
     try:
-        webview.start(http_server=True, debug=False)
+        webview.start(
+            http_server=True,
+            private_mode=False,
+            storage_path=str(get_webview_profile_dir()),
+            debug=False,
+        )
     finally:
         lifecycle.shutdown()
     return 0
