@@ -16,6 +16,7 @@
   let piFavoritesData = { favorites: [], last_selection: [], lists: {}, list_names: [] };
   let piQueueTimer = null;
   let piDriversLoaded = false;
+  let piUsbLoaded = false;
   let piPendingOfficialItems = [];
   let piOfficialOpened = false;
 
@@ -471,22 +472,127 @@
 
   function switchPiSubtab(tab) {
     const isApps = tab === 'apps';
+    const isDrivers = tab === 'drivers';
+    const isUsb = tab === 'usb';
     const panelApps = byId('pi-panel-apps');
     const panelDrivers = byId('pi-panel-drivers');
+    const panelUsb = byId('pi-panel-usb');
     const btnApps = byId('pi-subtab-apps');
     const btnDrivers = byId('pi-subtab-drivers');
+    const btnUsb = byId('pi-subtab-usb');
     if (panelApps) panelApps.hidden = !isApps;
-    if (panelDrivers) panelDrivers.hidden = isApps;
+    if (panelDrivers) panelDrivers.hidden = !isDrivers;
+    if (panelUsb) panelUsb.hidden = !isUsb;
     if (btnApps) {
       btnApps.className = isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
       btnApps.dataset.active = String(isApps);
     }
     if (btnDrivers) {
-      btnDrivers.className = !isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
-      btnDrivers.dataset.active = String(!isApps);
+      btnDrivers.className = isDrivers ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btnDrivers.dataset.active = String(isDrivers);
     }
-    if (!isApps && !piDriversLoaded) {
+    if (btnUsb) {
+      btnUsb.className = isUsb ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btnUsb.dataset.active = String(isUsb);
+    }
+    if (isDrivers && !piDriversLoaded) {
       loadDriversOverview(false);
+    }
+    if (isUsb && !piUsbLoaded) {
+      loadUsbBootGuide();
+    }
+  }
+
+  async function loadUsbBootGuide() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_usb_boot_guide !== 'function') return;
+    piUsbLoaded = true;
+    try {
+      const data = await api.get_usb_boot_guide();
+      const boot = (data && data.boot_info) || {};
+      setText('pi-usb-boot-msg', boot.message || 'Use sempre as ferramentas oficiais da Microsoft.');
+
+      const warnBox = byId('pi-usb-warnings');
+      if (warnBox) {
+        warnBox.textContent = '';
+        for (const w of (Array.isArray(data && data.warnings) ? data.warnings : [])) {
+          const div = document.createElement('div');
+          div.className = 'pi-usb-warn-item';
+          div.textContent = w;
+          warnBox.appendChild(div);
+        }
+      }
+
+      const dlBox = byId('pi-usb-downloads');
+      if (dlBox) {
+        dlBox.textContent = '';
+        for (const dl of (Array.isArray(data && data.downloads) ? data.downloads : [])) {
+          const card = document.createElement('div');
+          card.className = 'pi-drv-card';
+          const title = document.createElement('div');
+          title.className = 'pi-drv-name';
+          title.textContent = dl.label;
+          const note = document.createElement('div');
+          note.className = 'pi-drv-meta';
+          note.textContent = dl.note || '';
+          const foot = document.createElement('div');
+          foot.className = 'pi-drv-foot';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = dl.id === 'win11' ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+          btn.textContent = 'Abrir página Microsoft';
+          btn.addEventListener('click', () => {
+            if (typeof api.open_official_url === 'function') {
+              api.open_official_url(dl.url);
+            }
+          });
+          foot.appendChild(btn);
+          card.appendChild(title);
+          card.appendChild(note);
+          card.appendChild(foot);
+          dlBox.appendChild(card);
+        }
+      }
+
+      const chkBox = byId('pi-usb-checklist');
+      if (chkBox) {
+        chkBox.textContent = '';
+        for (const item of (Array.isArray(data && data.checklist) ? data.checklist : [])) {
+          const row = document.createElement('div');
+          row.className = 'vh-kv';
+          const lbl = document.createElement('label');
+          lbl.className = 'vh-check-label';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          const span = document.createElement('span');
+          span.textContent = item.text;
+          lbl.appendChild(cb);
+          lbl.appendChild(span);
+          row.appendChild(lbl);
+          chkBox.appendChild(row);
+        }
+      }
+
+      const stepsBox = byId('pi-usb-steps');
+      if (stepsBox) {
+        stepsBox.textContent = '';
+        for (const s of (Array.isArray(data && data.steps) ? data.steps : [])) {
+          const wrap = document.createElement('div');
+          wrap.className = 'pi-usb-step';
+          const t = document.createElement('div');
+          t.className = 'pi-usb-step-title';
+          t.textContent = `${s.step}. ${s.title}`;
+          const d = document.createElement('div');
+          d.className = 'pi-usb-step-detail';
+          d.textContent = s.detail;
+          wrap.appendChild(t);
+          wrap.appendChild(d);
+          stepsBox.appendChild(wrap);
+        }
+      }
+    } catch (err) {
+      piUsbLoaded = false;
+      setText('pi-usb-boot-msg', `Erro ao carregar guia USB: ${err}`);
     }
   }
 
@@ -1357,6 +1463,7 @@
     const piSort = byId('pi-sort');
     const piSubApps = byId('pi-subtab-apps');
     const piSubDrivers = byId('pi-subtab-drivers');
+    const piSubUsb = byId('pi-subtab-usb');
     const piProfEss = byId('pi-prof-essential');
     const piProfGamer = byId('pi-prof-gamer');
     const piProfComp = byId('pi-prof-complete');
@@ -1397,6 +1504,7 @@
     if (btnStartRefresh) btnStartRefresh.addEventListener('click', handleStartupRefresh);
     if (piSubApps) piSubApps.addEventListener('click', () => switchPiSubtab('apps'));
     if (piSubDrivers) piSubDrivers.addEventListener('click', () => switchPiSubtab('drivers'));
+    if (piSubUsb) piSubUsb.addEventListener('click', () => switchPiSubtab('usb'));
     if (piSearch) {
       piSearch.addEventListener('input', () => {
         piSearchQuery = piSearch.value || '';

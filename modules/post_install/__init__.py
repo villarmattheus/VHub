@@ -23,6 +23,7 @@ from modules.post_install.drivers import (
     open_gpu_vendor_app,
     open_windows_update_settings,
 )
+from modules.post_install.usb_guide import get_usb_boot_guide
 from modules.post_install.environment_check import (
     check_internet_connection,
     detect_hardware_drivers_summary,
@@ -51,7 +52,7 @@ from modules.post_install.winget_client import (
 )
 
 MODULE_NAME = "post_install"
-MODULE_VERSION = "0.6.0"
+MODULE_VERSION = "0.7.0"
 
 __all__ = [
     "MODULE_NAME",
@@ -92,6 +93,7 @@ __all__ = [
     "install_windows_update_item",
     "open_gpu_vendor_app",
     "open_windows_update_settings",
+    "get_usb_boot_guide",
     "PostInstallQueue",
     "get_default_install_queue",
 ]

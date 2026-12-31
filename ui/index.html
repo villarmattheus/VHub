@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
-  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=14">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=15">
   <link rel="stylesheet" href="components/player/skins/default.css?v=8">
   <link rel="stylesheet" href="components/player/skins/spotify.css?v=5">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
@@ -28,7 +28,7 @@
           <button type="button" class="vh-nav-item" id="btn-nav-home" data-view-target="home" data-active="true">Início</button>
           <button type="button" class="vh-nav-item" id="btn-nav-cleanup" data-view-target="cleanup" data-active="false">Limpeza</button>
           <button type="button" class="vh-nav-item" id="btn-nav-startup" data-view-target="startup" data-active="false">Inicialização</button>
-          <button type="button" class="vh-nav-item" id="btn-nav-postinstall" data-view-target="postinstall" data-active="false">Pós-Formatação</button>
+          <button type="button" class="vh-nav-item" id="btn-nav-postinstall" data-view-target="postinstall" data-active="false">Central Windows</button>
           <button type="button" class="vh-nav-item" id="btn-nav-optimizer">Otimização (Admin)</button>
         </nav>
       </aside>
@@ -132,6 +132,7 @@
             <div class="pi-topbar-tabs">
               <button type="button" class="vh-btn vh-row-btn" id="pi-subtab-apps" data-active="true">Aplicativos (WinGet)</button>
               <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-drivers" data-active="false">Drivers e Atualizações</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-usb" data-active="false">Guia USB Bootável</button>
             </div>
             <p class="pi-env-line" id="pi-env-status">Verificando internet, WinGet e hardware...</p>
           </article>
@@ -213,6 +214,27 @@
                 </div>
                 <div class="vh-feedback" id="pi-upg-feedback">Clique em "Verificar atualizações" para consultar o WinGet.</div>
                 <div class="vh-kv-list" id="pi-upg-list"></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="vh-card pi-drivers-panel" id="pi-panel-usb" hidden>
+            <div class="pi-drivers-scroll">
+              <section class="pi-drivers-section">
+                <h2>Guia de Pendrive Bootável (Windows 10 e 11)</h2>
+                <p id="pi-usb-boot-msg">Carregando orientações oficiais da Microsoft...</p>
+                <div class="pi-usb-warn-list" id="pi-usb-warnings"></div>
+                <div class="pi-drv-grid" id="pi-usb-downloads"></div>
+              </section>
+
+              <section class="pi-drivers-section">
+                <h2>Checklist antes de formatar</h2>
+                <div class="vh-kv-list" id="pi-usb-checklist"></div>
+              </section>
+
+              <section class="pi-drivers-section">
+                <h2>Passo a passo simples</h2>
+                <div class="vh-kv-list" id="pi-usb-steps"></div>
               </section>
             </div>
           </article>
@@ -419,7 +441,7 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js?v=17"></script>
+  <script src="js/hub_boot.js?v=18"></script>
   <script src="components/weather/weather.js"></script>
   <script src="components/player/player.js?v=7"></script>
 </body>

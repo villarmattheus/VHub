@@ -24,6 +24,7 @@ from modules.post_install import (
     get_default_install_queue,
     get_drivers_overview,
     get_favorites_summary,
+    get_usb_boot_guide,
     import_list_json,
     install_windows_update_item,
     load_catalog,
@@ -193,6 +194,10 @@ class HubAPI:
     def open_gpu_vendor_app(self, vendor: str) -> dict[str, Any]:
         """Abre o aplicativo oficial da GPU (AMD Software, NVIDIA App ou Intel)."""
         return open_gpu_vendor_app(vendor=vendor)
+
+    def get_usb_boot_guide(self) -> dict[str, Any]:
+        """Retorna guia seguro de USB Bootável (Windows 10 e Windows 11)."""
+        return get_usb_boot_guide()
 
     def open_official_url(self, url: str) -> dict[str, Any]:
         """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""
