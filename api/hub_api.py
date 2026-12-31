@@ -16,6 +16,7 @@ from modules.cleaner import (
 from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
 from modules.post_install import (
+    check_windows_update_drivers,
     check_winget_upgrades,
     delete_named_list,
     detect_installed_catalog_ids,
@@ -24,7 +25,10 @@ from modules.post_install import (
     get_drivers_overview,
     get_favorites_summary,
     import_list_json,
+    install_windows_update_item,
     load_catalog,
+    open_gpu_vendor_app,
+    open_windows_update_settings,
     run_initial_environment_check,
     save_favorites,
     save_last_selection,
@@ -173,6 +177,22 @@ class HubAPI:
     def upgrade_winget_app(self, winget_id: str) -> dict[str, Any]:
         """Atualiza um aplicativo oficial instalado via WinGet."""
         return upgrade_package_silent(winget_id=winget_id)
+
+    def check_windows_update_drivers(self) -> dict[str, Any]:
+        """Consulta TODOS os itens pendentes do Windows Update (Drivers + Sistema)."""
+        return check_windows_update_drivers()
+
+    def install_windows_update_item(self, update_id: str) -> dict[str, Any]:
+        """Baixa e instala um item do Windows Update diretamente (requer Admin)."""
+        return install_windows_update_item(update_id=update_id)
+
+    def open_windows_update_settings(self) -> dict[str, Any]:
+        """Abre as Configurações → Windows Update."""
+        return open_windows_update_settings()
+
+    def open_gpu_vendor_app(self, vendor: str) -> dict[str, Any]:
+        """Abre o aplicativo oficial da GPU (AMD Software, NVIDIA App ou Intel)."""
+        return open_gpu_vendor_app(vendor=vendor)
 
     def open_official_url(self, url: str) -> dict[str, Any]:
         """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""

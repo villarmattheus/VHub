@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
-  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=13">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=14">
   <link rel="stylesheet" href="components/player/skins/default.css?v=8">
   <link rel="stylesheet" href="components/player/skins/spotify.css?v=5">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
@@ -192,6 +192,18 @@
                 </div>
                 <p id="pi-drv-note">Detectando hardware e links oficiais...</p>
                 <div class="pi-drv-grid" id="pi-drv-list"></div>
+              </section>
+
+              <section class="pi-drivers-section">
+                <div class="pi-section-head">
+                  <h2>Windows Update (Drivers + Sistema)</h2>
+                  <div class="vh-actions">
+                    <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-wu-open">Abrir Windows Update</button>
+                    <button type="button" class="vh-btn vh-row-btn" id="pi-wu-check">Buscar no Windows Update</button>
+                  </div>
+                </div>
+                <div class="vh-feedback" id="pi-wu-feedback">Lista todas as atualizações oficiais pendentes da Microsoft (drivers, segurança e sistema).</div>
+                <div class="vh-kv-list" id="pi-wu-list"></div>
               </section>
 
               <section class="pi-drivers-section">
@@ -407,7 +419,7 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js?v=11"></script>
+  <script src="js/hub_boot.js?v=17"></script>
   <script src="components/weather/weather.js"></script>
   <script src="components/player/player.js?v=7"></script>
 </body>

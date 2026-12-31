@@ -16,6 +16,8 @@
   let piFavoritesData = { favorites: [], last_selection: [], lists: {}, list_names: [] };
   let piQueueTimer = null;
   let piDriversLoaded = false;
+  let piPendingOfficialItems = [];
+  let piOfficialOpened = false;
 
   function setText(id, value) {
     const el = byId(id);
@@ -520,6 +522,13 @@
         card.appendChild(name);
         card.appendChild(ver);
 
+        if (entry.meta_line) {
+          const meta = document.createElement('div');
+          meta.className = 'pi-drv-meta';
+          meta.textContent = entry.meta_line;
+          card.appendChild(meta);
+        }
+
         if (entry.warning) {
           const warn = document.createElement('div');
           warn.className = 'pi-drv-warn';
@@ -530,16 +539,24 @@
         const foot = document.createElement('div');
         foot.className = 'pi-drv-foot';
 
-        const st = document.createElement('span');
-        st.className = 'pi-app-meta';
-        st.textContent = entry.status_label || 'Verificar no site oficial';
-        foot.appendChild(st);
+        if (entry.vendor_app_label) {
+          const appBtn = document.createElement('button');
+          appBtn.type = 'button';
+          appBtn.className = 'vh-btn vh-row-btn';
+          appBtn.textContent = entry.vendor_app_label;
+          appBtn.addEventListener('click', () => {
+            if (typeof api.open_gpu_vendor_app === 'function') {
+              api.open_gpu_vendor_app(entry.vendor_theme || '');
+            }
+          });
+          foot.appendChild(appBtn);
+        }
 
         if (entry.official_url) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'vh-btn vh-btn-secondary vh-row-btn';
-          btn.textContent = 'Site oficial';
+          btn.textContent = 'Update';
           btn.addEventListener('click', () => {
             if (typeof api.open_official_url === 'function') {
               api.open_official_url(entry.official_url);
@@ -554,6 +571,88 @@
     } catch (err) {
       piDriversLoaded = false;
       setText('pi-drv-note', `Erro ao carregar drivers: ${err}`);
+    }
+  }
+
+  async function handleCheckWuDrivers() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.check_windows_update_drivers !== 'function') return;
+    const btn = byId('pi-wu-check');
+    if (btn) btn.disabled = true;
+    setText('pi-wu-feedback', 'Consultando Windows Update (pode levar alguns segundos)...');
+    try {
+      const res = await api.check_windows_update_drivers();
+      const list = byId('pi-wu-list');
+      if (!list) return;
+      list.textContent = '';
+
+      if (!res || !res.ok) {
+        setText('pi-wu-feedback', (res && res.error) || 'Não foi possível consultar o Windows Update.');
+        return;
+      }
+      const items = Array.isArray(res.drivers) ? res.drivers : [];
+      if (!items.length) {
+        setText('pi-wu-feedback', 'Tudo atualizado — nenhuma pendência encontrada no Windows Update.');
+        return;
+      }
+      const adminHint = res.is_admin ? '' : ' (para instalar direto por aqui, abra como Administrador).';
+      setText('pi-wu-feedback', `${items.length} atualização(ões) pendente(s) no Windows Update${adminHint}`);
+      for (const drv of items) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+
+        const left = document.createElement('span');
+        left.className = 'vh-kv-key';
+        const tag = drv.update_type ? `[${drv.update_type}] ` : '';
+        const sizeTxt = typeof drv.size_mb === 'number' && drv.size_mb > 0 ? ` (${drv.size_mb} MB)` : '';
+        left.textContent = `${tag}${drv.title || drv.model || 'Atualização'}${sizeTxt}`;
+
+        const act = document.createElement('button');
+        act.type = 'button';
+        act.className = 'vh-btn vh-btn-secondary vh-row-btn';
+        act.textContent = 'Instalar';
+        act.addEventListener('click', () => handleInstallWuItem(drv, act));
+
+        row.appendChild(left);
+        row.appendChild(act);
+        list.appendChild(row);
+      }
+    } catch (err) {
+      setText('pi-wu-feedback', `Erro ao consultar Windows Update: ${err}`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function handleInstallWuItem(item, btn) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.install_windows_update_item !== 'function') return;
+    btn.disabled = true;
+    btn.textContent = 'Instalando...';
+    setText('pi-wu-feedback', `Baixando e instalando "${item.title}"...`);
+    try {
+      const res = await api.install_windows_update_item(item.update_id || '');
+      if (res && res.ok) {
+        btn.textContent = 'Instalado';
+        setText('pi-wu-feedback', res.message || 'Atualização instalada com sucesso!');
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Instalar';
+        setText('pi-wu-feedback', (res && res.error) || 'Não foi possível instalar.');
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Instalar';
+      setText('pi-wu-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function handleOpenWuSettings() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.open_windows_update_settings !== 'function') return;
+    const res = await api.open_windows_update_settings();
+    if (!res || !res.ok) {
+      setText('pi-wu-feedback', (res && res.error) || 'Não foi possível abrir o Windows Update.');
     }
   }
 
@@ -707,7 +806,22 @@
       parts.push(`OK: ${sum.completed || 0} • Falhas: ${sum.failed || 0} • Ignorados: ${sum.skipped || 0} • Cancelados: ${sum.cancelled || 0}`);
       if (status.requires_reboot) parts.push('Reinicialização recomendada.');
     }
+    if (!running && piPendingOfficialItems.length > 0 && piOfficialOpened) {
+      parts.push(`Página oficial aberta: ${piPendingOfficialItems.map((i) => i.name).join(', ')}.`);
+    }
     setText('pi-queue-feedback', parts.join(' | '));
+  }
+
+  async function openPendingOfficialItems() {
+    if (piOfficialOpened || !piPendingOfficialItems.length) return;
+    piOfficialOpened = true;
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.open_official_url !== 'function') return;
+    for (const item of piPendingOfficialItems) {
+      if (item.official_url) {
+        await api.open_official_url(item.official_url);
+      }
+    }
   }
 
   async function pollPiQueue() {
@@ -715,11 +829,12 @@
     if (!api || typeof api.get_post_install_queue_status !== 'function') return;
     try {
       const st = await api.get_post_install_queue_status();
-      renderPiQueueStatus(st);
       if (!st || !st.running) {
         stopPiQueuePolling();
+        await openPendingOfficialItems();
         refreshPiInstalledIds();
       }
+      renderPiQueueStatus(st);
     } catch (_) {
       // Silencioso durante fechamento
     }
@@ -752,7 +867,9 @@
         k.textContent = item.name;
         const v = document.createElement('span');
         v.className = 'pi-q-state';
-        v.textContent = item.winget_id_candidate || 'winget';
+        v.textContent = item.install_method === 'official_url'
+          ? 'Site oficial (após WinGet)'
+          : (item.winget_id_candidate || 'winget');
         row.appendChild(k);
         row.appendChild(v);
         list.appendChild(row);
@@ -782,8 +899,31 @@
   async function handlePiQueueStart() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.start_post_install_queue !== 'function') return;
+    const byMap = new Map(piCatalog.items.map((i) => [i.id, i]));
+    const wingetIds = [];
+    piPendingOfficialItems = [];
+    piOfficialOpened = false;
+    for (const id of piSelectedIds) {
+      const item = byMap.get(id);
+      if (!item) continue;
+      if (item.install_method === 'official_url') {
+        piPendingOfficialItems.push(item);
+      } else {
+        wingetIds.push(id);
+      }
+    }
+
+    if (!wingetIds.length && piPendingOfficialItems.length > 0) {
+      await openPendingOfficialItems();
+      setText(
+        'pi-queue-feedback',
+        `Página oficial aberta para baixar: ${piPendingOfficialItems.map((i) => i.name).join(', ')}.`,
+      );
+      return;
+    }
+
     const createRp = Boolean(byId('pi-queue-rp') && byId('pi-queue-rp').checked);
-    const res = await api.start_post_install_queue(Array.from(piSelectedIds), createRp);
+    const res = await api.start_post_install_queue(wingetIds, createRp);
     if (res && res.ok) {
       renderPiQueueStatus(res.status);
       startPiQueuePolling();
@@ -822,11 +962,34 @@
     if (modal) modal.hidden = true;
   }
 
+  const PI_RECOMMENDED_IDS = new Set([
+    'vcredist_2015_x86',
+    'vcredist_2015_x64',
+    'directx_runtime',
+    'dotnet_desktop_8',
+    'webview2_runtime',
+    'sevenzip',
+    'sumatrapdf',
+    'everything',
+    'wiztree',
+    'vlc',
+    'discord',
+    'steam',
+    'powertoys',
+    'obs_studio',
+    'notepadpp',
+    'amd_software',
+    'nvidia_app',
+    'intel_graphics_app',
+  ]);
+
   function getFilteredPiItems() {
     const q = piSearchQuery.trim().toLowerCase();
     const list = piCatalog.items.filter((item) => {
       if (piActiveCategory === 'installed') {
         if (!piInstalledIds.has(item.id)) return false;
+      } else if (piActiveCategory === 'recommended') {
+        if (!PI_RECOMMENDED_IDS.has(item.id)) return false;
       } else if (piActiveCategory !== 'all' && item.category !== piActiveCategory) {
         return false;
       }
@@ -849,9 +1012,11 @@
     const tabs = byId('pi-category-tabs');
     if (!tabs) return;
     tabs.textContent = '';
+    const recCount = piCatalog.items.filter((i) => PI_RECOMMENDED_IDS.has(i.id)).length;
     const allTabs = [
       { id: 'all', label: `Todos (${piCatalog.items.length})` },
       { id: 'installed', label: `Instalados (${piInstalledIds.size})` },
+      { id: 'recommended', label: `Recomendados (${recCount})` },
       ...piCatalog.categories,
     ];
     for (const cat of allTabs) {
@@ -927,7 +1092,7 @@
       meta.className = isInstalled ? 'pi-app-meta pi-app-installed' : 'pi-app-meta';
       meta.textContent = isInstalled
         ? 'Instalado'
-        : (item.install_method === 'winget' ? 'winget' : item.source);
+        : (item.install_method === 'winget' ? 'winget' : 'Baixar oficial');
 
       info.appendChild(title);
       info.appendChild(meta);
@@ -1142,11 +1307,28 @@
         wg.available ? `WinGet: ${wg.version || 'OK'}` : 'WinGet: indisponível',
       ];
       if (mobo.product) parts.push(`Placa-mãe: ${mobo.manufacturer || ''} ${mobo.product}`.trim());
-      if (mobo.bios_version) parts.push(`BIOS: ${mobo.bios_version}`);
       setText('pi-env-status', parts.join(' • '));
 
       piCatalog = data.catalog || { categories: [], items: [] };
       piFavoritesData = data.favorites || { favorites: [], last_selection: [], lists: {}, list_names: [] };
+
+      // Pré-seleciona automaticamente apenas o app oficial da GPU detectada (AMD / NVIDIA / Intel)
+      if (typeof api.get_drivers_overview === 'function') {
+        try {
+          const drv = await api.get_drivers_overview(false);
+          const gpuEntry = Array.isArray(drv && drv.entries)
+            ? drv.entries.find((e) => e && e.group && String(e.group).startsWith('Placa de Vídeo'))
+            : null;
+          const v = gpuEntry ? String(gpuEntry.vendor_theme || '').toLowerCase() : '';
+          const mapVendor = { amd: 'amd_software', nvidia: 'nvidia_app', intel: 'intel_graphics_app' };
+          if (mapVendor[v]) {
+            piSelectedIds.add(mapVendor[v]);
+          }
+        } catch (_) {
+          // Silencioso
+        }
+      }
+
       renderPiCategories();
       renderPiSavedLists();
       renderPiCatalog();
@@ -1196,6 +1378,8 @@
     const piQueueRetry = byId('pi-queue-retry');
     const piQueueClose = byId('pi-queue-close');
     const piDrvRefresh = byId('pi-drv-refresh');
+    const piWuCheck = byId('pi-wu-check');
+    const piWuOpen = byId('pi-wu-open');
     const piUpgCheck = byId('pi-upg-check');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
@@ -1256,6 +1440,8 @@
     if (piQueueRetry) piQueueRetry.addEventListener('click', handlePiQueueRetry);
     if (piQueueClose) piQueueClose.addEventListener('click', closePiQueueModal);
     if (piDrvRefresh) piDrvRefresh.addEventListener('click', () => loadDriversOverview(true));
+    if (piWuCheck) piWuCheck.addEventListener('click', handleCheckWuDrivers);
+    if (piWuOpen) piWuOpen.addEventListener('click', handleOpenWuSettings);
     if (piUpgCheck) piUpgCheck.addEventListener('click', handleCheckAppUpgrades);
   }
 

@@ -133,6 +133,23 @@ def detect_installed_catalog_ids(catalog: dict[str, Any] | None = None) -> list[
         name = str(entry.get("name") or "").strip()
         if (wg_id and wg_id in winget_ids) or (name and _matches_display_name(name, reg_names)):
             installed.append(item_id)
+
+    # Detecta também os apps oficiais de GPU (AMD / NVIDIA / Intel) pelos executáveis reais
+    try:
+        from modules.post_install.drivers import _find_gpu_vendor_app
+
+        gpu_app_map = {
+            "amd": "amd_software",
+            "nvidia": "nvidia_app",
+            "intel": "intel_graphics_app",
+        }
+        for vendor, item_id in gpu_app_map.items():
+            _, exe_path = _find_gpu_vendor_app(vendor)
+            if exe_path and item_id not in installed:
+                installed.append(item_id)
+    except Exception:
+        pass
+
     return sorted(installed)
 
 
