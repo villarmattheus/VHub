@@ -250,7 +250,8 @@ textarea {
 #view-startup > .vh-card:last-child,
 #pi-panel-apps,
 #pi-panel-drivers,
-#pi-panel-usb {
+#pi-panel-usb,
+#pi-panel-uninstall {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;

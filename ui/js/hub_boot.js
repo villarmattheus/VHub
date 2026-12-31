@@ -17,6 +17,10 @@
   let piQueueTimer = null;
   let piDriversLoaded = false;
   let piUsbLoaded = false;
+  let piUninstLoaded = false;
+  let piUninstItems = [];
+  let piUninstSearch = '';
+  let piPendingUpgrades = [];
   let piPendingOfficialItems = [];
   let piOfficialOpened = false;
 
@@ -474,15 +478,19 @@
     const isApps = tab === 'apps';
     const isDrivers = tab === 'drivers';
     const isUsb = tab === 'usb';
+    const isUninst = tab === 'uninstall';
     const panelApps = byId('pi-panel-apps');
     const panelDrivers = byId('pi-panel-drivers');
     const panelUsb = byId('pi-panel-usb');
+    const panelUninst = byId('pi-panel-uninstall');
     const btnApps = byId('pi-subtab-apps');
     const btnDrivers = byId('pi-subtab-drivers');
     const btnUsb = byId('pi-subtab-usb');
+    const btnUninst = byId('pi-subtab-uninstall');
     if (panelApps) panelApps.hidden = !isApps;
     if (panelDrivers) panelDrivers.hidden = !isDrivers;
     if (panelUsb) panelUsb.hidden = !isUsb;
+    if (panelUninst) panelUninst.hidden = !isUninst;
     if (btnApps) {
       btnApps.className = isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
       btnApps.dataset.active = String(isApps);
@@ -495,12 +503,179 @@
       btnUsb.className = isUsb ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
       btnUsb.dataset.active = String(isUsb);
     }
+    if (btnUninst) {
+      btnUninst.className = isUninst ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
+      btnUninst.dataset.active = String(isUninst);
+    }
     if (isDrivers && !piDriversLoaded) {
       loadDriversOverview(false);
     }
     if (isUsb && !piUsbLoaded) {
       loadUsbBootGuide();
     }
+    if (isUninst && !piUninstLoaded) {
+      loadInstalledPrograms();
+    }
+  }
+
+  function renderInstalledPrograms() {
+    const list = byId('pi-uninst-list');
+    if (!list) return;
+    const q = piUninstSearch.trim().toLowerCase();
+    const filtered = piUninstItems.filter((p) => {
+      if (!q) return true;
+      return (
+        String(p.name || '').toLowerCase().includes(q)
+        || String(p.publisher || '').toLowerCase().includes(q)
+      );
+    });
+    setText('pi-uninst-count', `${filtered.length} programa(s)`);
+    list.textContent = '';
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'pi-app-meta';
+      empty.textContent = 'Nenhum programa encontrado.';
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const prog of filtered) {
+      const row = document.createElement('div');
+      row.className = 'vh-kv';
+
+      const info = document.createElement('span');
+      info.className = 'vh-kv-key';
+      const meta = [prog.publisher, prog.version, prog.size_mb > 0 ? `${prog.size_mb} MB` : ''].filter(Boolean).join(' • ');
+      info.textContent = meta ? `${prog.name} (${meta})` : prog.name;
+
+      const actions = document.createElement('span');
+      actions.className = 'vh-actions';
+
+      const scanBtn = document.createElement('button');
+      scanBtn.type = 'button';
+      scanBtn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+      scanBtn.textContent = 'Sobras';
+      scanBtn.addEventListener('click', () => handleScanLeftovers(prog));
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'vh-btn vh-row-btn';
+      rmBtn.textContent = 'Desinstalar';
+      rmBtn.addEventListener('click', () => handleUninstallProgram(prog));
+
+      actions.appendChild(scanBtn);
+      actions.appendChild(rmBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      list.appendChild(row);
+    }
+  }
+
+  async function loadInstalledPrograms() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.list_installed_programs !== 'function') return;
+    piUninstLoaded = true;
+    setText('pi-uninst-feedback', 'Carregando programas instalados...');
+    try {
+      const items = await api.list_installed_programs();
+      piUninstItems = Array.isArray(items) ? items : [];
+      renderInstalledPrograms();
+      setText('pi-uninst-feedback', 'Usa o desinstalador oficial do programa e permite revisar sobras antes de apagar.');
+    } catch (err) {
+      piUninstLoaded = false;
+      setText('pi-uninst-feedback', `Erro ao listar programas: ${err}`);
+    }
+  }
+
+  async function handleUninstallProgram(prog) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.run_official_uninstaller !== 'function') return;
+    setText('pi-uninst-feedback', `Abrindo desinstalador oficial de ${prog.name}...`);
+    try {
+      const res = await api.run_official_uninstaller(prog.id);
+      if (res && res.ok) {
+        setText('pi-uninst-feedback', res.message || 'Desinstalador aberto.');
+      } else {
+        setText('pi-uninst-feedback', (res && res.error) || 'Não foi possível abrir o desinstalador.');
+      }
+    } catch (err) {
+      setText('pi-uninst-feedback', `Erro: ${err}`);
+    }
+  }
+
+  async function handleScanLeftovers(prog) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.scan_program_leftovers !== 'function') return;
+    const modal = byId('pi-leftovers-modal');
+    const list = byId('pi-lo-list');
+    const delBtn = byId('pi-lo-delete');
+    if (!modal || !list) return;
+    setText('pi-lo-title', `Sobras — ${prog.name}`);
+    setText('pi-lo-feedback', 'Analisando AppData e ProgramData...');
+    list.textContent = '';
+    if (delBtn) delBtn.disabled = true;
+    modal.hidden = false;
+
+    try {
+      const res = await api.scan_program_leftovers(prog.name, prog.publisher || '');
+      const items = Array.isArray(res && res.leftovers) ? res.leftovers : [];
+      if (!items.length) {
+        setText('pi-lo-feedback', (res && res.note) || 'Nenhuma pasta de sobra segura encontrada.');
+        return;
+      }
+      for (const lo of items) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        const lbl = document.createElement('label');
+        lbl.className = 'vh-check-label';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.leftoverPath = lo.path;
+        cb.checked = true;
+        const txt = document.createElement('span');
+        txt.textContent = `${lo.root}\\${lo.name} (${lo.size_mb} MB)`;
+        txt.title = lo.path;
+        lbl.appendChild(cb);
+        lbl.appendChild(txt);
+        row.appendChild(lbl);
+        list.appendChild(row);
+      }
+      if (delBtn) delBtn.disabled = false;
+      setText('pi-lo-feedback', `${items.length} pasta(s) encontrada(s). Desmarque o que quiser manter.`);
+    } catch (err) {
+      setText('pi-lo-feedback', `Erro na busca: ${err}`);
+    }
+  }
+
+  async function handleDeleteLeftovers() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.delete_program_leftovers !== 'function') return;
+    const list = byId('pi-lo-list');
+    if (!list) return;
+    const selected = [];
+    for (const cb of list.querySelectorAll('input[type="checkbox"][data-leftover-path]')) {
+      if (cb.checked) selected.push(cb.dataset.leftoverPath);
+    }
+    if (!selected.length) {
+      setText('pi-lo-feedback', 'Selecione ao menos uma pasta.');
+      return;
+    }
+    setText('pi-lo-feedback', 'Removendo pastas selecionadas...');
+    try {
+      const res = await api.delete_program_leftovers(selected);
+      if (res && res.ok) {
+        setText('pi-lo-feedback', `Removidas: ${res.deleted_count} • Falhas/bloqueadas: ${res.failed_count}.`);
+      } else {
+        setText('pi-lo-feedback', (res && res.error) || 'Não foi possível remover.');
+      }
+    } catch (err) {
+      setText('pi-lo-feedback', `Erro ao remover: ${err}`);
+    }
+  }
+
+  function closeLeftoversModal() {
+    const modal = byId('pi-leftovers-modal');
+    if (modal) modal.hidden = true;
   }
 
   async function loadUsbBootGuide() {
@@ -766,7 +941,19 @@
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.check_app_upgrades !== 'function') return;
     const btn = byId('pi-upg-check');
+    let allBtn = byId('pi-upg-all');
+    if (!allBtn && btn && btn.parentElement) {
+      allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.id = 'pi-upg-all';
+      allBtn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+      allBtn.hidden = true;
+      allBtn.addEventListener('click', handleUpgradeAllApps);
+      btn.parentElement.insertBefore(allBtn, btn);
+    }
     if (btn) btn.disabled = true;
+    if (allBtn) allBtn.hidden = true;
+    piPendingUpgrades = [];
     setText('pi-upg-feedback', 'Consultando atualizações no WinGet oficial...');
     try {
       const res = await api.check_app_upgrades();
@@ -801,12 +988,71 @@
         row.appendChild(left);
         row.appendChild(act);
         list.appendChild(row);
+        piPendingUpgrades.push({ upg, btn: act, done: false });
+      }
+      if (allBtn && piPendingUpgrades.length > 0) {
+        allBtn.hidden = false;
+        allBtn.removeAttribute('hidden');
+        allBtn.disabled = false;
+        allBtn.textContent = `Atualizar todos (${piPendingUpgrades.length})`;
       }
     } catch (err) {
       setText('pi-upg-feedback', `Erro ao consultar WinGet: ${err}`);
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+
+  async function handleUpgradeAllApps() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.upgrade_winget_app !== 'function') return;
+    const allBtn = byId('pi-upg-all');
+    const checkBtn = byId('pi-upg-check');
+    const targets = piPendingUpgrades.filter((x) => !x.done);
+    if (!targets.length) {
+      setText('pi-upg-feedback', 'Todos os aplicativos listados já foram atualizados.');
+      return;
+    }
+    if (allBtn) {
+      allBtn.disabled = true;
+      allBtn.textContent = 'Atualizando...';
+    }
+    if (checkBtn) checkBtn.disabled = true;
+    let okCount = 0;
+    let failCount = 0;
+    for (let i = 0; i < targets.length; i += 1) {
+      const entry = targets[i];
+      entry.btn.disabled = true;
+      entry.btn.textContent = 'Atualizando...';
+      setText('pi-upg-feedback', `Atualizando ${i + 1}/${targets.length}: ${entry.upg.name}...`);
+      try {
+        const res = await api.upgrade_winget_app(entry.upg.id);
+        if (res && res.ok) {
+          entry.done = true;
+          entry.btn.textContent = 'Atualizado';
+          okCount += 1;
+        } else {
+          entry.btn.disabled = false;
+          entry.btn.textContent = 'Tentar novamente';
+          failCount += 1;
+        }
+      } catch (_) {
+        entry.btn.disabled = false;
+        entry.btn.textContent = 'Tentar novamente';
+        failCount += 1;
+      }
+    }
+    if (checkBtn) checkBtn.disabled = false;
+    const remaining = piPendingUpgrades.filter((x) => !x.done).length;
+    if (allBtn) {
+      if (remaining > 0) {
+        allBtn.disabled = false;
+        allBtn.textContent = `Atualizar todos (${remaining})`;
+      } else {
+        allBtn.hidden = true;
+      }
+    }
+    setText('pi-upg-feedback', `Concluído: ${okCount} atualizado(s) • ${failCount} falha(s).`);
   }
 
   async function handleUpgradeSingleApp(upg, btn) {
@@ -1463,7 +1709,12 @@
     const piSort = byId('pi-sort');
     const piSubApps = byId('pi-subtab-apps');
     const piSubDrivers = byId('pi-subtab-drivers');
+    const piSubUninstall = byId('pi-subtab-uninstall');
     const piSubUsb = byId('pi-subtab-usb');
+    const piUninstSearchInput = byId('pi-uninst-search');
+    const piUninstRefresh = byId('pi-uninst-refresh');
+    const piLoDelete = byId('pi-lo-delete');
+    const piLoClose = byId('pi-lo-close');
     const piProfEss = byId('pi-prof-essential');
     const piProfGamer = byId('pi-prof-gamer');
     const piProfComp = byId('pi-prof-complete');
@@ -1488,6 +1739,7 @@
     const piWuCheck = byId('pi-wu-check');
     const piWuOpen = byId('pi-wu-open');
     const piUpgCheck = byId('pi-upg-check');
+    const piUpgAll = byId('pi-upg-all');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
@@ -1504,7 +1756,17 @@
     if (btnStartRefresh) btnStartRefresh.addEventListener('click', handleStartupRefresh);
     if (piSubApps) piSubApps.addEventListener('click', () => switchPiSubtab('apps'));
     if (piSubDrivers) piSubDrivers.addEventListener('click', () => switchPiSubtab('drivers'));
+    if (piSubUninstall) piSubUninstall.addEventListener('click', () => switchPiSubtab('uninstall'));
     if (piSubUsb) piSubUsb.addEventListener('click', () => switchPiSubtab('usb'));
+    if (piUninstSearchInput) {
+      piUninstSearchInput.addEventListener('input', () => {
+        piUninstSearch = piUninstSearchInput.value || '';
+        renderInstalledPrograms();
+      });
+    }
+    if (piUninstRefresh) piUninstRefresh.addEventListener('click', loadInstalledPrograms);
+    if (piLoDelete) piLoDelete.addEventListener('click', handleDeleteLeftovers);
+    if (piLoClose) piLoClose.addEventListener('click', closeLeftoversModal);
     if (piSearch) {
       piSearch.addEventListener('input', () => {
         piSearchQuery = piSearch.value || '';
@@ -1551,6 +1813,7 @@
     if (piWuCheck) piWuCheck.addEventListener('click', handleCheckWuDrivers);
     if (piWuOpen) piWuOpen.addEventListener('click', handleOpenWuSettings);
     if (piUpgCheck) piUpgCheck.addEventListener('click', handleCheckAppUpgrades);
+    if (piUpgAll) piUpgAll.addEventListener('click', handleUpgradeAllApps);
   }
 
   if (document.readyState === 'loading') {

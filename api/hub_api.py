@@ -18,6 +18,7 @@ from modules.music import MusicManager
 from modules.post_install import (
     check_windows_update_drivers,
     check_winget_upgrades,
+    delete_leftovers,
     delete_named_list,
     detect_installed_catalog_ids,
     export_list_json,
@@ -27,13 +28,16 @@ from modules.post_install import (
     get_usb_boot_guide,
     import_list_json,
     install_windows_update_item,
+    list_installed_programs,
     load_catalog,
     open_gpu_vendor_app,
     open_windows_update_settings,
     run_initial_environment_check,
+    run_official_uninstaller,
     save_favorites,
     save_last_selection,
     save_named_list,
+    scan_leftovers,
     upgrade_package_silent,
 )
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
@@ -198,6 +202,22 @@ class HubAPI:
     def get_usb_boot_guide(self) -> dict[str, Any]:
         """Retorna guia seguro de USB Bootável (Windows 10 e Windows 11)."""
         return get_usb_boot_guide()
+
+    def list_installed_programs(self) -> list[dict[str, Any]]:
+        """Lista programas desktop instalados para o Desinstalador Limpo."""
+        return list_installed_programs()
+
+    def run_official_uninstaller(self, program_id: str) -> dict[str, Any]:
+        """Inicia o desinstalador oficial de um programa."""
+        return run_official_uninstaller(program_id=program_id)
+
+    def scan_program_leftovers(self, program_name: str, publisher: str = "") -> dict[str, Any]:
+        """Busca pastas de sobras em AppData/ProgramData (somente leitura)."""
+        return scan_leftovers(program_name=program_name, publisher=publisher)
+
+    def delete_program_leftovers(self, paths: list[str]) -> dict[str, Any]:
+        """Remove apenas pastas de sobras validadas e confirmadas pelo usuário."""
+        return delete_leftovers(paths=paths)
 
     def open_official_url(self, url: str) -> dict[str, Any]:
         """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""

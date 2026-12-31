@@ -401,15 +401,23 @@ def check_winget_upgrades(timeout: int = 35) -> dict[str, Any]:
         }
 
     header = lines[sep_idx - 1] if sep_idx > 0 else ""
-    id_pos = header.find("Id")
-    ver_pos = header.find("Version")
-    avail_pos = header.find("Available")
+
+    def _find_col(text: str, candidates: tuple[str, ...]) -> int:
+        low = text.lower()
+        for c in candidates:
+            pos = low.find(c.lower())
+            if pos >= 0:
+                return pos
+        return -1
+
+    id_pos = _find_col(header, ("Id", "ID"))
+    ver_pos = _find_col(header, ("Version", "Versão", "Versao"))
+    avail_pos = _find_col(header, ("Available", "Disponível", "Disponivel"))
     if id_pos < 0 or ver_pos < 0 or avail_pos < 0:
-        # Fallback simples caso idioma do cabeçalho varie
         upgrades: list[dict[str, str]] = []
         for line in lines[sep_idx + 1 :]:
             s = line.strip()
-            if not s or "upgrades available" in s.lower() or "atualiza" in s.lower():
+            if not s or "upgrades available" in s.lower() or "atualiza" in s.lower() or "include-unknown" in s.lower():
                 continue
             parts = re.split(r"\s{2,}", s)
             if len(parts) >= 4 and is_valid_winget_id(parts[1]):
@@ -426,14 +434,24 @@ def check_winget_upgrades(timeout: int = 35) -> dict[str, Any]:
 
     upgrades = []
     for line in lines[sep_idx + 1 :]:
-        if not line.strip() or len(line) < avail_pos:
+        s = line.strip()
+        low = s.lower()
+        if (
+            not s
+            or len(line) < avail_pos
+            or "upgrades available" in low
+            or "atualizações disponíveis" in low
+            or "atualizacoes disponiveis" in low
+            or "include-unknown" in low
+            or "números de versão" in low
+        ):
             continue
         name = line[:id_pos].strip()
         pkg_id = line[id_pos:ver_pos].strip().split()[0] if line[id_pos:ver_pos].strip() else ""
         cur_ver = line[ver_pos:avail_pos].strip()
         rest = line[avail_pos:].strip().split()
         avail_ver = rest[0] if rest else ""
-        if pkg_id and is_valid_winget_id(pkg_id):
+        if pkg_id and "." in pkg_id and is_valid_winget_id(pkg_id):
             upgrades.append(
                 {
                     "name": name or pkg_id,

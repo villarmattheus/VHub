@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
-  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=15">
+  <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=16">
   <link rel="stylesheet" href="components/player/skins/default.css?v=8">
   <link rel="stylesheet" href="components/player/skins/spotify.css?v=5">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
@@ -132,6 +132,7 @@
             <div class="pi-topbar-tabs">
               <button type="button" class="vh-btn vh-row-btn" id="pi-subtab-apps" data-active="true">Aplicativos (WinGet)</button>
               <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-drivers" data-active="false">Drivers e Atualizações</button>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-uninstall" data-active="false">Desinstalador</button>
               <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-subtab-usb" data-active="false">Guia USB Bootável</button>
             </div>
             <p class="pi-env-line" id="pi-env-status">Verificando internet, WinGet e hardware...</p>
@@ -210,7 +211,10 @@
               <section class="pi-drivers-section">
                 <div class="pi-section-head">
                   <h2>Atualizações de Aplicativos (WinGet)</h2>
-                  <button type="button" class="vh-btn vh-row-btn" id="pi-upg-check">Verificar atualizações</button>
+                  <div class="vh-actions">
+                    <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-upg-all" hidden>Atualizar todos</button>
+                    <button type="button" class="vh-btn vh-row-btn" id="pi-upg-check">Verificar atualizações</button>
+                  </div>
                 </div>
                 <div class="vh-feedback" id="pi-upg-feedback">Clique em "Verificar atualizações" para consultar o WinGet.</div>
                 <div class="vh-kv-list" id="pi-upg-list"></div>
@@ -237,6 +241,16 @@
                 <div class="vh-kv-list" id="pi-usb-steps"></div>
               </section>
             </div>
+          </article>
+
+          <article class="vh-card pi-drivers-panel" id="pi-panel-uninstall" hidden>
+            <div class="pi-content-head">
+              <input type="search" class="vh-input pi-search-input" id="pi-uninst-search" placeholder="Buscar programa instalado...">
+              <span class="pi-selected-count" id="pi-uninst-count">0 programa(s)</span>
+              <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-uninst-refresh">Atualizar lista</button>
+            </div>
+            <div class="vh-feedback" id="pi-uninst-feedback">Usa o desinstalador oficial do programa e permite revisar sobras antes de apagar.</div>
+            <div class="vh-kv-list vh-scroll-list" id="pi-uninst-list"></div>
           </article>
         </div>
       </main>
@@ -441,7 +455,20 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js?v=18"></script>
+  <div class="vh-modal-backdrop" id="pi-leftovers-modal" hidden>
+    <div class="vh-modal-card pi-queue-card" role="dialog" aria-modal="true" aria-labelledby="pi-lo-title">
+      <h2 id="pi-lo-title">Sobras encontradas</h2>
+      <p id="pi-lo-subtitle">Revise com atenção antes de apagar. Pastas protegidas do Windows são bloqueadas automaticamente.</p>
+      <div class="vh-kv-list pi-queue-list" id="pi-lo-list"></div>
+      <div class="vh-feedback" id="pi-lo-feedback"></div>
+      <div class="vh-actions">
+        <button type="button" class="vh-btn vh-row-btn" id="pi-lo-delete">Apagar selecionadas</button>
+        <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="pi-lo-close">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/hub_boot.js?v=21"></script>
   <script src="components/weather/weather.js"></script>
   <script src="components/player/player.js?v=7"></script>
 </body>
