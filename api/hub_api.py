@@ -16,8 +16,12 @@ from modules.cleaner import (
 from modules.diagnostics import get_system_health_summary
 from modules.music import MusicManager
 from modules.post_install import (
+    check_winget_upgrades,
     delete_named_list,
+    detect_installed_catalog_ids,
     export_list_json,
+    get_default_install_queue,
+    get_drivers_overview,
     get_favorites_summary,
     import_list_json,
     load_catalog,
@@ -25,6 +29,7 @@ from modules.post_install import (
     save_favorites,
     save_last_selection,
     save_named_list,
+    upgrade_package_silent,
 )
 from modules.scanner import get_live_metrics, get_or_scan_pc_profile
 from modules.startup import (
@@ -136,6 +141,38 @@ class HubAPI:
     def import_post_install_list(self) -> dict[str, Any]:
         """Importa seleção validada de %APPDATA%\\VHub\\post_install_list_export.json."""
         return import_list_json()
+
+    def start_post_install_queue(self, item_ids: list[str], create_rp: bool = False) -> dict[str, Any]:
+        """Inicia fila sequencial de instalação silenciosa via WinGet."""
+        return get_default_install_queue().start(item_ids=item_ids, create_rp=bool(create_rp))
+
+    def cancel_post_install_queue(self) -> dict[str, Any]:
+        """Solicita cancelamento seguro após o item atual."""
+        return get_default_install_queue().cancel()
+
+    def retry_failed_post_install_queue(self) -> dict[str, Any]:
+        """Reexecuta apenas os itens que falharam ou foram cancelados."""
+        return get_default_install_queue().retry_failed()
+
+    def get_post_install_queue_status(self) -> dict[str, Any]:
+        """Retorna estado ao vivo da fila de instalação."""
+        return get_default_install_queue().get_status()
+
+    def get_post_install_installed_ids(self) -> list[str]:
+        """Detecta quais aplicativos do catálogo já estão instalados neste PC."""
+        return detect_installed_catalog_ids()
+
+    def get_drivers_overview(self, force_rescan: bool = False) -> dict[str, Any]:
+        """Retorna hardware detectado e links oficiais (sem inventar versões novas)."""
+        return get_drivers_overview(force_rescan=bool(force_rescan))
+
+    def check_app_upgrades(self) -> dict[str, Any]:
+        """Consulta atualizações reais de aplicativos instalados via WinGet."""
+        return check_winget_upgrades()
+
+    def upgrade_winget_app(self, winget_id: str) -> dict[str, Any]:
+        """Atualiza um aplicativo oficial instalado via WinGet."""
+        return upgrade_package_silent(winget_id=winget_id)
 
     def open_official_url(self, url: str) -> dict[str, Any]:
         """Abre apenas URLs HTTPS oficiais no navegador padrão (sem shell)."""

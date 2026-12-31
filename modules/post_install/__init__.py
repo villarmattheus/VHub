@@ -15,6 +15,7 @@ from modules.post_install.contracts import (
     QueueItemState,
     UpdateStatus,
 )
+from modules.post_install.drivers import check_winget_upgrades, get_drivers_overview
 from modules.post_install.environment_check import (
     check_internet_connection,
     detect_hardware_drivers_summary,
@@ -33,9 +34,17 @@ from modules.post_install.favorites import (
     save_last_selection,
     save_named_list,
 )
+from modules.post_install.installer import PostInstallQueue, get_default_install_queue
+from modules.post_install.winget_client import (
+    detect_installed_catalog_ids,
+    get_winget_ready,
+    install_package_silent,
+    list_installed_winget_ids,
+    upgrade_package_silent,
+)
 
 MODULE_NAME = "post_install"
-MODULE_VERSION = "0.4.0"
+MODULE_VERSION = "0.6.0"
 
 __all__ = [
     "MODULE_NAME",
@@ -65,4 +74,13 @@ __all__ = [
     "delete_named_list",
     "export_list_json",
     "import_list_json",
+    "get_winget_ready",
+    "list_installed_winget_ids",
+    "detect_installed_catalog_ids",
+    "install_package_silent",
+    "upgrade_package_silent",
+    "get_drivers_overview",
+    "check_winget_upgrades",
+    "PostInstallQueue",
+    "get_default_install_queue",
 ]

@@ -10,8 +10,12 @@
   let piCatalog = { categories: [], items: [] };
   let piActiveCategory = 'all';
   let piSearchQuery = '';
+  let piSortMode = 'default';
   let piSelectedIds = new Set();
+  let piInstalledIds = new Set();
   let piFavoritesData = { favorites: [], last_selection: [], lists: {}, list_names: [] };
+  let piQueueTimer = null;
+  let piDriversLoaded = false;
 
   function setText(id, value) {
     const el = byId(id);
@@ -479,10 +483,332 @@
       btnDrivers.className = !isApps ? 'vh-btn vh-row-btn' : 'vh-btn vh-btn-secondary vh-row-btn';
       btnDrivers.dataset.active = String(!isApps);
     }
+    if (!isApps && !piDriversLoaded) {
+      loadDriversOverview(false);
+    }
+  }
+
+  async function loadDriversOverview(forceRescan) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_drivers_overview !== 'function') return;
+    piDriversLoaded = true;
+    try {
+      const data = await api.get_drivers_overview(Boolean(forceRescan));
+      setText('pi-drv-note', (data && data.windows_update_note) || '');
+      const list = byId('pi-drv-list');
+      if (!list) return;
+      list.textContent = '';
+
+      for (const entry of (Array.isArray(data && data.entries) ? data.entries : [])) {
+        const card = document.createElement('div');
+        card.className = 'pi-drv-card';
+        card.dataset.vendor = entry.vendor_theme || 'generic';
+
+        const grp = document.createElement('div');
+        grp.className = 'pi-drv-group';
+        grp.textContent = `${entry.group} • ${(entry.vendor_theme || 'generic').toUpperCase()}`;
+
+        const name = document.createElement('div');
+        name.className = 'pi-drv-name';
+        name.textContent = entry.name;
+
+        const ver = document.createElement('div');
+        ver.className = 'pi-drv-ver';
+        ver.textContent = `Atual: ${entry.current_version}`;
+
+        card.appendChild(grp);
+        card.appendChild(name);
+        card.appendChild(ver);
+
+        if (entry.warning) {
+          const warn = document.createElement('div');
+          warn.className = 'pi-drv-warn';
+          warn.textContent = entry.warning;
+          card.appendChild(warn);
+        }
+
+        const foot = document.createElement('div');
+        foot.className = 'pi-drv-foot';
+
+        const st = document.createElement('span');
+        st.className = 'pi-app-meta';
+        st.textContent = entry.status_label || 'Verificar no site oficial';
+        foot.appendChild(st);
+
+        if (entry.official_url) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'vh-btn vh-btn-secondary vh-row-btn';
+          btn.textContent = 'Site oficial';
+          btn.addEventListener('click', () => {
+            if (typeof api.open_official_url === 'function') {
+              api.open_official_url(entry.official_url);
+            }
+          });
+          foot.appendChild(btn);
+        }
+
+        card.appendChild(foot);
+        list.appendChild(card);
+      }
+    } catch (err) {
+      piDriversLoaded = false;
+      setText('pi-drv-note', `Erro ao carregar drivers: ${err}`);
+    }
+  }
+
+  async function handleCheckAppUpgrades() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.check_app_upgrades !== 'function') return;
+    const btn = byId('pi-upg-check');
+    if (btn) btn.disabled = true;
+    setText('pi-upg-feedback', 'Consultando atualizações no WinGet oficial...');
+    try {
+      const res = await api.check_app_upgrades();
+      const list = byId('pi-upg-list');
+      if (!list) return;
+      list.textContent = '';
+
+      if (!res || !res.ok) {
+        setText('pi-upg-feedback', (res && res.error) || 'Consulta indisponível no momento.');
+        return;
+      }
+      const items = Array.isArray(res.upgrades) ? res.upgrades : [];
+      if (!items.length) {
+        setText('pi-upg-feedback', 'Nenhuma atualização pendente encontrada via WinGet.');
+        return;
+      }
+      setText('pi-upg-feedback', `${items.length} atualização(ões) disponível(is).`);
+      for (const upg of items) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+
+        const left = document.createElement('span');
+        left.className = 'vh-kv-key';
+        left.textContent = `${upg.name} (${upg.current_version} → ${upg.available_version})`;
+
+        const act = document.createElement('button');
+        act.type = 'button';
+        act.className = 'vh-btn vh-btn-secondary vh-row-btn';
+        act.textContent = 'Atualizar';
+        act.addEventListener('click', () => handleUpgradeSingleApp(upg, act));
+
+        row.appendChild(left);
+        row.appendChild(act);
+        list.appendChild(row);
+      }
+    } catch (err) {
+      setText('pi-upg-feedback', `Erro ao consultar WinGet: ${err}`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function handleUpgradeSingleApp(upg, btn) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.upgrade_winget_app !== 'function') return;
+    btn.disabled = true;
+    btn.textContent = 'Atualizando...';
+    try {
+      const res = await api.upgrade_winget_app(upg.id);
+      if (res && res.ok) {
+        btn.textContent = 'Atualizado';
+        setText('pi-upg-feedback', `${upg.name}: ${res.message || 'Atualização concluída!'}`);
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Tentar novamente';
+        setText('pi-upg-feedback', `${upg.name}: ${(res && res.error) || 'Falha ao atualizar.'}`);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Tentar novamente';
+      setText('pi-upg-feedback', `Erro em ${upg.name}: ${err}`);
+    }
   }
 
   function updatePiFeedback() {
     setText('pi-feedback', `${piSelectedIds.size} selecionado(s)`);
+    setText('pi-install-open', `Instalar (${piSelectedIds.size})`);
+  }
+
+  const PI_STATE_LABELS = {
+    waiting: 'Aguardando',
+    validating: 'Validando',
+    queued: 'Na fila',
+    installing: 'Instalando...',
+    completed: 'Concluído',
+    failed: 'Falhou',
+    skipped: 'Ignorado',
+    cancelled: 'Cancelado',
+    requires_reboot: 'Reinício pendente',
+  };
+
+  function stopPiQueuePolling() {
+    if (piQueueTimer) {
+      window.clearInterval(piQueueTimer);
+      piQueueTimer = null;
+    }
+  }
+
+  function renderPiQueueStatus(status) {
+    if (!status) return;
+    const progWrap = byId('pi-queue-progress-wrap');
+    const progFill = byId('pi-queue-progress-fill');
+    const btnStart = byId('pi-queue-start');
+    const btnCancel = byId('pi-queue-cancel');
+    const btnRetry = byId('pi-queue-retry');
+    const rpRow = byId('pi-queue-rp-row');
+
+    const total = Number(status.total) || 0;
+    const done = Number(status.done) || 0;
+    const pct = Number(status.progress_pct) || 0;
+    const running = Boolean(status.running);
+    const sum = status.summary || {};
+
+    if (progWrap) progWrap.hidden = total === 0;
+    if (progFill) progFill.style.width = `${pct}%`;
+    setText('pi-queue-progress-pct', `${pct}%`);
+    setText('pi-queue-progress-label', running ? `Instalando (${done}/${total})...` : `Finalizado (${done}/${total})`);
+
+    if (rpRow) rpRow.hidden = running || total > 0;
+    if (btnStart) btnStart.hidden = running || total > 0;
+    if (btnCancel) btnCancel.hidden = !running;
+    if (btnRetry) btnRetry.hidden = running || !((sum.failed || 0) > 0 || (sum.cancelled || 0) > 0);
+
+    const list = byId('pi-queue-list');
+    if (list) {
+      list.textContent = '';
+      for (const item of (Array.isArray(status.items) ? status.items : [])) {
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+
+        const left = document.createElement('span');
+        left.className = 'vh-kv-key';
+        left.textContent = item.name;
+        left.title = item.message || '';
+
+        const right = document.createElement('span');
+        right.className = 'pi-q-state';
+        right.dataset.state = item.state;
+        right.textContent = PI_STATE_LABELS[item.state] || item.state;
+        right.title = item.message || '';
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      }
+    }
+
+    const parts = [];
+    if (status.restore_point && status.restore_point.requested && status.restore_point.message) {
+      parts.push(status.restore_point.message);
+    }
+    if (!running && total > 0) {
+      parts.push(`OK: ${sum.completed || 0} • Falhas: ${sum.failed || 0} • Ignorados: ${sum.skipped || 0} • Cancelados: ${sum.cancelled || 0}`);
+      if (status.requires_reboot) parts.push('Reinicialização recomendada.');
+    }
+    setText('pi-queue-feedback', parts.join(' | '));
+  }
+
+  async function pollPiQueue() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_post_install_queue_status !== 'function') return;
+    try {
+      const st = await api.get_post_install_queue_status();
+      renderPiQueueStatus(st);
+      if (!st || !st.running) {
+        stopPiQueuePolling();
+        refreshPiInstalledIds();
+      }
+    } catch (_) {
+      // Silencioso durante fechamento
+    }
+  }
+
+  function startPiQueuePolling() {
+    stopPiQueuePolling();
+    pollPiQueue();
+    piQueueTimer = window.setInterval(pollPiQueue, 700);
+  }
+
+  function openPiQueueModal() {
+    const modal = byId('pi-queue-modal');
+    if (!modal) return;
+    if (!piSelectedIds.size) {
+      setText('pi-feedback', 'Marque ao menos 1 app');
+      return;
+    }
+    const list = byId('pi-queue-list');
+    if (list) {
+      list.textContent = '';
+      const byMap = new Map(piCatalog.items.map((i) => [i.id, i]));
+      for (const id of piSelectedIds) {
+        const item = byMap.get(id);
+        if (!item) continue;
+        const row = document.createElement('div');
+        row.className = 'vh-kv';
+        const k = document.createElement('span');
+        k.className = 'vh-kv-key';
+        k.textContent = item.name;
+        const v = document.createElement('span');
+        v.className = 'pi-q-state';
+        v.textContent = item.winget_id_candidate || 'winget';
+        row.appendChild(k);
+        row.appendChild(v);
+        list.appendChild(row);
+      }
+    }
+    const progWrap = byId('pi-queue-progress-wrap');
+    if (progWrap) progWrap.hidden = true;
+    const rpRow = byId('pi-queue-rp-row');
+    if (rpRow) rpRow.hidden = false;
+    const btnStart = byId('pi-queue-start');
+    if (btnStart) btnStart.hidden = false;
+    const btnCancel = byId('pi-queue-cancel');
+    if (btnCancel) btnCancel.hidden = true;
+    const btnRetry = byId('pi-queue-retry');
+    if (btnRetry) btnRetry.hidden = true;
+    setText('pi-queue-subtitle', `${piSelectedIds.size} aplicativo(s) prontos para instalação silenciosa via WinGet.`);
+    setText('pi-queue-feedback', '');
+    modal.hidden = false;
+  }
+
+  function closePiQueueModal() {
+    const modal = byId('pi-queue-modal');
+    if (modal) modal.hidden = true;
+    stopPiQueuePolling();
+  }
+
+  async function handlePiQueueStart() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.start_post_install_queue !== 'function') return;
+    const createRp = Boolean(byId('pi-queue-rp') && byId('pi-queue-rp').checked);
+    const res = await api.start_post_install_queue(Array.from(piSelectedIds), createRp);
+    if (res && res.ok) {
+      renderPiQueueStatus(res.status);
+      startPiQueuePolling();
+    } else {
+      setText('pi-queue-feedback', (res && res.error) || 'Não foi possível iniciar a fila.');
+    }
+  }
+
+  async function handlePiQueueCancel() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.cancel_post_install_queue !== 'function') return;
+    const res = await api.cancel_post_install_queue();
+    setText('pi-queue-feedback', (res && (res.message || res.error)) || '');
+  }
+
+  async function handlePiQueueRetry() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.retry_failed_post_install_queue !== 'function') return;
+    const res = await api.retry_failed_post_install_queue();
+    if (res && res.ok) {
+      renderPiQueueStatus(res.status);
+      startPiQueuePolling();
+    } else {
+      setText('pi-queue-feedback', (res && res.error) || 'Não foi possível repetir as falhas.');
+    }
   }
 
   function openPiListsModal() {
@@ -498,8 +824,12 @@
 
   function getFilteredPiItems() {
     const q = piSearchQuery.trim().toLowerCase();
-    return piCatalog.items.filter((item) => {
-      if (piActiveCategory !== 'all' && item.category !== piActiveCategory) return false;
+    const list = piCatalog.items.filter((item) => {
+      if (piActiveCategory === 'installed') {
+        if (!piInstalledIds.has(item.id)) return false;
+      } else if (piActiveCategory !== 'all' && item.category !== piActiveCategory) {
+        return false;
+      }
       if (!q) return true;
       return (
         String(item.name || '').toLowerCase().includes(q)
@@ -507,13 +837,23 @@
         || String(item.source || '').toLowerCase().includes(q)
       );
     });
+    if (piSortMode === 'az') {
+      list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR', { sensitivity: 'base' }));
+    } else if (piSortMode === 'za') {
+      list.sort((a, b) => String(b.name || '').localeCompare(String(a.name || ''), 'pt-BR', { sensitivity: 'base' }));
+    }
+    return list;
   }
 
   function renderPiCategories() {
     const tabs = byId('pi-category-tabs');
     if (!tabs) return;
     tabs.textContent = '';
-    const allTabs = [{ id: 'all', label: `Todas (${piCatalog.items.length})` }, ...piCatalog.categories];
+    const allTabs = [
+      { id: 'all', label: `Todos (${piCatalog.items.length})` },
+      { id: 'installed', label: `Instalados (${piInstalledIds.size})` },
+      ...piCatalog.categories,
+    ];
     for (const cat of allTabs) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -552,10 +892,14 @@
     }
 
     for (const item of items) {
+      const isInstalled = piInstalledIds.has(item.id);
       const card = document.createElement('label');
       card.className = 'pi-app-card';
       card.dataset.selected = String(piSelectedIds.has(item.id));
-      card.title = item.description || item.name;
+      card.dataset.installed = String(isInstalled);
+      card.title = isInstalled
+        ? `${item.name} — Já instalado neste PC`
+        : (item.description || item.name);
 
       const cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -580,8 +924,10 @@
       title.textContent = item.name;
 
       const meta = document.createElement('span');
-      meta.className = 'pi-app-meta';
-      meta.textContent = item.install_method === 'winget' ? 'winget' : item.source;
+      meta.className = isInstalled ? 'pi-app-meta pi-app-installed' : 'pi-app-meta';
+      meta.textContent = isInstalled
+        ? 'Instalado'
+        : (item.install_method === 'winget' ? 'winget' : item.source);
 
       info.appendChild(title);
       info.appendChild(meta);
@@ -767,6 +1113,19 @@
     }
   }
 
+  async function refreshPiInstalledIds() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.get_post_install_installed_ids !== 'function') return;
+    try {
+      const ids = await api.get_post_install_installed_ids();
+      piInstalledIds = new Set(Array.isArray(ids) ? ids : []);
+      renderPiCategories();
+      renderPiCatalog();
+    } catch (_) {
+      // Silencioso se indisponível
+    }
+  }
+
   async function loadPostInstallBootstrap() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.get_post_install_bootstrap !== 'function') return;
@@ -791,6 +1150,7 @@
       renderPiCategories();
       renderPiSavedLists();
       renderPiCatalog();
+      refreshPiInstalledIds();
     } catch (err) {
       piLoaded = false;
       setText('pi-env-status', `Erro ao carregar catálogo Pós-Formatação: ${err}`);
@@ -812,6 +1172,7 @@
     const btnScanDups = byId('btn-scan-dups');
     const btnStartRefresh = byId('btn-startup-refresh');
     const piSearch = byId('pi-search');
+    const piSort = byId('pi-sort');
     const piSubApps = byId('pi-subtab-apps');
     const piSubDrivers = byId('pi-subtab-drivers');
     const piProfEss = byId('pi-prof-essential');
@@ -829,6 +1190,13 @@
     const piListDel = byId('pi-list-del');
     const piListExport = byId('pi-list-export');
     const piListImport = byId('pi-list-import');
+    const piInstallOpen = byId('pi-install-open');
+    const piQueueStart = byId('pi-queue-start');
+    const piQueueCancel = byId('pi-queue-cancel');
+    const piQueueRetry = byId('pi-queue-retry');
+    const piQueueClose = byId('pi-queue-close');
+    const piDrvRefresh = byId('pi-drv-refresh');
+    const piUpgCheck = byId('pi-upg-check');
 
     if (btnOpt) btnOpt.addEventListener('click', handleOpenOptimizer);
     if (btnNavOpt) btnNavOpt.addEventListener('click', handleOpenOptimizer);
@@ -848,6 +1216,12 @@
     if (piSearch) {
       piSearch.addEventListener('input', () => {
         piSearchQuery = piSearch.value || '';
+        renderPiCatalog();
+      });
+    }
+    if (piSort) {
+      piSort.addEventListener('change', () => {
+        piSortMode = piSort.value || 'default';
         renderPiCatalog();
       });
     }
@@ -876,6 +1250,13 @@
     if (piListDel) piListDel.addEventListener('click', handlePiDeleteList);
     if (piListExport) piListExport.addEventListener('click', handlePiExportList);
     if (piListImport) piListImport.addEventListener('click', handlePiImportList);
+    if (piInstallOpen) piInstallOpen.addEventListener('click', openPiQueueModal);
+    if (piQueueStart) piQueueStart.addEventListener('click', handlePiQueueStart);
+    if (piQueueCancel) piQueueCancel.addEventListener('click', handlePiQueueCancel);
+    if (piQueueRetry) piQueueRetry.addEventListener('click', handlePiQueueRetry);
+    if (piQueueClose) piQueueClose.addEventListener('click', closePiQueueModal);
+    if (piDrvRefresh) piDrvRefresh.addEventListener('click', () => loadDriversOverview(true));
+    if (piUpgCheck) piUpgCheck.addEventListener('click', handleCheckAppUpgrades);
   }
 
   if (document.readyState === 'loading') {
