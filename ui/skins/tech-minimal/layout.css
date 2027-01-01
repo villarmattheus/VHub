@@ -248,6 +248,7 @@ textarea {
 
 #view-cleanup > .vh-card:last-child,
 #view-startup > .vh-card:last-child,
+#view-music > .vh-card:last-child,
 #pi-panel-apps,
 #pi-panel-drivers,
 #pi-panel-usb,
@@ -774,7 +775,7 @@ textarea {
 
 .pi-drv-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
 

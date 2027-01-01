@@ -335,3 +335,21 @@
   gap: 8px;
   width: 132px;
 }
+
+.vh-pl-vol-popup {
+  display: contents;
+}
+
+/* Ícones e elementos exclusivos do tema YouTube Music ficam ocultos no padrão e no Spotify */
+.vh-player-dock [data-yt-icon],
+.vh-pl-yt-time,
+.vh-pl-yt-expand {
+  display: none;
+}
+
+@media (max-width: 1280px) {
+  .vh-player-dock {
+    left: var(--gap-grid, 20px);
+    right: var(--gap-grid, 20px);
+  }
+}

@@ -1,4 +1,4 @@
-﻿"""Contrato único entre qualquer serviço de música e a Ilha Flutuante 1:1."""
+"""Contrato único entre qualquer serviço de música e a Ilha Flutuante 1:1."""
 
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ class TrackState:
     shuffle_mode: str = "off"   # "off" | "normal" | "smart"
     repeat_mode: str = "off"    # "off" | "context" | "track"
     is_liked: bool = False
+    is_disliked: bool = False
+    like_count: str = ""
     is_muted: bool = False
     volume: int = 75
 
@@ -77,6 +79,10 @@ class BaseMusicProvider(ABC):
     @abstractmethod
     def toggle_like(self) -> bool:
         """Adiciona ou remove a faixa das Músicas Curtidas."""
+
+    def toggle_dislike(self) -> bool:
+        """Alterna dislike (opcional — ex.: YouTube Music)."""
+        return False
 
     @abstractmethod
     def toggle_mute(self) -> bool:

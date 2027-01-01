@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen
 
 from modules.music.base import BaseMusicProvider, TrackState
 from modules.music.spotify import SpotifyProvider
+from modules.music.youtube import YouTubeMusicProvider
 
 logger = logging.getLogger("vhub.music.manager")
 
@@ -25,6 +26,7 @@ class MusicManager:
         self._wake_event = threading.Event()
         self._providers: dict[str, BaseMusicProvider] = {
             "spotify": SpotifyProvider(),
+            "youtube": YouTubeMusicProvider(),
         }
         self._active_id: str | None = None
         self._state = TrackState()
@@ -161,6 +163,8 @@ class MusicManager:
             ok = prov.toggle_repeat()
         elif action == "like":
             ok = prov.toggle_like()
+        elif action == "dislike":
+            ok = prov.toggle_dislike()
         elif action == "mute":
             ok = prov.toggle_mute()
         elif action == "seek" and value is not None:

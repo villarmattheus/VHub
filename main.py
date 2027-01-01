@@ -63,6 +63,7 @@ def run_hub() -> int:
         min_size=(960, 620),
         background_color="#0d1117",
     )
+    hub_api.set_window(window)
     window.events.closed += lifecycle.shutdown
 
     try:

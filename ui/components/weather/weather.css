@@ -87,3 +87,9 @@
   color: var(--text, #f1f5f9);
   font-size: 12.5px;
 }
+
+@media (max-width: 1280px) {
+  .vh-weather-wrap {
+    display: none;
+  }
+}

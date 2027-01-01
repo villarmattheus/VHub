@@ -178,11 +178,26 @@ class NativeLHMReader:
                                 gpu_temp_hotspot = round(fval, 1)
 
                 elif h_type == ht.Storage:
+                    primary_temp: float | None = None
+                    fallback_temp: float | None = None
                     for sensor in hw.Sensors:
-                        if sensor.SensorType == st.Temperature and sensor.Value is not None:
-                            tval = round(float(sensor.Value), 1)
-                            if tval > 0 and (storage_temp is None or tval > storage_temp):
-                                storage_temp = tval
+                        if sensor.SensorType != st.Temperature or sensor.Value is None:
+                            continue
+                        sname = str(sensor.Name or "").strip().lower()
+                        # Ignora limites/alertas SMART (ex.: Warning Temperature = 84°C no NVMe)
+                        if any(bad in sname for bad in ("warning", "critical", "threshold", "limit", "max", "min")):
+                            continue
+                        tval = round(float(sensor.Value), 1)
+                        if not (1.0 <= tval <= 105.0):
+                            continue
+                        if sname in ("temperature", "composite temperature", "temperature 1", "temperature #1"):
+                            if primary_temp is None or tval < primary_temp:
+                                primary_temp = tval
+                        elif fallback_temp is None or tval < fallback_temp:
+                            fallback_temp = tval
+                    chosen = primary_temp if primary_temp is not None else fallback_temp
+                    if chosen is not None and (storage_temp is None or chosen < storage_temp):
+                        storage_temp = chosen
 
             final_cpu_temp = cpu_temp if cpu_temp is not None else cpu_temp_fallback
             final_gpu_temp = gpu_temp if gpu_temp is not None else gpu_temp_hotspot

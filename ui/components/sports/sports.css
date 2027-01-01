@@ -50,3 +50,9 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
+@media (max-width: 1280px) {
+  .vh-sports-wrap {
+    display: none;
+  }
+}

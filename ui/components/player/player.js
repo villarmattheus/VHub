@@ -23,6 +23,7 @@
     isLiked: false,
     draggingProgress: false,
     draggingVolume: false,
+    lastVolSendAt: 0,
     optimisticUntil: 0,
     pollTimer: null,
   };
@@ -58,11 +59,15 @@
     setHidden(byId('icon-vol-high'), v < 60);
   }
 
-  async function openSpotify() {
+  async function openProvider(providerId) {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.open_music_provider !== 'function') return;
-    await api.open_music_provider('spotify');
+    await api.open_music_provider(providerId);
     pollMusicState();
+  }
+
+  async function openSpotify() {
+    await openProvider('spotify');
   }
 
   function applyControlIcons() {
@@ -93,12 +98,12 @@
     updateVolumeIcon();
   }
 
-  function applyOptimistic(action) {
+  function applyOptimistic(action, value = null) {
     if (!state.connected) return;
     if (action === 'play_pause') {
       state.isPlaying = !state.isPlaying;
     } else if (action === 'shuffle') {
-      const order = ['off', 'normal', 'smart'];
+      const order = state.provider === 'youtube' ? ['off', 'normal'] : ['off', 'normal', 'smart'];
       const idx = order.indexOf(state.shuffleMode);
       state.shuffleMode = order[(idx + 1) % order.length];
     } else if (action === 'repeat') {
@@ -115,19 +120,38 @@
         vol.value = String(displayVol);
         setRangeFill(vol, displayVol, 100);
       }
+    } else if (action === 'volume' && value !== null) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+      state.volume = v;
+      state.muted = v === 0;
+      const vol = byId('pl-volume');
+      if (vol) {
+        vol.value = String(v);
+        setRangeFill(vol, v, 100);
+      }
     } else {
       return;
     }
-    state.optimisticUntil = Date.now() + 500;
+    state.optimisticUntil = Date.now() + 700;
     applyControlIcons();
   }
 
   async function sendControl(action, value = null) {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.music_control !== 'function') return;
-    applyOptimistic(action);
-    await api.music_control(action, value);
-    window.setTimeout(pollMusicState, 120);
+    applyOptimistic(action, value);
+    try {
+      const res = await api.music_control(action, value);
+      if (!res || !res.ok) {
+        // Se o comando real falhou no player original, cancela o estado otimista e volta para a verdade real
+        state.optimisticUntil = 0;
+        pollMusicState();
+        return;
+      }
+    } catch (_) {
+      state.optimisticUntil = 0;
+    }
+    window.setTimeout(pollMusicState, 160);
   }
 
   function renderState(data) {
@@ -204,6 +228,32 @@
     setHidden(iconLikeAdd, state.isLiked);
     setHidden(iconLikeCheck, !state.isLiked);
 
+    // Pill 👍 | 👎 exclusiva do YouTube Music
+    const ytPill = byId('pl-yt-pill');
+    const ytLikeBtn = byId('btn-pl-yt-like');
+    const ytDislikeBtn = byId('btn-pl-yt-dislike');
+    const ytLikeCount = byId('pl-yt-like-count');
+    if (ytPill) {
+      setHidden(ytPill, !(state.connected && provider === 'youtube'));
+    }
+    if (ytLikeBtn) {
+      ytLikeBtn.dataset.active = state.isLiked ? 'true' : 'false';
+    }
+    if (ytDislikeBtn) {
+      ytDislikeBtn.dataset.active = Boolean(data.is_disliked) ? 'true' : 'false';
+    }
+    if (ytLikeCount) {
+      ytLikeCount.textContent = String(data.like_count || '');
+    }
+    const ytExpandBtn = byId('btn-pl-yt-expand');
+    if (ytExpandBtn) {
+      setHidden(ytExpandBtn, !(state.connected && provider === 'youtube'));
+    }
+    if (dock && provider !== 'youtube') {
+      dock.dataset.ytExpanded = 'false';
+      if (ytExpandBtn) ytExpandBtn.setAttribute('aria-expanded', 'false');
+    }
+
     setHidden(iconPlay, state.isPlaying);
     setHidden(iconPause, !state.isPlaying);
 
@@ -235,9 +285,11 @@
       }
       if (elTime) elTime.textContent = fmt(state.elapsed);
       if (totTime) totTime.textContent = fmt(state.duration);
+      const ytTime = byId('pl-yt-time');
+      if (ytTime) ytTime.textContent = `${fmt(state.elapsed)} / ${fmt(state.duration)}`;
     }
 
-    if (!state.draggingVolume && typeof data.volume === 'number') {
+    if (!state.draggingVolume && Date.now() >= state.optimisticUntil && typeof data.volume === 'number') {
       state.volume = data.volume;
       const displayVol = state.muted ? 0 : state.volume;
       if (vol) {
@@ -269,6 +321,7 @@
 
   function bindUI() {
     byId('pl-provider-btn')?.addEventListener('click', () => openSpotify());
+    byId('pl-provider-yt-btn')?.addEventListener('click', () => openProvider('youtube'));
 
     byId('btn-pl-play')?.addEventListener('click', () => {
       if (!state.connected) {
@@ -283,7 +336,17 @@
     byId('btn-pl-shuffle')?.addEventListener('click', () => sendControl('shuffle'));
     byId('btn-pl-repeat')?.addEventListener('click', () => sendControl('repeat'));
     byId('btn-pl-like')?.addEventListener('click', () => sendControl('like'));
+    byId('btn-pl-yt-like')?.addEventListener('click', () => sendControl('like'));
+    byId('btn-pl-yt-dislike')?.addEventListener('click', () => sendControl('dislike'));
     byId('btn-pl-mute')?.addEventListener('click', () => sendControl('mute'));
+    byId('btn-pl-yt-expand')?.addEventListener('click', () => {
+      const dock = byId('media-dock');
+      const btn = byId('btn-pl-yt-expand');
+      if (!dock || !btn) return;
+      const next = dock.dataset.ytExpanded !== 'true';
+      dock.dataset.ytExpanded = next ? 'true' : 'false';
+      btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    });
 
     const prog = byId('pl-progress');
     if (prog) {
@@ -295,6 +358,8 @@
         setRangeFill(prog, val, max);
         const elTime = byId('pl-time-elapsed');
         if (elTime) elTime.textContent = fmt(val);
+        const ytTime = byId('pl-yt-time');
+        if (ytTime) ytTime.textContent = `${fmt(val)} / ${fmt(state.duration)}`;
       });
       prog.addEventListener('change', (e) => {
         const val = Number(e.target.value) || 0;
@@ -312,15 +377,22 @@
       setRangeFill(vol, state.volume, 100);
       vol.addEventListener('pointerdown', () => { state.draggingVolume = true; });
       vol.addEventListener('input', (e) => {
-        const v = Number(e.target.value) || 0;
+        const v = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
         state.volume = v;
         state.muted = v === 0;
+        state.optimisticUntil = Date.now() + 700;
         setRangeFill(vol, v, 100);
         updateVolumeIcon();
+        const now = Date.now();
+        if (state.connected && now - state.lastVolSendAt >= 60) {
+          state.lastVolSendAt = now;
+          sendControl('volume', v);
+        }
       });
       vol.addEventListener('change', (e) => {
         state.draggingVolume = false;
-        const v = Number(e.target.value) || 0;
+        const v = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+        state.lastVolSendAt = Date.now();
         sendControl('volume', v);
       });
       window.addEventListener('pointerup', () => { state.draggingVolume = false; });

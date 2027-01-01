@@ -242,7 +242,7 @@
   }
 
   function switchView(viewName) {
-    const views = ['home', 'cleanup', 'startup', 'postinstall'];
+    const views = ['home', 'cleanup', 'startup', 'postinstall', 'music'];
     for (const name of views) {
       const el = byId(`view-${name}`);
       if (el) el.hidden = name !== viewName;
@@ -252,6 +252,22 @@
     if (viewName === 'cleanup') handleCleanupScan();
     if (viewName === 'startup') handleStartupRefresh();
     if (viewName === 'postinstall' && !piLoaded) loadPostInstallBootstrap();
+  }
+
+  async function handleOpenMusicProvider(providerId, label) {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || typeof api.open_music_provider !== 'function') return;
+    setText('music-hub-feedback', `Abrindo ${label}...`);
+    try {
+      const res = await api.open_music_provider(providerId);
+      if (res && res.ok) {
+        setText('music-hub-feedback', `${label} ativo e conectado ao player inferior.`);
+      } else {
+        setText('music-hub-feedback', (res && res.error) || `Não foi possível abrir ${label}.`);
+      }
+    } catch (err) {
+      setText('music-hub-feedback', `Erro ao abrir ${label}: ${err}`);
+    }
   }
 
   function renderCleanupList(data) {
@@ -1699,6 +1715,9 @@
     const navCleanup = byId('btn-nav-cleanup');
     const navStartup = byId('btn-nav-startup');
     const navPostInstall = byId('btn-nav-postinstall');
+    const navMusic = byId('btn-nav-music');
+    const btnMusicSpotify = byId('btn-music-open-spotify');
+    const btnMusicYoutube = byId('btn-music-open-youtube');
     const btnCleanScan = byId('btn-cleanup-scan');
     const btnCleanDry = byId('btn-cleanup-dryrun');
     const btnCleanRun = byId('btn-cleanup-run');
@@ -1748,6 +1767,9 @@
     if (navCleanup) navCleanup.addEventListener('click', () => switchView('cleanup'));
     if (navStartup) navStartup.addEventListener('click', () => switchView('startup'));
     if (navPostInstall) navPostInstall.addEventListener('click', () => switchView('postinstall'));
+    if (navMusic) navMusic.addEventListener('click', () => switchView('music'));
+    if (btnMusicSpotify) btnMusicSpotify.addEventListener('click', () => handleOpenMusicProvider('spotify', 'Spotify'));
+    if (btnMusicYoutube) btnMusicYoutube.addEventListener('click', () => handleOpenMusicProvider('youtube', 'YouTube Music'));
     if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
     if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
     if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));

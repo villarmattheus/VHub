@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import re
 import webbrowser
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -60,6 +62,11 @@ class HubAPI:
     def __init__(self, config: ConfigManager, music_manager: MusicManager | None = None) -> None:
         self._config = config
         self._music = music_manager
+        self._window: Any = None
+
+    def set_window(self, window: Any) -> None:
+        """Associa a janela principal para diálogos nativos de abrir/salvar arquivo."""
+        self._window = window
 
     def get_bootstrap_info(self) -> dict[str, Any]:
         """Retorna estado inicial do ambiente e configurações locais."""
@@ -141,15 +148,46 @@ class HubAPI:
             return {"ok": False, "error": str(exc)}
 
     def export_post_install_list(self, name: str, item_ids: list[str]) -> dict[str, Any]:
-        """Exporta seleção para JSON em %APPDATA%\\VHub\\post_install_list_export.json."""
+        """Exporta seleção para JSON via seletor nativo do Windows (com fallback local)."""
         try:
-            return export_list_json(name=name, item_ids=item_ids)
+            dest_path: Path | None = None
+            if self._window is not None:
+                import webview
+
+                safe_name = re.sub(r'[<>:"/\\|?*]+', "_", str(name or "MinhaLista").strip()) or "MinhaLista"
+                if not safe_name.lower().endswith(".json"):
+                    safe_name = f"{safe_name}.json"
+                dlg_type = getattr(webview, "SAVE_DIALOG", 30)
+                picked = self._window.create_file_dialog(
+                    dlg_type,
+                    save_filename=safe_name,
+                    file_types=("Listas JSON (*.json)", "Todos os arquivos (*.*)"),
+                )
+                chosen = picked[0] if isinstance(picked, (list, tuple)) and picked else picked
+                if not chosen:
+                    return {"ok": False, "cancelled": True, "error": "Exportação cancelada."}
+                dest_path = Path(str(chosen))
+            return export_list_json(name=name, item_ids=item_ids, dest_path=dest_path)
         except ValueError as exc:
             return {"ok": False, "error": str(exc)}
 
     def import_post_install_list(self) -> dict[str, Any]:
-        """Importa seleção validada de %APPDATA%\\VHub\\post_install_list_export.json."""
-        return import_list_json()
+        """Importa seleção validada via seletor nativo do Windows (com fallback local)."""
+        src_path: Path | None = None
+        if self._window is not None:
+            import webview
+
+            dlg_type = getattr(webview, "OPEN_DIALOG", 10)
+            picked = self._window.create_file_dialog(
+                dlg_type,
+                allow_multiple=False,
+                file_types=("Listas JSON (*.json)", "Todos os arquivos (*.*)"),
+            )
+            chosen = picked[0] if isinstance(picked, (list, tuple)) and picked else picked
+            if not chosen:
+                return {"ok": False, "cancelled": True, "error": "Importação cancelada."}
+            src_path = Path(str(chosen))
+        return import_list_json(src_path=src_path)
 
     def start_post_install_queue(self, item_ids: list[str], create_rp: bool = False) -> dict[str, Any]:
         """Inicia fila sequencial de instalação silenciosa via WinGet."""
