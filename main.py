@@ -15,6 +15,7 @@ from core.lifecycle import LifecycleManager
 from core.logger import setup_logging
 from core.paths import UI_DIR, get_webview_profile_dir
 from modules.music import MusicManager
+from modules.music.oauth_popup import install_oauth_popup_support
 from modules.scanner.sensor_helper import run_sensor_helper
 from core.privileges import is_admin
 from core.single_instance import SingleInstanceLock
@@ -54,6 +55,7 @@ def run_hub() -> int:
     entry_html = str((UI_DIR / "index.html").resolve())
 
     logger.info("Abrindo janela principal do VHub (Admin=%s)", is_admin())
+    install_oauth_popup_support()
     window = webview.create_window(
         title="VHub",
         url=entry_html,

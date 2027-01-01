@@ -42,7 +42,9 @@
 
   const fmt = (sec) => {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const m = Math.floor(s / 60);
+    const minStr = state.provider === 'deezer' ? String(m).padStart(2, '0') : String(m);
+    return `${minStr}:${String(s % 60).padStart(2, '0')}`;
   };
 
   function setRangeFill(el, value, max) {
@@ -57,6 +59,8 @@
     setHidden(byId('icon-vol-mute'), v > 0);
     setHidden(byId('icon-vol-low'), !(v > 0 && v < 60));
     setHidden(byId('icon-vol-high'), v < 60);
+    const muteBtn = byId('btn-pl-mute');
+    if (muteBtn) muteBtn.dataset.muted = v === 0 ? 'true' : 'false';
   }
 
   async function openProvider(providerId) {
@@ -73,6 +77,8 @@
   function applyControlIcons() {
     setHidden(byId('icon-pl-play'), state.isPlaying);
     setHidden(byId('icon-pl-pause'), !state.isPlaying);
+    setHidden(byId('icon-pl-dz-play'), state.isPlaying);
+    setHidden(byId('icon-pl-dz-pause'), !state.isPlaying);
 
     const shuffleBtn = byId('btn-pl-shuffle');
     if (shuffleBtn) {
@@ -103,7 +109,7 @@
     if (action === 'play_pause') {
       state.isPlaying = !state.isPlaying;
     } else if (action === 'shuffle') {
-      const order = state.provider === 'youtube' ? ['off', 'normal'] : ['off', 'normal', 'smart'];
+      const order = (state.provider === 'youtube' || state.provider === 'deezer') ? ['off', 'normal'] : ['off', 'normal', 'smart'];
       const idx = order.indexOf(state.shuffleMode);
       state.shuffleMode = order[(idx + 1) % order.length];
     } else if (action === 'repeat') {
@@ -221,7 +227,7 @@
     });
 
     if (likeBtn) {
-      setHidden(likeBtn, !(state.connected && provider === 'spotify'));
+      setHidden(likeBtn, !(state.connected && (provider === 'spotify' || provider === 'deezer')));
       likeBtn.dataset.liked = state.isLiked ? 'true' : 'false';
       likeBtn.title = state.isLiked ? 'Remover das Músicas Curtidas' : 'Adicionar às Músicas Curtidas';
     }
@@ -254,8 +260,23 @@
       if (ytExpandBtn) ytExpandBtn.setAttribute('aria-expanded', 'false');
     }
 
+    const prevBtn = byId('btn-pl-prev');
+    const nextBtn = byId('btn-pl-next');
+    if (prevBtn) {
+      const canPrev = data.can_prev !== false;
+      prevBtn.dataset.disabled = canPrev ? 'false' : 'true';
+      prevBtn.disabled = !canPrev;
+    }
+    if (nextBtn) {
+      const canNext = data.can_next !== false;
+      nextBtn.dataset.disabled = canNext ? 'false' : 'true';
+      nextBtn.disabled = !canNext;
+    }
+
     setHidden(iconPlay, state.isPlaying);
     setHidden(iconPause, !state.isPlaying);
+    setHidden(byId('icon-pl-dz-play'), state.isPlaying);
+    setHidden(byId('icon-pl-dz-pause'), !state.isPlaying);
 
     if (shuffleBtn) {
       shuffleBtn.dataset.shuffle = state.shuffleMode;
@@ -346,6 +367,32 @@
       const next = dock.dataset.ytExpanded !== 'true';
       dock.dataset.ytExpanded = next ? 'true' : 'false';
       btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    });
+
+    // Abertura suave no hover da área direita (igual ao YouTube Music)
+    let ytHoverTimer = null;
+    const ytRightIds = ['btn-pl-yt-expand', 'btn-pl-shuffle', 'btn-pl-repeat', 'btn-pl-mute', 'pl-volume'];
+    const setYtHover = (active) => {
+      const dock = byId('media-dock');
+      if (!dock || dock.dataset.provider !== 'youtube') return;
+      if (ytHoverTimer) {
+        window.clearTimeout(ytHoverTimer);
+        ytHoverTimer = null;
+      }
+      if (active) {
+        dock.dataset.ytHover = 'true';
+      } else {
+        ytHoverTimer = window.setTimeout(() => {
+          dock.dataset.ytHover = 'false';
+          ytHoverTimer = null;
+        }, 200);
+      }
+    };
+    ytRightIds.forEach((id) => {
+      const el = byId(id);
+      if (!el) return;
+      el.addEventListener('pointerenter', () => setYtHover(true));
+      el.addEventListener('pointerleave', () => setYtHover(false));
     });
 
     const prog = byId('pl-progress');

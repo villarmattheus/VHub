@@ -133,15 +133,15 @@
 /* ====== ESQUERDA: Prev | Play/Pause | Next | 0:28 / 2:53 ====== */
 .vh-player-dock[data-provider="youtube"] #btn-pl-prev {
   order: 1;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   color: #ffffff;
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-play {
   order: 2;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: transparent;
   color: #ffffff;
@@ -154,21 +154,21 @@
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-play svg {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-next {
   order: 3;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   color: #ffffff;
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-prev svg,
 .vh-player-dock[data-provider="youtube"] #btn-pl-next svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 
 .vh-player-dock[data-provider="youtube"] .vh-pl-yt-time {
@@ -212,8 +212,8 @@
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-like,
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-dislike {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -250,8 +250,8 @@
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-like svg,
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-dislike svg {
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-like[data-active="true"],
@@ -264,20 +264,26 @@
   fill: #ffffff;
 }
 
-/* ====== DIREITA: [Volume horizontal | Mute | Repeat | Shuffle] | ◀ ====== */
+/* ====== DIREITA: [Volume horizontal | Mute | Repeat | Shuffle] | ◀ (abre suave no hover) ====== */
 .vh-player-dock[data-provider="youtube"] #pl-volume,
 .vh-player-dock[data-provider="youtube"] #btn-pl-mute,
 .vh-player-dock[data-provider="youtube"] #btn-pl-repeat,
 .vh-player-dock[data-provider="youtube"] #btn-pl-shuffle {
-  display: none;
+  opacity: 0;
+  pointer-events: none;
+  max-width: 0;
+  width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transform: translateX(10px);
+  transition: opacity 0.2s ease, max-width 0.22s ease, width 0.22s ease, transform 0.2s ease, margin 0.2s ease;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #pl-volume {
+.vh-player-dock[data-provider="youtube"] #pl-volume {
   order: 9;
   display: block;
-  width: 68px;
   height: 16px;
-  margin-right: 4px;
   -webkit-appearance: none;
   appearance: none;
   background: linear-gradient(
@@ -294,12 +300,12 @@
   flex-shrink: 0;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #pl-volume::-webkit-slider-runnable-track {
+.vh-player-dock[data-provider="youtube"] #pl-volume::-webkit-slider-runnable-track {
   height: 2px;
   background: transparent;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #pl-volume::-webkit-slider-thumb {
+.vh-player-dock[data-provider="youtube"] #pl-volume::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 12px;
@@ -312,39 +318,59 @@
   cursor: pointer;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-mute {
+.vh-player-dock[data-provider="youtube"] #btn-pl-mute {
   order: 10;
   display: inline-flex;
-  width: 34px;
-  height: 34px;
   color: #aaaaaa;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-mute svg {
-  width: 18px;
-  height: 18px;
+.vh-player-dock[data-provider="youtube"] #btn-pl-mute svg {
+  width: 20px;
+  height: 20px;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-repeat {
+.vh-player-dock[data-provider="youtube"] #btn-pl-repeat {
   order: 11;
   display: inline-flex;
-  width: 34px;
-  height: 34px;
   color: #aaaaaa;
 }
 
-.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-shuffle {
+.vh-player-dock[data-provider="youtube"] #btn-pl-shuffle {
   order: 12;
   display: inline-flex;
-  width: 34px;
-  height: 34px;
   color: #aaaaaa;
+}
+
+.vh-player-dock[data-provider="youtube"][data-yt-hover="true"] #pl-volume,
+.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #pl-volume {
+  opacity: 1;
+  pointer-events: auto;
+  max-width: 72px;
+  width: 72px;
+  margin-right: 4px;
+  overflow: visible;
+  transform: translateX(0);
+}
+
+.vh-player-dock[data-provider="youtube"][data-yt-hover="true"] #btn-pl-mute,
+.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-mute,
+.vh-player-dock[data-provider="youtube"][data-yt-hover="true"] #btn-pl-repeat,
+.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-repeat,
+.vh-player-dock[data-provider="youtube"][data-yt-hover="true"] #btn-pl-shuffle,
+.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-shuffle {
+  opacity: 1;
+  pointer-events: auto;
+  max-width: 38px;
+  width: 38px;
+  height: 38px;
+  overflow: visible;
+  transform: translateX(0);
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-repeat svg,
 .vh-player-dock[data-provider="youtube"] #btn-pl-shuffle svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 .vh-player-dock[data-provider="youtube"] #btn-pl-shuffle[data-shuffle="normal"],
@@ -364,15 +390,24 @@
 .vh-player-dock[data-provider="youtube"] #btn-pl-yt-expand {
   order: 13;
   display: inline-flex;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   color: #aaaaaa;
-  transition: transform 0.16s ease, background 0.14s ease, color 0.14s ease;
+  transition: transform 0.2s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.vh-player-dock[data-provider="youtube"] #btn-pl-yt-expand svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vh-player-dock[data-provider="youtube"][data-yt-hover="true"] #btn-pl-yt-expand,
+.vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-yt-expand {
+  color: #ffffff;
 }
 
 .vh-player-dock[data-provider="youtube"][data-yt-expanded="true"] #btn-pl-yt-expand {
   transform: rotate(180deg);
-  color: #ffffff;
 }
 
 @media (max-width: 840px) {

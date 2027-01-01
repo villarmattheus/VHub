@@ -340,8 +340,16 @@
   display: contents;
 }
 
-/* Ícones e elementos exclusivos do tema YouTube Music ficam ocultos no padrão e no Spotify */
+/* Garante que o Play/Pause do YouTube/Padrão/Spotify continue exibido corretamente */
+.vh-player-dock:not([data-provider="deezer"]) #icon-pl-play[data-sp-icon],
+.vh-player-dock:not([data-provider="deezer"]) #icon-pl-pause[data-sp-icon],
+.vh-player-dock:not([data-provider="deezer"]) #btn-pl-mute [data-sp-icon] {
+  display: block;
+}
+
+/* Ícones e elementos exclusivos do YouTube Music e Deezer ficam ocultos nos demais temas */
 .vh-player-dock [data-yt-icon],
+.vh-player-dock [data-dz-icon],
 .vh-pl-yt-time,
 .vh-pl-yt-expand {
   display: none;

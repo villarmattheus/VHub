@@ -1,1 +1,259 @@
-﻿.vh-player-dock[data-provider="deezer"]{--pl-bg:#0e0b14;--pl-border:#2a2138;--pl-text:#fff;--pl-muted:#b1a8c4;--pl-accent:#a238ff;--pl-accent-text:#fff}
+/* Tema 1:1 Literal — Deezer Web Player (extraído do outerHTML + computed styles oficiais) */
+.vh-player-dock[data-provider="deezer"] {
+  --pl-bg: rgb(20, 18, 22);
+  --pl-border: rgba(78, 76, 81, 0.7);
+  --pl-text: rgb(255, 255, 255);
+  --pl-muted: rgb(255, 255, 255);
+  --pl-accent: rgb(173, 71, 255);
+  --pl-accent-text: rgb(255, 255, 255);
+  --pl-cover-bg: rgb(36, 35, 38);
+  --pl-play-bg: rgb(173, 71, 255);
+  --pl-play-fg: rgb(255, 255, 255);
+  --pl-bar-track: rgb(36, 35, 38);
+  --pl-bar-fill: rgb(173, 71, 255);
+  --pl-bar-hover: rgb(173, 71, 255);
+  --pl-thumb: rgb(255, 255, 255);
+  --pl-font: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --pl-radius: var(--radius-card, 6px);
+  --pl-cover-size: 50px;
+  --pl-cover-radius: 6px;
+  --pl-track-h: 2px;
+
+  border-top: 1px solid rgb(78, 76, 81);
+}
+
+.vh-player-dock[data-provider="deezer"] [data-sp-icon],
+.vh-player-dock[data-provider="deezer"] [data-yt-icon],
+.vh-player-dock[data-provider="deezer"] #pl-yt-pill,
+.vh-player-dock[data-provider="deezer"] #btn-pl-yt-expand,
+.vh-player-dock[data-provider="deezer"] .vh-pl-yt-time {
+  display: none;
+}
+
+.vh-player-dock[data-provider="deezer"] [data-dz-icon] {
+  display: block;
+}
+
+.vh-player-dock[data-provider="deezer"] #btn-pl-play [data-dz-icon][hidden] {
+  display: none;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-title {
+  font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgb(255, 255, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-artist {
+  font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-cover {
+  border: 0;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-like-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 256px;
+  color: rgb(255, 255, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-like-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-like-btn[data-liked="true"] {
+  color: rgb(173, 71, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] #btn-pl-like [data-dz-icon="heart-on"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-like[data-liked="true"] [data-dz-icon="heart-off"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-repeat [data-dz-icon="repeat-one"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-repeat[data-repeat="track"] [data-dz-icon="repeat-all"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-mute [data-dz-icon="vol-mute"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-mute[data-muted="true"] [data-dz-icon="vol"] {
+  display: none;
+}
+
+.vh-player-dock[data-provider="deezer"] #btn-pl-like[data-liked="true"] [data-dz-icon="heart-on"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-repeat[data-repeat="track"] [data-dz-icon="repeat-one"],
+.vh-player-dock[data-provider="deezer"] #btn-pl-mute[data-muted="true"] [data-dz-icon="vol-mute"] {
+  display: block;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-controls {
+  gap: 10px;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 256px;
+  color: rgb(255, 255, 255);
+  background: rgba(0, 0, 0, 0);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-disabled="true"] {
+  color: rgb(112, 110, 115);
+  cursor: not-allowed;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-disabled="true"]:hover {
+  background: transparent;
+}
+
+/* Botão Play/Pause oficial 32×32 roxo #ad47ff com ícone 24×24 proporcional */
+.vh-player-dock[data-provider="deezer"] .vh-pl-play-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 256px;
+  background: rgb(173, 71, 255);
+  color: rgb(255, 255, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-play-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-shuffle="normal"],
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-shuffle="smart"],
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-repeat="context"],
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-repeat="track"] {
+  color: rgb(173, 71, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-shuffle="normal"]::after,
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-shuffle="smart"]::after,
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-repeat="context"]::after,
+.vh-player-dock[data-provider="deezer"] .vh-pl-icon-btn[data-repeat="track"]::after {
+  display: none;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-time {
+  font-size: 12px;
+  color: rgb(255, 255, 255);
+}
+
+.vh-player-dock[data-provider="deezer"] #pl-progress {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    rgb(173, 71, 255) 0%,
+    rgb(173, 71, 255) var(--val, 0%),
+    rgb(36, 35, 38) var(--val, 0%),
+    rgb(36, 35, 38) 100%
+  );
+}
+
+/* Volume do Deezer: ícone oficial alinhado a ~60px da borda direita (medido no site) */
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 42px;
+  flex-shrink: 0;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-popup {
+  position: absolute;
+  bottom: 42px;
+  right: -52px;
+  width: 240px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 24px;
+  background: rgb(20, 18, 22);
+  border: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 70;
+}
+
+/* Setinha (data-popper-arrow 8x8 rotacionada 45deg) alinhada ao centro do ícone de volume */
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-popup::before {
+  content: "";
+  position: absolute;
+  right: 64px;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  background: rgb(20, 18, 22);
+  transform: rotate(45deg);
+}
+
+/* Ponte invisível entre o ícone e o popup para o mouse nunca perder o :hover ao subir */
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-popup::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 16px;
+  background: transparent;
+}
+
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-wrap:hover .vh-pl-vol-popup,
+.vh-player-dock[data-provider="deezer"] .vh-pl-vol-wrap:focus-within .vh-pl-vol-popup {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.vh-player-dock[data-provider="deezer"] #pl-volume {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgb(173, 71, 255) 0%,
+    rgb(173, 71, 255) var(--val, 75%),
+    rgb(36, 35, 38) var(--val, 75%),
+    rgb(36, 35, 38) 100%
+  );
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.vh-player-dock[data-provider="deezer"] #pl-volume::-webkit-slider-runnable-track {
+  height: 2px;
+  background: transparent;
+}
+
+.vh-player-dock[data-provider="deezer"] #pl-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: rgb(255, 255, 255);
+  border: 0;
+  opacity: 1;
+  cursor: pointer;
+}

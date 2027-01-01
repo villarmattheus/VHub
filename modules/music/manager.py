@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import ssl
 import threading
 from typing import Any
 from urllib.request import Request, urlopen
@@ -11,10 +12,13 @@ from urllib.request import Request, urlopen
 from modules.music.base import BaseMusicProvider, TrackState
 from modules.music.spotify import SpotifyProvider
 from modules.music.youtube import YouTubeMusicProvider
+from modules.music.deezer import DeezerMusicProvider
 
 logger = logging.getLogger("vhub.music.manager")
 
 MAX_COVER_BYTES = 2 * 1024 * 1024  # 2 MB
+_SSL_CTX = ssl.create_default_context()
+_SSL_CTX.load_default_certs()
 
 
 class MusicManager:
@@ -27,6 +31,7 @@ class MusicManager:
         self._providers: dict[str, BaseMusicProvider] = {
             "spotify": SpotifyProvider(),
             "youtube": YouTubeMusicProvider(),
+            "deezer": DeezerMusicProvider(),
         }
         self._active_id: str | None = None
         self._state = TrackState()
@@ -101,11 +106,14 @@ class MusicManager:
     def _fetch_cover_data_uri(self, url: str) -> str:
         if not url or not url.startswith("https://"):
             return ""
-        if url == self._cover_cache_url:
+        # Capas 500x500 do Deezer ficam nítidas em 50x50 usando 120x120 (~10x mais rápido)
+        if "cdn-images.dzcdn.net/images/cover/" in url and "/500x500.jpg" in url:
+            url = url.replace("/500x500.jpg", "/120x120.jpg")
+        if url == self._cover_cache_url and self._cover_cache_data:
             return self._cover_cache_data
         try:
             req = Request(url, headers={"User-Agent": "VHub-Desktop/2.0"})
-            with urlopen(req, timeout=3.0) as resp:
+            with urlopen(req, timeout=4.0, context=_SSL_CTX) as resp:
                 ctype = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
                 if not ctype.startswith("image/"):
                     return ""
@@ -117,7 +125,8 @@ class MusicManager:
             self._cover_cache_url = url
             self._cover_cache_data = data_uri
             return data_uri
-        except Exception:
+        except Exception as exc:
+            logger.debug("Falha ao baixar capa (%s): %s", url, exc)
             return ""
 
     def _poll_loop(self) -> None:

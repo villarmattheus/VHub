@@ -1718,6 +1718,7 @@
     const navMusic = byId('btn-nav-music');
     const btnMusicSpotify = byId('btn-music-open-spotify');
     const btnMusicYoutube = byId('btn-music-open-youtube');
+    const btnMusicDeezer = byId('btn-music-open-deezer');
     const btnCleanScan = byId('btn-cleanup-scan');
     const btnCleanDry = byId('btn-cleanup-dryrun');
     const btnCleanRun = byId('btn-cleanup-run');
@@ -1770,6 +1771,7 @@
     if (navMusic) navMusic.addEventListener('click', () => switchView('music'));
     if (btnMusicSpotify) btnMusicSpotify.addEventListener('click', () => handleOpenMusicProvider('spotify', 'Spotify'));
     if (btnMusicYoutube) btnMusicYoutube.addEventListener('click', () => handleOpenMusicProvider('youtube', 'YouTube Music'));
+    if (btnMusicDeezer) btnMusicDeezer.addEventListener('click', () => handleOpenMusicProvider('deezer', 'Deezer'));
     if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
     if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
     if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));

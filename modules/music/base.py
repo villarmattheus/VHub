@@ -25,6 +25,8 @@ class TrackState:
     like_count: str = ""
     is_muted: bool = False
     volume: int = 75
+    can_prev: bool = True
+    can_next: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
