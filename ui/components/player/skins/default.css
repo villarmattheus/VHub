@@ -383,6 +383,51 @@
   display: none;
 }
 
+.vh-nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.vh-nav-item-flex {
+  width: 100%;
+  padding-right: 34px;
+}
+
+.vh-nav-dock-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted, #8b9bb4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, transform 0.2s ease;
+}
+
+.vh-nav-dock-btn[hidden] {
+  display: none;
+}
+
+.vh-nav-dock-btn:hover {
+  color: var(--text, #f1f5f9);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.vh-nav-dock-btn[data-expanded="true"] {
+  color: var(--accent, #38bdf8);
+  transform: translateY(-50%) rotate(180deg);
+}
+
 .vh-dock-toggle {
   position: fixed;
   right: 262px;
@@ -412,9 +457,42 @@
   background: #18222e;
 }
 
+/* Lingueta central ⌃ presa no topo da barra minimizada (par simétrico do #vhub-dock-handle no topo expandido) */
+.vh-dock-handle-mini {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 112px;
+  width: 56px;
+  height: 18px;
+  padding: 0 0 2px 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: rgba(18, 24, 33, 0.92);
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 68;
+  transition: background 0.14s ease, color 0.14s ease, height 0.14s ease;
+}
+
+.vh-dock-handle-mini[hidden] {
+  display: none;
+}
+
+.vh-dock-handle-mini:hover {
+  height: 20px;
+  background: rgba(30, 41, 59, 0.98);
+  color: #ffffff;
+}
+
 .vh-dock-tip {
   position: fixed;
-  bottom: 112px;
+  bottom: 126px;
   transform: translateX(-50%);
   padding: 5px 10px;
   border-radius: 6px;
@@ -435,6 +513,38 @@
   opacity: 1;
 }
 
+.vh-amz-time {
+  position: fixed;
+  bottom: 113px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  z-index: 67;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.vh-amz-time[data-show="true"] {
+  opacity: 1;
+}
+
+.vh-amz-time[hidden] {
+  display: none;
+}
+
+.vh-amz-time-left {
+  left: 264px;
+}
+
+.vh-amz-time-right {
+  right: 264px;
+}
+
 @media (max-width: 1280px) {
   .vh-player-dock {
     left: var(--gap-grid, 20px);
@@ -443,5 +553,13 @@
 
   .vh-dock-toggle {
     right: 32px;
+  }
+
+  .vh-amz-time-left {
+    left: 34px;
+  }
+
+  .vh-amz-time-right {
+    right: 34px;
   }
 }

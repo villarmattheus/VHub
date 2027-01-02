@@ -14,6 +14,9 @@ from modules.music.dock_embed import EmbeddedPlayerDock
 from modules.music.spotify import SpotifyProvider
 from modules.music.youtube import YouTubeMusicProvider
 from modules.music.deezer import DeezerMusicProvider
+from modules.music.amazon import AmazonMusicProvider
+from modules.music.apple import AppleMusicProvider
+from modules.music.engine import MusicCenterEngine
 
 logger = logging.getLogger("vhub.music.manager")
 
@@ -32,11 +35,14 @@ class MusicManager:
         self._dock_embed = EmbeddedPlayerDock()
         self._providers: dict[str, BaseMusicProvider] = {
             "spotify": SpotifyProvider(dock_embed=self._dock_embed),
-            "youtube": YouTubeMusicProvider(),
-            "deezer": DeezerMusicProvider(),
+            "youtube": YouTubeMusicProvider(dock_embed=self._dock_embed),
+            "deezer": DeezerMusicProvider(dock_embed=self._dock_embed),
+            "amazon": AmazonMusicProvider(dock_embed=self._dock_embed),
+            "apple": AppleMusicProvider(dock_embed=self._dock_embed),
         }
         self._active_id: str | None = None
         self._state = TrackState()
+        self._engine = MusicCenterEngine()
         self._cover_cache_url: str = ""
         self._cover_cache_data: str = ""
         self._thread = threading.Thread(target=self._poll_loop, name="vhub-music-poll", daemon=True)
@@ -152,6 +158,7 @@ class MusicManager:
                     with self._lock:
                         if self._active_id == prov.provider_id:
                             self._state = new_state
+                    self._engine.record_track(new_state)
             if self._stop_event.is_set():
                 break
             self._wake_event.wait(0.22)
@@ -160,6 +167,16 @@ class MusicManager:
     def get_state(self) -> dict[str, Any]:
         with self._lock:
             return self._state.to_dict()
+
+    def get_music_center_state(self) -> dict[str, Any]:
+        with self._lock:
+            active_id = self._active_id
+            cur = self._state
+            open_map = {pid: prov.is_open() for pid, prov in self._providers.items()}
+        return self._engine.build_state(active_id, cur, open_map)
+
+    def clear_music_history(self) -> dict[str, Any]:
+        return self._engine.clear_history()
 
     def control(self, action: str, value: Any = None) -> dict[str, Any]:
         with self._lock:

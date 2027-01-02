@@ -299,3 +299,13 @@ class HubAPI:
         if not self._music:
             return {"expanded": False}
         return self._music.toggle_dock_expand()
+
+    def get_music_center_state(self) -> dict[str, Any]:
+        if not self._music:
+            return {"services": [], "recent_history": [], "history_count": 0, "integrated_count": 0, "planned_count": 0}
+        return self._music.get_music_center_state()
+
+    def clear_music_history(self) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.clear_music_history()

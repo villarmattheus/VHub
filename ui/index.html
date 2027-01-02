@@ -6,13 +6,14 @@
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
   <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=18">
-  <link rel="stylesheet" href="components/player/skins/default.css?v=17">
+  <link rel="stylesheet" href="components/player/skins/default.css?v=26">
   <link rel="stylesheet" href="components/player/skins/spotify.css?v=6">
   <link rel="stylesheet" href="components/player/skins/youtube.css?v=10">
   <link rel="stylesheet" href="components/player/skins/deezer.css?v=7">
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
   <link rel="stylesheet" href="components/weather/weather.css?v=3">
   <link rel="stylesheet" href="components/sports/sports.css?v=2">
+  <link rel="stylesheet" href="css/music_center.css?v=1">
 </head>
 <body>
   <div class="vh-shell">
@@ -31,7 +32,14 @@
           <button type="button" class="vh-nav-item" id="btn-nav-cleanup" data-view-target="cleanup" data-active="false">Limpeza</button>
           <button type="button" class="vh-nav-item" id="btn-nav-startup" data-view-target="startup" data-active="false">Inicialização</button>
           <button type="button" class="vh-nav-item" id="btn-nav-postinstall" data-view-target="postinstall" data-active="false">Central Windows</button>
-          <button type="button" class="vh-nav-item" id="btn-nav-music" data-view-target="music" data-active="false">Música</button>
+          <div class="vh-nav-row">
+            <button type="button" class="vh-nav-item vh-nav-item-flex" id="btn-nav-music" data-view-target="music" data-active="false">Música</button>
+            <button type="button" class="vh-nav-dock-btn" id="btn-nav-music-toggle" aria-label="Expandir player" title="Expandir player" data-expanded="false" hidden>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 10 8 6 12 10"></polyline>
+              </svg>
+            </button>
+          </div>
           <button type="button" class="vh-nav-item" id="btn-nav-optimizer">Otimização (Admin)</button>
         </nav>
       </aside>
@@ -258,50 +266,356 @@
         </div>
 
         <div class="vh-view" id="view-music" hidden>
-          <article class="vh-card">
-            <h2>Central de Música</h2>
-            <p>Escolha um serviço para abrir e controlar direto pelo player inferior (apenas 1 ativo por vez).</p>
-            <div class="pi-drv-grid">
-              <div class="pi-drv-card" data-music-card="spotify">
-                <div class="pi-drv-group">Web Player</div>
-                <div class="pi-drv-name">Spotify</div>
-                <div class="pi-drv-meta">Tema oficial Spotify 1:1 sincronizado com o player inferior.</div>
-                <div class="pi-drv-foot">
-                  <button type="button" class="vh-btn vh-row-btn" id="btn-music-open-spotify">Abrir Spotify</button>
-                </div>
+          <article class="vh-card mc-shell">
+            <div class="mc-header">
+              <div class="mc-header-titles">
+                <h2>VHub Music Center</h2>
+                <p>Central modular de música — preserva todos os players oficiais integrados (sem funções da Central de Áudio).</p>
               </div>
-
-              <div class="pi-drv-card" data-music-card="youtube">
-                <div class="pi-drv-group">Web Player</div>
-                <div class="pi-drv-name">YouTube Music</div>
-                <div class="pi-drv-meta">Tema escuro + vermelho sincronizado com o player inferior.</div>
-                <div class="pi-drv-foot">
-                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-youtube">Abrir YouTube Music</button>
-                </div>
-              </div>
-
-              <div class="pi-drv-card" data-music-card="deezer">
-                <div class="pi-drv-group">Web Player</div>
-                <div class="pi-drv-name">Deezer</div>
-                <div class="pi-drv-meta">Tema oficial Deezer 1:1 (#141216 + roxo #ad47ff) sincronizado com o player inferior.</div>
-                <div class="pi-drv-foot">
-                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-deezer">Abrir Deezer</button>
-                </div>
-              </div>
-
-              <div class="pi-drv-card" data-music-card="amazon">
-                <div class="pi-drv-group">Em breve • Fase 7</div>
-                <div class="pi-drv-name">Amazon Music</div>
-                <div class="pi-drv-meta">Integração planejada na sequência da Fase 7.</div>
-              </div>
-
-              <div class="pi-drv-card" data-music-card="apple">
-                <div class="pi-drv-group">Em breve • Fase 7</div>
-                <div class="pi-drv-name">Apple Music</div>
-                <div class="pi-drv-meta">Integração planejada para fechar a Fase 7.</div>
-              </div>
+              <span class="mc-status-pill" id="mc-status-pill">5 integrados • 4 planejados</span>
             </div>
-            <div class="vh-feedback" id="music-hub-feedback"></div>
+
+            <nav class="mc-tabs" id="mc-tabs" aria-label="Áreas do VHub Music Center">
+              <button type="button" class="mc-tab" data-mc-tab="overview" data-active="true">Visão geral</button>
+              <button type="button" class="mc-tab" data-mc-tab="streaming" data-active="false">Streaming</button>
+              <button type="button" class="mc-tab" data-mc-tab="radio" data-active="false">Rádio</button>
+              <button type="button" class="mc-tab" data-mc-tab="library" data-active="false">Biblioteca musical</button>
+              <button type="button" class="mc-tab" data-mc-tab="discover" data-active="false">Descobrir</button>
+              <button type="button" class="mc-tab" data-mc-tab="lyrics" data-active="false">Letras e artistas</button>
+              <button type="button" class="mc-tab" data-mc-tab="queue" data-active="false">Fila de reprodução</button>
+              <button type="button" class="mc-tab" data-mc-tab="stats" data-active="false">Estatísticas</button>
+              <button type="button" class="mc-tab" data-mc-tab="podcasts" data-active="false">Podcasts e audiobooks</button>
+              <button type="button" class="mc-tab" data-mc-tab="settings" data-active="false">Configurações</button>
+            </nav>
+
+            <!-- 1. VISÃO GERAL -->
+            <section class="mc-panel" data-mc-panel="overview">
+              <div class="mc-now-card">
+                <div class="mc-now-cover" aria-hidden="true">
+                  <img id="mc-now-cover-img" alt="Capa atual" hidden>
+                  <svg id="mc-now-cover-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                </div>
+                <div class="mc-now-meta">
+                  <span class="mc-now-kicker" id="mc-now-kicker">Agora tocando</span>
+                  <span class="mc-now-title" id="mc-now-title">Nenhuma faixa ativa</span>
+                  <span class="mc-now-sub" id="mc-now-sub">Abra um serviço na aba Streaming para começar.</span>
+                </div>
+                <span class="mc-badge" id="mc-now-badge" data-state="planned">Inativo</span>
+                <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-now-open-btn" hidden>Expandir / Minimizar</button>
+              </div>
+
+              <div class="mc-kpi-grid">
+                <div class="mc-kpi">
+                  <span class="mc-kpi-label">Serviços integrados</span>
+                  <span class="mc-kpi-value" id="mc-kpi-integrated">5/5 ativos</span>
+                </div>
+                <div class="mc-kpi">
+                  <span class="mc-kpi-label">Serviço ativo</span>
+                  <span class="mc-kpi-value" id="mc-kpi-active">Nenhum</span>
+                </div>
+                <div class="mc-kpi">
+                  <span class="mc-kpi-label">Histórico local</span>
+                  <span class="mc-kpi-value" id="mc-kpi-history">0</span>
+                </div>
+                <div class="mc-kpi">
+                  <span class="mc-kpi-label">Etapa do Music Center</span>
+                  <span class="mc-kpi-value">Etapa 1</span>
+                </div>
+              </div>
+
+              <div class="mc-two-col">
+                <div class="mc-section-box">
+                  <h3>Acesso rápido aos serviços</h3>
+                  <p>Players oficiais ancorados diretamente no VHub (apenas 1 ativo por vez).</p>
+                  <div class="mc-quick-grid">
+                    <button type="button" class="mc-quick-btn" id="mc-quick-spotify" data-open-provider="spotify" data-connected="false">Spotify</button>
+                    <button type="button" class="mc-quick-btn" id="mc-quick-youtube" data-open-provider="youtube" data-connected="false">YouTube Music</button>
+                    <button type="button" class="mc-quick-btn" id="mc-quick-deezer" data-open-provider="deezer" data-connected="false">Deezer</button>
+                    <button type="button" class="mc-quick-btn" id="mc-quick-amazon" data-open-provider="amazon" data-connected="false">Amazon Music</button>
+                    <button type="button" class="mc-quick-btn" id="mc-quick-apple" data-open-provider="apple" data-connected="false">Apple Music</button>
+                  </div>
+                  <h3>Atalhos internos</h3>
+                  <div class="mc-quick-grid">
+                    <button type="button" class="mc-quick-btn" data-mc-jump="streaming">Gerenciar Serviços</button>
+                    <button type="button" class="mc-quick-btn" data-mc-jump="radio">VHub Radio</button>
+                    <button type="button" class="mc-quick-btn" data-mc-jump="library">Biblioteca local</button>
+                    <button type="button" class="mc-quick-btn" data-mc-jump="discover">Descobrir</button>
+                    <button type="button" class="mc-quick-btn" data-mc-jump="settings">Configurações</button>
+                  </div>
+                </div>
+
+                <div class="mc-section-box">
+                  <h3>Histórico recente</h3>
+                  <p>Registrado localmente em %APPDATA%\VHub apenas com reproduções reais.</p>
+                  <div class="mc-history-list" id="mc-recent-history">
+                    <div class="mc-empty">Nenhuma reprodução registrada ainda. O histórico é salvo localmente conforme você ouve.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. STREAMING & GERENCIAR SERVIÇOS -->
+            <section class="mc-panel" data-mc-panel="streaming" hidden>
+              <div class="mc-subtabs">
+                <button type="button" class="mc-subtab" data-mc-subtab="services" data-active="true">Serviços</button>
+                <button type="button" class="mc-subtab" data-mc-subtab="manage" data-active="false">Gerenciar Serviços</button>
+              </div>
+
+              <div id="mc-stream-services">
+                <div class="pi-drv-grid">
+                  <div class="pi-drv-card" data-music-card="spotify">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Player incorporado</div>
+                      <span class="mc-badge" id="mc-svc-badge-spotify">Disponível</span>
+                    </div>
+                    <div class="pi-drv-name">Spotify</div>
+                    <div class="pi-drv-meta">Web Player oficial do Spotify ancorado nativamente no VHub.</div>
+                    <div class="pi-drv-foot">
+                      <button type="button" class="vh-btn vh-row-btn" id="btn-music-open-spotify">Abrir Spotify</button>
+                    </div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="youtube">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Player incorporado</div>
+                      <span class="mc-badge" id="mc-svc-badge-youtube">Disponível</span>
+                    </div>
+                    <div class="pi-drv-name">YouTube Music</div>
+                    <div class="pi-drv-meta">Web Player oficial do YouTube Music ancorado nativamente no VHub.</div>
+                    <div class="pi-drv-foot">
+                      <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-youtube">Abrir YouTube Music</button>
+                    </div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="deezer">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Player incorporado</div>
+                      <span class="mc-badge" id="mc-svc-badge-deezer">Disponível</span>
+                    </div>
+                    <div class="pi-drv-name">Deezer</div>
+                    <div class="pi-drv-meta">Web Player oficial do Deezer ancorado nativamente no VHub.</div>
+                    <div class="pi-drv-foot">
+                      <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-deezer">Abrir Deezer</button>
+                    </div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="amazon">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Player incorporado</div>
+                      <span class="mc-badge" id="mc-svc-badge-amazon">Disponível</span>
+                    </div>
+                    <div class="pi-drv-name">Amazon Music</div>
+                    <div class="pi-drv-meta">Web Player oficial do Amazon Music ancorado diretamente no VHub.</div>
+                    <div class="pi-drv-foot">
+                      <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-amazon">Abrir Amazon Music</button>
+                    </div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="apple">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Player incorporado</div>
+                      <span class="mc-badge" id="mc-svc-badge-apple">Disponível</span>
+                    </div>
+                    <div class="pi-drv-name">Apple Music</div>
+                    <div class="pi-drv-meta">Web Player oficial (MusicKit) com cor dinâmica da capa.</div>
+                    <div class="pi-drv-foot">
+                      <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-music-open-apple">Abrir Apple Music</button>
+                    </div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="soundcloud">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Planejado</div>
+                      <span class="mc-badge" id="mc-svc-badge-soundcloud" data-state="planned">Etapa 6</span>
+                    </div>
+                    <div class="pi-drv-name">SoundCloud</div>
+                    <div class="pi-drv-meta">Avaliação de integração oficial planejada para a Etapa 6.</div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="tidal">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Planejado</div>
+                      <span class="mc-badge" id="mc-svc-badge-tidal" data-state="planned">Etapa 6</span>
+                    </div>
+                    <div class="pi-drv-name">TIDAL</div>
+                    <div class="pi-drv-meta">Avaliação de integração oficial planejada para a Etapa 6.</div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="qobuz">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Planejado</div>
+                      <span class="mc-badge" id="mc-svc-badge-qobuz" data-state="planned">Etapa 6</span>
+                    </div>
+                    <div class="pi-drv-name">Qobuz</div>
+                    <div class="pi-drv-meta">Avaliação de integração oficial planejada para a Etapa 6.</div>
+                  </div>
+
+                  <div class="pi-drv-card" data-music-card="bandcamp">
+                    <div class="mc-card-head">
+                      <div class="pi-drv-group">Planejado</div>
+                      <span class="mc-badge" id="mc-svc-badge-bandcamp" data-state="planned">Etapa 6</span>
+                    </div>
+                    <div class="pi-drv-name">Bandcamp</div>
+                    <div class="pi-drv-meta">Avaliação de integração oficial planejada para a Etapa 6.</div>
+                  </div>
+                </div>
+                <div class="vh-feedback" id="music-hub-feedback"></div>
+              </div>
+
+              <div id="mc-stream-manage" hidden>
+                <div class="mc-section-box">
+                  <h3>Gerenciar Serviços — Matriz real de capacidades</h3>
+                  <p>Mostra exatamente o que cada adaptador integrado suporta hoje (sem recursos fictícios).</p>
+                  <div class="mc-matrix-wrap">
+                    <table class="mc-matrix">
+                      <thead>
+                        <tr id="mc-matrix-head"></tr>
+                      </thead>
+                      <tbody id="mc-matrix-body"></tbody>
+                    </table>
+                  </div>
+                  <div class="mc-service-notes" id="mc-service-notes"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. RÁDIO (ETAPA 2) -->
+            <section class="mc-panel" data-mc-panel="radio" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>VHub Radio — Rádios online</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                </div>
+                <p>Planejada para a Etapa 2 (Conteúdo Musical) usando o catálogo público Radio Browser.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Pesquisa por nome, país, cidade, idioma e gênero musical.</li>
+                  <li>Rádios brasileiras, internacionais, populares, favoritas e histórico.</li>
+                  <li>Adição manual de URLs de transmissão com validação de disponibilidade.</li>
+                  <li>Exibição de estação, capa/logotipo e metadados quando disponíveis.</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 4. BIBLIOTECA MUSICAL LOCAL (ETAPA 2) -->
+            <section class="mc-panel" data-mc-panel="library" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Biblioteca musical local</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                </div>
+                <p>Planejada para a Etapa 2 (Conteúdo Musical) sem substituir os players de streaming.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Suporte aos formatos compatíveis (MP3, FLAC, WAV, AAC, ALAC, OGG, Opus).</li>
+                  <li>Pastas monitoradas, busca, favoritos, histórico e playlists M3U.</li>
+                  <li>Leitura de metadados, capas, tags ID3 e detecção de duplicados por hash.</li>
+                  <li>Organizar minha biblioteca (sem alterar ou remover arquivos sem sua autorização).</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 5. DESCOBRIR (ETAPA 3) -->
+            <section class="mc-panel" data-mc-panel="discover" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Descobrir e Pesquisa Universal</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 3</span>
+                </div>
+                <p>Planejada para a Etapa 3 (Descoberta) respeitando apenas fontes e APIs autorizadas.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Novos singles, álbuns, lançamentos recentes e categorias por gênero.</li>
+                  <li>Pesquisa universal identificando a plataforma de origem de cada resultado.</li>
+                  <li>Perfis de artistas com discografia e artistas relacionados quando houver fonte oficial.</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 6. LETRAS E ARTISTAS (ETAPA 3) -->
+            <section class="mc-panel" data-mc-panel="lyrics" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Letras e informações de artistas</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 3</span>
+                </div>
+                <p>Planejada para a Etapa 3 (Descoberta) sem scraping indiscriminado.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Exibição confortável de letras e sincronização quando disponível por fonte autorizada.</li>
+                  <li>Informações da faixa, álbum, ano, gênero e outros lançamentos do artista.</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 7. FILA DE REPRODUÇÃO (ETAPA 2) -->
+            <section class="mc-panel" data-mc-panel="queue" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Minha Fila</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                </div>
+                <p>Planejada para a Etapa 2 (Conteúdo Musical) — controle completo na fila local/rádio e apenas ações oficialmente suportadas em streamings.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Visualizar, adicionar, remover, reordenar e limpar fila.</li>
+                  <li>Identificação clara da origem de cada item (streaming, local ou rádio).</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 8. ESTATÍSTICAS (ETAPA 4) -->
+            <section class="mc-panel" data-mc-panel="stats" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Meu Universo Musical</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 4</span>
+                </div>
+                <p>Planejada para a Etapa 4 (Experiência Personalizada) com dados 100% reais armazenados localmente.</p>
+                <ul class="mc-roadmap-list">
+                  <li>Horas ouvidas, total de faixas, artista/música/serviço mais reproduzido.</li>
+                  <li>Retrospectiva mensal e anual (Top 10) exportável como imagem.</li>
+                  <li>Zero dados inventados: contabiliza apenas reproduções observadas pelo VHub.</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 9. PODCASTS E AUDIOBOOKS (ETAPA 4) -->
+            <section class="mc-panel" data-mc-panel="podcasts" hidden>
+              <div class="mc-section-box">
+                <div class="mc-card-head">
+                  <h3>Podcasts, audiobooks e sons ambientes</h3>
+                  <span class="mc-badge" data-state="planned">Etapa 4</span>
+                </div>
+                <p>Planejada para a Etapa 4 (Experiência Personalizada).</p>
+                <ul class="mc-roadmap-list">
+                  <li>Podcasts via feeds RSS com assinaturas, retomada e velocidade.</li>
+                  <li>Biblioteca de audiobooks locais com marcadores de posição.</li>
+                  <li>Sons ambientes (chuva, floresta, oceano, lareira) e ruídos para foco (White/Pink/Brown).</li>
+                </ul>
+              </div>
+            </section>
+
+            <!-- 10. CONFIGURAÇÕES -->
+            <section class="mc-panel" data-mc-panel="settings" hidden>
+              <div class="mc-two-col">
+                <div class="mc-section-box">
+                  <h3>Serviços</h3>
+                  <p>5 players oficiais integrados (Spotify, YouTube Music, Deezer, Amazon Music e Apple Music). Gerencie capacidades na aba Streaming → Gerenciar Serviços.</p>
+                  <h3>Biblioteca</h3>
+                  <p>Configuração de pastas monitoradas, importação e metadados será ativada na Etapa 2.</p>
+                  <h3>Experiência &amp; Automação</h3>
+                  <p>Sleep Timer, VHub Now Playing, Atalhos globais, Overlay, Smart Music, Gaming Music e Jukebox entram nas Etapas 4–5.</p>
+                </div>
+
+                <div class="mc-section-box">
+                  <h3>Privacidade e dados locais</h3>
+                  <p id="mc-settings-history-count">0 faixas salvas localmente.</p>
+                  <div>
+                    <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="btn-mc-clear-history">Limpar histórico local</button>
+                  </div>
+                  <div class="vh-feedback" id="mc-settings-feedback"></div>
+                  <div class="mc-note">
+                    Separação obrigatória: equalizador, boosts, dispositivos de saída/entrada, sample rate, bit depth, balanço, áudio espacial e drivers pertencem exclusivamente à futura Central de Áudio.
+                  </div>
+                </div>
+              </div>
+            </section>
           </article>
         </div>
       </main>
@@ -316,6 +630,7 @@
         <svg data-logo="spotify" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><circle cx="12" cy="12" r="9"/><path d="M8 10c2.6-.7 5.6-.5 8 .6"/><path d="M8.5 13.2c2.1-.5 4.5-.4 6.5.5"/><path d="M9 16.2c1.6-.4 3.4-.3 5 .4"/></svg>
         <svg data-logo="youtube" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg>
         <svg data-logo="deezer" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M12 21s-6.7-4.4-9-8.1C1.1 9.8 2.4 6 6 6c2 0 3.3 1.1 4 2.2C10.7 7.1 12 6 14 6c3.6 0 4.9 3.8 3 6.9-2.3 3.7-5 8.1-5 8.1z"/></svg>
+        <svg data-logo="apple" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
       </div>
 
       <div class="vh-pl-meta">
@@ -510,6 +825,13 @@
     </div>
   </footer>
 
+  <button type="button" class="vh-dock-handle-mini" id="vh-dock-handle-mini" aria-label="Expandir player" title="Expandir player" hidden>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="4 10 8 6 12 10"></polyline>
+    </svg>
+  </button>
+  <span class="vh-amz-time vh-amz-time-left" id="vh-amz-time-left" aria-hidden="true" hidden>0:00</span>
+  <span class="vh-amz-time vh-amz-time-right" id="vh-amz-time-right" aria-hidden="true" hidden>-0:00</span>
   <button type="button" class="vh-dock-toggle" id="vh-dock-toggle" aria-label="Expandir player" title="Expandir player" data-expanded="false" hidden>
     <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
       <path d="M6.53 9.47a.75.75 0 0 1 0 1.06l-2.72 2.72h1.018a.75.75 0 0 1 0 1.5H1.25v-3.579a.75.75 0 0 1 1.5 0v1.018l2.72-2.72a.75.75 0 0 1 1.06 0zm2.94-2.94a.75.75 0 0 1 0-1.06l2.72-2.72h-1.018a.75.75 0 1 1 0-1.5h3.578v3.579a.75.75 0 0 1-1.5 0V3.81l-2.72 2.72a.75.75 0 0 1-1.06 0"/>
@@ -630,8 +952,9 @@
     </div>
   </div>
 
-  <script src="js/hub_boot.js?v=23"></script>
+  <script src="js/hub_boot.js?v=25"></script>
   <script src="components/weather/weather.js"></script>
-  <script src="components/player/player.js?v=20"></script>
+  <script src="components/player/player.js?v=27"></script>
+  <script src="js/music_center.js?v=1"></script>
 </body>
 </html>

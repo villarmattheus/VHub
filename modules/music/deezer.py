@@ -171,11 +171,12 @@ class DeezerMusicProvider(BaseMusicProvider):
     provider_id = "deezer"
     display_name = "Deezer"
 
-    def __init__(self) -> None:
+    def __init__(self, dock_embed: Any = None) -> None:
         self._lock = threading.Lock()
         self._window: Any = None
         self._loaded = False
         self._last_volume: int = 75
+        self._dock_embed = dock_embed
         self._on_closed_cb: Callable[[str], None] | None = None
 
     def is_open(self) -> bool:
@@ -186,6 +187,9 @@ class DeezerMusicProvider(BaseMusicProvider):
         with self._lock:
             self._on_closed_cb = on_closed_callback
             if self._window is not None:
+                if self._dock_embed is not None:
+                    self._dock_embed.toggle_expand()
+                    return {"ok": True, "status": "toggled"}
                 try:
                     self._window.restore()
                     return {"ok": True, "status": "focused"}
@@ -194,23 +198,29 @@ class DeezerMusicProvider(BaseMusicProvider):
                     self._loaded = False
 
             self._loaded = False
+            title = "VHub — Deezer Embed Real" if self._dock_embed is not None else "VHub — Deezer"
             win = webview.create_window(
-                title="VHub — Deezer",
+                title=title,
                 url=DEEZER_URL,
-                width=1120,
-                height=720,
-                min_size=(820, 540),
+                width=920,
+                height=680,
+                min_size=(640, 480),
+                frameless=(self._dock_embed is not None),
                 background_color="#141216",
             )
             win.events.loaded += self._handle_loaded
             win.events.closed += self._handle_closed
             self._window = win
+            if self._dock_embed is not None:
+                self._dock_embed.attach(self.provider_id, win, title, start_expanded=True)
             logger.info("Janela do Deezer criada.")
             return {"ok": True, "status": "opened"}
 
     def _handle_loaded(self) -> None:
         with self._lock:
             self._loaded = True
+        if self._dock_embed is not None:
+            self._dock_embed.mark_loaded()
         logger.info("Deezer carregado.")
 
     def _handle_closed(self) -> None:
@@ -219,6 +229,8 @@ class DeezerMusicProvider(BaseMusicProvider):
             self._window = None
             self._loaded = False
             cb = self._on_closed_cb
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         logger.info("Janela do Deezer fechada.")
         if cb:
             try:
@@ -232,6 +244,8 @@ class DeezerMusicProvider(BaseMusicProvider):
             win = self._window
             self._window = None
             self._loaded = False
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         if win is not None:
             try:
                 win.destroy()
@@ -327,7 +341,19 @@ class DeezerMusicProvider(BaseMusicProvider):
         ])
 
     def pause_only(self) -> bool:
-        return self._click_any(['[data-testid="play_button_pause"]'])
+        js = """
+        (() => {
+          const dz = window.dzPlayer;
+          if (dz && dz.control && typeof dz.control.pause === 'function') {
+            dz.control.pause();
+            return true;
+          }
+          const btn = document.querySelector('[data-testid="play_button_pause"]');
+          if (btn) { btn.click(); return true; }
+          return false;
+        })()
+        """
+        return bool(self._eval(js))
 
     def next_track(self) -> bool:
         return self._click_any(['[data-testid="next_track_button"]'])

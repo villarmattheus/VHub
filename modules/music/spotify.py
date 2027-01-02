@@ -344,7 +344,7 @@ class SpotifyProvider(BaseMusicProvider):
             win.events.closed += self._handle_closed
             self._window = win
             if self._dock_embed is not None:
-                self._dock_embed.attach(self.provider_id, win, title)
+                self._dock_embed.attach(self.provider_id, win, title, start_expanded=True)
             logger.info("Janela do Spotify Web Player criada.")
             return {"ok": True, "status": "opened"}
 

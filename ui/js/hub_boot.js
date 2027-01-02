@@ -1719,6 +1719,8 @@
     const btnMusicSpotify = byId('btn-music-open-spotify');
     const btnMusicYoutube = byId('btn-music-open-youtube');
     const btnMusicDeezer = byId('btn-music-open-deezer');
+    const btnMusicAmazon = byId('btn-music-open-amazon');
+    const btnMusicApple = byId('btn-music-open-apple');
     const btnCleanScan = byId('btn-cleanup-scan');
     const btnCleanDry = byId('btn-cleanup-dryrun');
     const btnCleanRun = byId('btn-cleanup-run');
@@ -1772,6 +1774,8 @@
     if (btnMusicSpotify) btnMusicSpotify.addEventListener('click', () => handleOpenMusicProvider('spotify', 'Spotify'));
     if (btnMusicYoutube) btnMusicYoutube.addEventListener('click', () => handleOpenMusicProvider('youtube', 'YouTube Music'));
     if (btnMusicDeezer) btnMusicDeezer.addEventListener('click', () => handleOpenMusicProvider('deezer', 'Deezer'));
+    if (btnMusicAmazon) btnMusicAmazon.addEventListener('click', () => handleOpenMusicProvider('amazon', 'Amazon Music'));
+    if (btnMusicApple) btnMusicApple.addEventListener('click', () => handleOpenMusicProvider('apple', 'Apple Music'));
     if (btnCleanScan) btnCleanScan.addEventListener('click', handleCleanupScan);
     if (btnCleanDry) btnCleanDry.addEventListener('click', () => handleCleanupRun(true));
     if (btnCleanRun) btnCleanRun.addEventListener('click', () => handleCleanupRun(false));

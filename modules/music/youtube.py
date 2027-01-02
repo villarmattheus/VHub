@@ -241,10 +241,11 @@ class YouTubeMusicProvider(BaseMusicProvider):
     provider_id = "youtube"
     display_name = "YouTube Music"
 
-    def __init__(self) -> None:
+    def __init__(self, dock_embed: Any = None) -> None:
         self._lock = threading.Lock()
         self._window: Any = None
         self._loaded = False
+        self._dock_embed = dock_embed
         self._on_closed_cb: Callable[[str], None] | None = None
 
     def is_open(self) -> bool:
@@ -255,6 +256,9 @@ class YouTubeMusicProvider(BaseMusicProvider):
         with self._lock:
             self._on_closed_cb = on_closed_callback
             if self._window is not None:
+                if self._dock_embed is not None:
+                    self._dock_embed.toggle_expand()
+                    return {"ok": True, "status": "toggled"}
                 try:
                     self._window.restore()
                     return {"ok": True, "status": "focused"}
@@ -263,23 +267,29 @@ class YouTubeMusicProvider(BaseMusicProvider):
                     self._loaded = False
 
             self._loaded = False
+            title = "VHub — YouTube Music Embed Real" if self._dock_embed is not None else "VHub — YouTube Music"
             win = webview.create_window(
-                title="VHub — YouTube Music",
+                title=title,
                 url=YOUTUBE_MUSIC_URL,
-                width=1120,
-                height=720,
-                min_size=(820, 540),
+                width=920,
+                height=680,
+                min_size=(640, 480),
+                frameless=(self._dock_embed is not None),
                 background_color="#030303",
             )
             win.events.loaded += self._handle_loaded
             win.events.closed += self._handle_closed
             self._window = win
+            if self._dock_embed is not None:
+                self._dock_embed.attach(self.provider_id, win, title, start_expanded=True)
             logger.info("Janela do YouTube Music criada.")
             return {"ok": True, "status": "opened"}
 
     def _handle_loaded(self) -> None:
         with self._lock:
             self._loaded = True
+        if self._dock_embed is not None:
+            self._dock_embed.mark_loaded()
         logger.info("YouTube Music carregado.")
 
     def _handle_closed(self) -> None:
@@ -288,6 +298,8 @@ class YouTubeMusicProvider(BaseMusicProvider):
             self._window = None
             self._loaded = False
             cb = self._on_closed_cb
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         logger.info("Janela do YouTube Music fechada.")
         if cb:
             try:
@@ -301,6 +313,8 @@ class YouTubeMusicProvider(BaseMusicProvider):
             win = self._window
             self._window = None
             self._loaded = False
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         if win is not None:
             try:
                 win.destroy()

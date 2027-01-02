@@ -121,7 +121,7 @@
           return;
         }
       } else {
-        const order = (state.provider === 'youtube' || state.provider === 'deezer') ? ['off', 'normal'] : ['off', 'normal', 'smart'];
+        const order = (state.provider === 'youtube' || state.provider === 'deezer' || state.provider === 'apple') ? ['off', 'normal'] : ['off', 'normal', 'smart'];
         const idx = order.indexOf(state.shuffleMode);
         state.shuffleMode = order[(idx + 1) % order.length];
       }
@@ -305,6 +305,29 @@
       nextBtn.disabled = !canNext;
     }
 
+    const navDockBtn = byId('btn-nav-music-toggle');
+    const miniHandle = byId('vh-dock-handle-mini');
+    const amzTimeLeft = byId('vh-amz-time-left');
+    const amzTimeRight = byId('vh-amz-time-right');
+    const isDocked = state.connected && (provider === 'spotify' || provider === 'youtube' || provider === 'deezer' || provider === 'amazon' || provider === 'apple');
+    const isExp = navDockBtn && navDockBtn.dataset.expanded === 'true';
+    if (navDockBtn) {
+      setHidden(navDockBtn, !isDocked);
+    }
+    if (miniHandle) {
+      setHidden(miniHandle, !(isDocked && !isExp));
+    }
+    const showAmzTime = Boolean(isDocked && provider === 'amazon' && !isExp && state.duration > 0);
+    if (amzTimeLeft) {
+      amzTimeLeft.textContent = fmt(state.elapsed);
+      setHidden(amzTimeLeft, !showAmzTime);
+    }
+    if (amzTimeRight) {
+      const rem = Math.max(0, state.duration - state.elapsed);
+      amzTimeRight.textContent = `-${fmt(rem)}`;
+      setHidden(amzTimeRight, !showAmzTime);
+    }
+
     setHidden(iconPlay, state.isPlaying);
     setHidden(iconPause, !state.isPlaying);
     setHidden(byId('icon-pl-dz-play'), state.isPlaying);
@@ -395,12 +418,39 @@
     byId('btn-pl-yt-like')?.addEventListener('click', () => sendControl('like'));
     byId('btn-pl-yt-dislike')?.addEventListener('click', () => sendControl('dislike'));
     byId('btn-pl-mute')?.addEventListener('click', () => sendControl('mute'));
+    byId('vh-dock-handle-mini')?.addEventListener('click', async () => {
+      const api = window.pywebview && window.pywebview.api;
+      if (!api || typeof api.toggle_music_dock_expand !== 'function') return;
+      try {
+        await api.toggle_music_dock_expand();
+      } catch (_) {}
+    });
     byId('vh-dock-toggle')?.addEventListener('click', async () => {
       const api = window.pywebview && window.pywebview.api;
       if (!api || typeof api.toggle_music_dock_expand !== 'function') return;
       try {
         await api.toggle_music_dock_expand();
       } catch (_) {}
+    });
+    byId('btn-nav-music-toggle')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const api = window.pywebview && window.pywebview.api;
+      if (!api || typeof api.toggle_music_dock_expand !== 'function') return;
+      try {
+        await api.toggle_music_dock_expand();
+      } catch (_) {}
+    });
+    // Ao clicar em outra aba do menu lateral (Início, Limpeza, etc.), recolhe o player expandido automaticamente
+    ['btn-nav-home', 'btn-nav-cleanup', 'btn-nav-startup', 'btn-nav-postinstall'].forEach((id) => {
+      byId(id)?.addEventListener('click', async () => {
+        const tog = byId('btn-nav-music-toggle');
+        if (!tog || tog.hasAttribute('hidden') || tog.dataset.expanded !== 'true') return;
+        const api = window.pywebview && window.pywebview.api;
+        if (!api || typeof api.toggle_music_dock_expand !== 'function') return;
+        try {
+          await api.toggle_music_dock_expand();
+        } catch (_) {}
+      });
     });
     byId('btn-pl-yt-expand')?.addEventListener('click', () => {
       const dock = byId('media-dock');

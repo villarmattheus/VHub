@@ -17,7 +17,16 @@ Arquivo salvo no repositório para garantir que **nenhuma ideia ou pendência se
 ---
 
 ## Bloco A — Diagnóstico, Detetive do PC & Utilidades Essenciais (ALTA PRIORIDADE)
-- [ ] **Fase 7:** Central de Música completa (`YouTube Music` já criado → `Deezer` → `Amazon Music` → `Apple Music`)
+- [x] **Fase 7 — Players ancorados (5/5 aprovados):** `Spotify`, `YouTube Music`, `Deezer`, `Amazon Music` e `Apple Music` (ancoragem nativa Win32 via `dock_embed.py`, cor dinâmica da capa no Apple Music via `MusicKit`)
+- [ ] **Fase 7 — VHub Music Center (Etapa 1 pronta para teste visual):**
+  - [x] Prompt mestre salvo integralmente em `docs/prompts/vhub_music_center.md` e indexado em `GEMINI.md`
+  - [x] Etapa 1 — Estrutura e Experiência: `VHub Music Engine` (`modules/music/engine.py`), histórico local real (`%APPDATA%\VHub\music_history.json`), navegação interna com as 10 áreas, `Visão geral`, `Streaming`, `Gerenciar Serviços` (matriz real de capacidades) e `Configurações` (`Limpar histórico local`)
+  - [ ] Validação visual/funcional em runtime da Etapa 1 pelo usuário
+  - [ ] Etapa 2 — Conteúdo Musical: `VHub Radio` (Radio Browser), Biblioteca local, Playlists, `Minha Fila`, Histórico completo
+  - [ ] Etapa 3 — Descoberta: Pesquisa universal, Descobrir, Letras e artistas
+  - [ ] Etapa 4 — Experiência Personalizada: `Meu Universo Musical` (estatísticas/retrospectiva exportável), Podcasts (RSS), Audiobooks, Sons ambientes, Visualizador musical
+  - [ ] Etapa 5 — Recursos Exclusivos: `VHub Gaming Music`, `VHub Smart Music`, `VHub Jukebox`, `VHub Music Overlay`, atalhos globais, Sleep Timer, `VHub Now Playing`
+  - [ ] Etapa 6 — Expansão: SoundCloud, TIDAL, Qobuz, Bandcamp (avaliando suporte oficial)
 - [ ] **Fase 8:** Clima Dinâmico *(widget inferior esquerdo já posicionado)*
 - [ ] **Fase 9:** Área de Transferência + Expansor *(histórico pesquisável, favoritos, modelos/snippets, categorias e atalhos)*
 - [ ] **Fase 10:** Central de Rede e Internet *(Speedtest manual em Mbps, **histórico de velocidade**, ping, Wi-Fi, troca rápida de DNS, Resetar Rede / Limpar DNS, consumo por app)*
