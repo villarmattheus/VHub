@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' http: https:;">
   <title>VHub</title>
   <link rel="stylesheet" href="skins/tech-minimal/tokens.css?v=2">
   <link rel="stylesheet" href="skins/tech-minimal/layout.css?v=18">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="components/floating-button/floating-button.css?v=2">
   <link rel="stylesheet" href="components/weather/weather.css?v=3">
   <link rel="stylesheet" href="components/sports/sports.css?v=2">
-  <link rel="stylesheet" href="css/music_center.css?v=1">
+  <link rel="stylesheet" href="css/music_center.css?v=2">
 </head>
 <body>
   <div class="vh-shell">
@@ -479,20 +479,68 @@
               </div>
             </section>
 
+            <!-- Barra compacta exclusiva de reprodução Local / Rádio (não substitui os 5 players de streaming) -->
+            <div class="mc-local-bar" id="mc-local-bar" hidden>
+              <audio id="mc-audio-player" preload="none"></audio>
+              <div class="mc-now-meta">
+                <span class="mc-now-kicker" id="mc-local-source">Rádio / Local</span>
+                <span class="mc-now-title" id="mc-local-title">--</span>
+                <span class="mc-now-sub" id="mc-local-sub">--</span>
+              </div>
+              <div class="mc-local-controls">
+                <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-local-toggle">Pausar</button>
+                <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-local-stop">Parar</button>
+              </div>
+            </div>
+
             <!-- 3. RÁDIO (ETAPA 2) -->
             <section class="mc-panel" data-mc-panel="radio" hidden>
               <div class="mc-section-box">
                 <div class="mc-card-head">
                   <h3>VHub Radio — Rádios online</h3>
-                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                  <span class="mc-badge" data-state="on">Radio Browser</span>
                 </div>
-                <p>Planejada para a Etapa 2 (Conteúdo Musical) usando o catálogo público Radio Browser.</p>
-                <ul class="mc-roadmap-list">
-                  <li>Pesquisa por nome, país, cidade, idioma e gênero musical.</li>
-                  <li>Rádios brasileiras, internacionais, populares, favoritas e histórico.</li>
-                  <li>Adição manual de URLs de transmissão com validação de disponibilidade.</li>
-                  <li>Exibição de estação, capa/logotipo e metadados quando disponíveis.</li>
-                </ul>
+                <div class="mc-toolbar">
+                  <button type="button" class="mc-subtab" data-radio-mode="popular" data-active="true">Populares</button>
+                  <button type="button" class="mc-subtab" data-radio-mode="brazil" data-active="false">Brasil</button>
+                  <button type="button" class="mc-subtab" data-radio-mode="international" data-active="false">Internacionais</button>
+                  <button type="button" class="mc-subtab" data-radio-mode="favorites" data-active="false">Favoritas</button>
+                  <button type="button" class="mc-subtab" data-radio-mode="history" data-active="false">Histórico</button>
+                </div>
+                <div class="mc-toolbar">
+                  <input type="text" class="mc-input" id="mc-radio-query" placeholder="Buscar por nome da rádio...">
+                  <input type="text" class="mc-input mc-input-sm" id="mc-radio-country" placeholder="País (ex.: Brazil)">
+                  <select class="mc-input mc-input-sm" id="mc-radio-genre">
+                    <option value="">Todos os gêneros</option>
+                    <option value="Pop">Pop</option>
+                    <option value="Rock">Rock</option>
+                    <option value="Eletrônica">Eletrônica</option>
+                    <option value="House">House</option>
+                    <option value="Techno">Techno</option>
+                    <option value="Trance">Trance</option>
+                    <option value="Jazz">Jazz</option>
+                    <option value="Clássica">Clássica</option>
+                    <option value="Sertanejo">Sertanejo</option>
+                    <option value="Funk">Funk</option>
+                    <option value="Rap">Rap</option>
+                    <option value="Trap">Trap</option>
+                    <option value="MPB">MPB</option>
+                    <option value="Lo-fi">Lo-fi</option>
+                    <option value="Relaxamento">Relaxamento</option>
+                  </select>
+                  <button type="button" class="vh-btn vh-row-btn" id="mc-radio-search-btn">Buscar</button>
+                </div>
+                <div class="vh-feedback" id="mc-radio-feedback"></div>
+                <div class="mc-list" id="mc-radio-list"></div>
+              </div>
+
+              <div class="mc-section-box">
+                <h3>Adicionar rádio manualmente (URL)</h3>
+                <div class="mc-toolbar">
+                  <input type="text" class="mc-input" id="mc-radio-custom-name" placeholder="Nome da estação">
+                  <input type="text" class="mc-input" id="mc-radio-custom-url" placeholder="https://servidor/stream">
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-radio-custom-add">Adicionar</button>
+                </div>
               </div>
             </section>
 
@@ -501,15 +549,32 @@
               <div class="mc-section-box">
                 <div class="mc-card-head">
                   <h3>Biblioteca musical local</h3>
-                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                  <span class="mc-badge" id="mc-lib-count">0 faixas</span>
                 </div>
-                <p>Planejada para a Etapa 2 (Conteúdo Musical) sem substituir os players de streaming.</p>
-                <ul class="mc-roadmap-list">
-                  <li>Suporte aos formatos compatíveis (MP3, FLAC, WAV, AAC, ALAC, OGG, Opus).</li>
-                  <li>Pastas monitoradas, busca, favoritos, histórico e playlists M3U.</li>
-                  <li>Leitura de metadados, capas, tags ID3 e detecção de duplicados por hash.</li>
-                  <li>Organizar minha biblioteca (sem alterar ou remover arquivos sem sua autorização).</li>
-                </ul>
+                <div class="mc-toolbar">
+                  <button type="button" class="vh-btn vh-row-btn" id="mc-lib-add-folder">Adicionar pasta</button>
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-lib-scan">Reescanear</button>
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-lib-analyze">Organizar minha biblioteca</button>
+                </div>
+                <div class="mc-folders" id="mc-lib-folders"></div>
+                <div class="mc-toolbar">
+                  <input type="text" class="mc-input" id="mc-lib-search" placeholder="Filtrar por música, artista ou álbum...">
+                  <button type="button" class="mc-subtab" data-lib-filter="all" data-active="true">Todas</button>
+                  <button type="button" class="mc-subtab" data-lib-filter="favorites" data-active="false">Favoritas</button>
+                  <button type="button" class="mc-subtab" data-lib-filter="duplicates" data-active="false">Duplicadas</button>
+                </div>
+                <div class="vh-feedback" id="mc-lib-feedback"></div>
+                <div class="mc-note" id="mc-lib-report" hidden></div>
+                <div class="mc-list" id="mc-lib-list"></div>
+              </div>
+
+              <div class="mc-section-box">
+                <h3>Playlists locais (M3U)</h3>
+                <div class="mc-toolbar">
+                  <input type="text" class="mc-input" id="mc-pl-new-name" placeholder="Nome da nova playlist">
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-pl-create">Criar playlist</button>
+                </div>
+                <div class="mc-list" id="mc-pl-list"></div>
               </div>
             </section>
 
@@ -549,13 +614,16 @@
               <div class="mc-section-box">
                 <div class="mc-card-head">
                   <h3>Minha Fila</h3>
-                  <span class="mc-badge" data-state="planned">Etapa 2</span>
+                  <span class="mc-badge" id="mc-queue-count">0 itens</span>
                 </div>
-                <p>Planejada para a Etapa 2 (Conteúdo Musical) — controle completo na fila local/rádio e apenas ações oficialmente suportadas em streamings.</p>
-                <ul class="mc-roadmap-list">
-                  <li>Visualizar, adicionar, remover, reordenar e limpar fila.</li>
-                  <li>Identificação clara da origem de cada item (streaming, local ou rádio).</li>
-                </ul>
+                <p>Controle completo para faixas locais e rádios. Serviços de streaming externos não permitem editar sua fila interna via Web Player.</p>
+                <div class="mc-toolbar">
+                  <input type="text" class="mc-input" id="mc-queue-pl-name" placeholder="Nome para salvar como playlist local">
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-queue-save-pl">Salvar playlist</button>
+                  <button type="button" class="vh-btn vh-btn-secondary vh-row-btn" id="mc-queue-clear">Limpar fila</button>
+                </div>
+                <div class="vh-feedback" id="mc-queue-feedback"></div>
+                <div class="mc-list" id="mc-queue-list"></div>
               </div>
             </section>
 
@@ -955,6 +1023,6 @@
   <script src="js/hub_boot.js?v=25"></script>
   <script src="components/weather/weather.js"></script>
   <script src="components/player/player.js?v=27"></script>
-  <script src="js/music_center.js?v=1"></script>
+  <script src="js/music_center.js?v=2"></script>
 </body>
 </html>

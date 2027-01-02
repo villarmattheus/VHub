@@ -309,3 +309,143 @@ class HubAPI:
         if not self._music:
             return {"ok": False}
         return self._music.clear_music_history()
+
+    # ── Etapa 2: VHub Radio ─────────────────────────────────────────────────
+    def radio_search(self, query: str = "", mode: str = "popular", genre: str = "", country: str = "", language: str = "") -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False, "stations": [], "genres": []}
+        return self._music.radio.search_stations(query=query, mode=mode, genre=genre, country=country, language=language)
+
+    def radio_toggle_favorite(self, station: dict[str, Any]) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.radio.toggle_favorite(station)
+
+    def radio_add_custom(self, name: str, url: str, country: str = "", genre: str = "") -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.radio.add_custom_station(name=name, url=url, country=country, genre=genre)
+
+    def radio_record_play(self, station: dict[str, Any]) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        self._music.pause_streaming_for_local()
+        self._music.radio.record_play(station)
+        return {"ok": True}
+
+    def radio_check_stream(self, url: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.radio.check_stream(url)
+
+    # ── Etapa 2: Biblioteca Musical Local ───────────────────────────────────
+    def library_get_state(self, query: str = "", filter_mode: str = "all") -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False, "tracks": [], "folders": [], "playlists": []}
+        return self._music.library.get_state(query=query, filter_mode=filter_mode)
+
+    def library_pick_and_add_folder(self) -> dict[str, Any]:
+        if not self._music or not self._window:
+            return {"ok": False, "error": "Janela indisponível."}
+        try:
+            import webview
+            sel = self._window.create_file_dialog(webview.FOLDER_DIALOG)
+            if not sel:
+                return {"ok": False, "cancelled": True}
+            folder = sel[0] if isinstance(sel, (list, tuple)) else str(sel)
+            return self._music.library.add_folder(str(folder))
+        except Exception as exc:
+            return {"ok": False, "error": f"Falha ao selecionar pasta: {exc}"}
+
+    def library_remove_folder(self, folder_path: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.remove_folder(folder_path)
+
+    def library_scan(self) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.scan_folders()
+
+    def library_get_stream_url(self, track_id: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        self._music.pause_streaming_for_local()
+        return self._music.library.get_stream_url(track_id)
+
+    def library_toggle_favorite(self, track_id: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.toggle_favorite(track_id)
+
+    def library_analyze(self) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.analyze_library()
+
+    def library_create_playlist(self, name: str, track_ids: list[str] | None = None) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.create_playlist(name=name, track_ids=track_ids)
+
+    def library_add_to_playlist(self, playlist_id: str, track_id: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.add_to_playlist(playlist_id=playlist_id, track_id=track_id)
+
+    def library_delete_playlist(self, playlist_id: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.library.delete_playlist(playlist_id=playlist_id)
+
+    def library_export_m3u(self, playlist_id: str) -> dict[str, Any]:
+        if not self._music or not self._window:
+            return {"ok": False}
+        try:
+            import webview
+            sel = self._window.create_file_dialog(
+                webview.SAVE_DIALOG,
+                save_filename="playlist_vhub.m3u",
+                file_types=("Playlists M3U (*.m3u)",),
+            )
+            if not sel:
+                return {"ok": False, "cancelled": True}
+            target = sel[0] if isinstance(sel, (list, tuple)) else str(sel)
+            return self._music.library.export_m3u(playlist_id=playlist_id, target_path=str(target))
+        except Exception as exc:
+            return {"ok": False, "error": f"Falha ao exportar M3U: {exc}"}
+
+    # ── Etapa 2: Minha Fila ─────────────────────────────────────────────────
+    def queue_get(self) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False, "items": []}
+        return {"ok": True, "items": self._music.queue.get_items()}
+
+    def queue_add(self, item: dict[str, Any], play_next: bool = False) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.queue.add(item=item, play_next=play_next)
+
+    def queue_remove(self, qid: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.queue.remove(qid=qid)
+
+    def queue_move(self, from_idx: int, to_idx: int) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.queue.move(from_idx=int(from_idx), to_idx=int(to_idx))
+
+    def queue_clear(self) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        return self._music.queue.clear()
+
+    def queue_save_playlist(self, name: str) -> dict[str, Any]:
+        if not self._music:
+            return {"ok": False}
+        items = self._music.queue.get_items()
+        local_ids = [str(i.get("ref_id") or "") for i in items if i.get("source") == "local" and i.get("ref_id")]
+        if not local_ids:
+            return {"ok": False, "error": "A fila não contém músicas locais para salvar em playlist."}
+        return self._music.library.create_playlist(name=name, track_ids=local_ids)

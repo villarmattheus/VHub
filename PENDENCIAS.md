@@ -21,8 +21,8 @@ Arquivo salvo no repositório para garantir que **nenhuma ideia ou pendência se
 - [ ] **Fase 7 — VHub Music Center (Etapa 1 pronta para teste visual):**
   - [x] Prompt mestre salvo integralmente em `docs/prompts/vhub_music_center.md` e indexado em `GEMINI.md`
   - [x] Etapa 1 — Estrutura e Experiência: `VHub Music Engine` (`modules/music/engine.py`), histórico local real (`%APPDATA%\VHub\music_history.json`), navegação interna com as 10 áreas, `Visão geral`, `Streaming`, `Gerenciar Serviços` (matriz real de capacidades) e `Configurações` (`Limpar histórico local`)
-  - [ ] Validação visual/funcional em runtime da Etapa 1 pelo usuário
-  - [ ] Etapa 2 — Conteúdo Musical: `VHub Radio` (Radio Browser), Biblioteca local, Playlists, `Minha Fila`, Histórico completo
+  - [x] Validação visual/funcional em runtime da Etapa 1 aprovada pelo usuário (`commit 30bb070`)
+  - [x] Etapa 2 — Conteúdo Musical: `VHub Radio` (`radio.py`, testado e aprovado pelo usuário), Biblioteca local (`local_library.py`, servidor loopback `127.0.0.1` + Range, duplicados por SHA-256, `Organizar minha biblioteca`, playlists + M3U), `Minha Fila` (`queue_manager.py`) — *concluída; teste prático de arquivos locais pendente para quando houver faixas no PC*
   - [ ] Etapa 3 — Descoberta: Pesquisa universal, Descobrir, Letras e artistas
   - [ ] Etapa 4 — Experiência Personalizada: `Meu Universo Musical` (estatísticas/retrospectiva exportável), Podcasts (RSS), Audiobooks, Sons ambientes, Visualizador musical
   - [ ] Etapa 5 — Recursos Exclusivos: `VHub Gaming Music`, `VHub Smart Music`, `VHub Jukebox`, `VHub Music Overlay`, atalhos globais, Sleep Timer, `VHub Now Playing`

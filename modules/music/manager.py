@@ -17,6 +17,9 @@ from modules.music.deezer import DeezerMusicProvider
 from modules.music.amazon import AmazonMusicProvider
 from modules.music.apple import AppleMusicProvider
 from modules.music.engine import MusicCenterEngine
+from modules.music.local_library import LocalLibraryManager
+from modules.music.queue_manager import QueueManager
+from modules.music.radio import RadioManager
 
 logger = logging.getLogger("vhub.music.manager")
 
@@ -43,6 +46,9 @@ class MusicManager:
         self._active_id: str | None = None
         self._state = TrackState()
         self._engine = MusicCenterEngine()
+        self.radio = RadioManager()
+        self.library = LocalLibraryManager()
+        self.queue = QueueManager()
         self._cover_cache_url: str = ""
         self._cover_cache_data: str = ""
         self._thread = threading.Thread(target=self._poll_loop, name="vhub-music-poll", daemon=True)
@@ -178,6 +184,15 @@ class MusicManager:
     def clear_music_history(self) -> dict[str, Any]:
         return self._engine.clear_history()
 
+    def pause_streaming_for_local(self) -> None:
+        with self._lock:
+            prov = self._providers.get(self._active_id) if self._active_id else None
+        if prov is not None and prov.is_open():
+            try:
+                prov.pause_only()
+            except Exception:
+                pass
+
     def control(self, action: str, value: Any = None) -> dict[str, Any]:
         with self._lock:
             prov = self._providers.get(self._active_id) if self._active_id else None
@@ -229,6 +244,7 @@ class MusicManager:
                 prov.close()
             except Exception as exc:
                 logger.warning("Erro ao fechar provedor %s no shutdown: %s", prov.provider_id, exc)
+        self.library.shutdown()
         if self._thread.is_alive() and threading.current_thread() is not self._thread:
             self._thread.join(timeout=2.0)
             if self._thread.is_alive():
