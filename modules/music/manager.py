@@ -10,6 +10,7 @@ from typing import Any
 from urllib.request import Request, urlopen
 
 from modules.music.base import BaseMusicProvider, TrackState
+from modules.music.dock_embed import EmbeddedPlayerDock
 from modules.music.spotify import SpotifyProvider
 from modules.music.youtube import YouTubeMusicProvider
 from modules.music.deezer import DeezerMusicProvider
@@ -28,8 +29,9 @@ class MusicManager:
         self._lock = threading.Lock()
         self._stop_event = stop_event or threading.Event()
         self._wake_event = threading.Event()
+        self._dock_embed = EmbeddedPlayerDock()
         self._providers: dict[str, BaseMusicProvider] = {
-            "spotify": SpotifyProvider(),
+            "spotify": SpotifyProvider(dock_embed=self._dock_embed),
             "youtube": YouTubeMusicProvider(),
             "deezer": DeezerMusicProvider(),
         }
@@ -39,6 +41,12 @@ class MusicManager:
         self._cover_cache_data: str = ""
         self._thread = threading.Thread(target=self._poll_loop, name="vhub-music-poll", daemon=True)
         self._thread.start()
+
+    def set_parent_window(self, window: Any, title: str = "VHub") -> None:
+        self._dock_embed.set_parent_window(window, title)
+
+    def toggle_dock_expand(self) -> dict[str, bool]:
+        return self._dock_embed.toggle_expand()
 
     def list_providers(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -195,6 +203,11 @@ class MusicManager:
             self._active_id = None
             self._state = TrackState()
         for prov in provs:
+            try:
+                if prov.is_open():
+                    prov.pause_only()
+            except Exception as exc:
+                logger.debug("Falha ao pausar provedor %s no shutdown: %s", prov.provider_id, exc)
             try:
                 prov.close()
             except Exception as exc:

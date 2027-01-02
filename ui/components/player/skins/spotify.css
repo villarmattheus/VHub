@@ -50,9 +50,9 @@
 }
 
 .vh-player-dock[data-provider="spotify"] .vh-pl-title {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: #ffffff;
 }
 
@@ -83,6 +83,15 @@
 
 .vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn:hover {
   color: #ffffff;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-disabled="true"] {
+  color: #535353;
+  cursor: not-allowed;
+}
+
+.vh-player-dock[data-provider="spotify"] .vh-pl-vol-wrap {
+  width: 125px;
 }
 
 .vh-player-dock[data-provider="spotify"] .vh-pl-icon-btn[data-shuffle="normal"],

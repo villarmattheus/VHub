@@ -232,11 +232,33 @@
 }
 
 .vh-pl-progress-row {
+  position: relative;
   width: 100%;
   display: grid;
   grid-template-columns: 38px 1fr 38px;
   align-items: center;
   gap: 8px;
+}
+
+.vh-pl-seek-tip {
+  position: absolute;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #282828;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  z-index: 40;
+}
+
+.vh-pl-seek-tip[hidden] {
+  display: none;
 }
 
 .vh-pl-time {
@@ -340,11 +362,17 @@
   display: contents;
 }
 
-/* Garante que o Play/Pause do YouTube/Padrão/Spotify continue exibido corretamente */
-.vh-player-dock:not([data-provider="deezer"]) #icon-pl-play[data-sp-icon],
-.vh-player-dock:not([data-provider="deezer"]) #icon-pl-pause[data-sp-icon],
-.vh-player-dock:not([data-provider="deezer"]) #btn-pl-mute [data-sp-icon] {
+/* Garante que o Play/Pause e Volume do YouTube/Padrão/Spotify respeitem o atributo [hidden] */
+.vh-player-dock:not([data-provider="deezer"]) #icon-pl-play[data-sp-icon]:not([hidden]),
+.vh-player-dock:not([data-provider="deezer"]) #icon-pl-pause[data-sp-icon]:not([hidden]),
+.vh-player-dock:not([data-provider="deezer"]) #btn-pl-mute [data-sp-icon]:not([hidden]) {
   display: block;
+}
+
+.vh-player-dock #icon-pl-play[hidden],
+.vh-player-dock #icon-pl-pause[hidden],
+.vh-player-dock #btn-pl-mute svg[hidden] {
+  display: none;
 }
 
 /* Ícones e elementos exclusivos do YouTube Music e Deezer ficam ocultos nos demais temas */
@@ -355,9 +383,65 @@
   display: none;
 }
 
+.vh-dock-toggle {
+  position: fixed;
+  right: 262px;
+  bottom: 108px;
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #121821;
+  color: #b3b3b3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 65;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.vh-dock-toggle[hidden] {
+  display: none;
+}
+
+.vh-dock-toggle:hover {
+  color: #ffffff;
+  border-color: #1db954;
+  background: #18222e;
+}
+
+.vh-dock-tip {
+  position: fixed;
+  bottom: 112px;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #282828;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.vh-dock-tip[data-show="true"] {
+  opacity: 1;
+}
+
 @media (max-width: 1280px) {
   .vh-player-dock {
     left: var(--gap-grid, 20px);
     right: var(--gap-grid, 20px);
+  }
+
+  .vh-dock-toggle {
+    right: 32px;
   }
 }

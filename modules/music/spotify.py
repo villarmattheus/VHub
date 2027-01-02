@@ -1,4 +1,4 @@
-﻿"""Provedor isolado do Spotify Web Player (open.spotify.com) via PyWebView/WebView2."""
+"""Provedor isolado do Spotify Web Player (open.spotify.com) via PyWebView/WebView2."""
 
 from __future__ import annotations
 
@@ -266,6 +266,11 @@ _JS_READ_STATE = r"""
     }
     if (volume === 0) isMuted = true;
 
+    const prevBtn = footer.querySelector('[data-testid="control-button-skip-back"]');
+    const nextBtn = footer.querySelector('[data-testid="control-button-skip-forward"]');
+    const canPrev = prevBtn ? !prevBtn.hasAttribute('disabled') && prevBtn.getAttribute('aria-disabled') !== 'true' : true;
+    const canNext = nextBtn ? !nextBtn.hasAttribute('disabled') && nextBtn.getAttribute('aria-disabled') !== 'true' : true;
+
     const loggedIn = Boolean(playBtn || titleEl);
     return JSON.stringify({
       logged_in: loggedIn,
@@ -279,7 +284,9 @@ _JS_READ_STATE = r"""
       repeat_mode: repeatMode,
       is_liked: isLiked,
       is_muted: isMuted,
-      volume: volume
+      volume: volume,
+      can_prev: canPrev,
+      can_next: canNext
     });
   } catch (e) {
     return null;
@@ -294,10 +301,11 @@ class SpotifyProvider(BaseMusicProvider):
     provider_id = "spotify"
     display_name = "Spotify"
 
-    def __init__(self) -> None:
+    def __init__(self, dock_embed: Any = None) -> None:
         self._lock = threading.Lock()
         self._window: Any = None
         self._loaded = False
+        self._dock_embed = dock_embed
         self._on_closed_cb: Callable[[str], None] | None = None
 
     def is_open(self) -> bool:
@@ -310,6 +318,9 @@ class SpotifyProvider(BaseMusicProvider):
                 self._on_closed_cb = on_closed_callback
 
             if self._window is not None:
+                if self._dock_embed is not None:
+                    self._dock_embed.toggle_expand()
+                    return {"ok": True, "status": "toggled"}
                 try:
                     self._window.show()
                     self._window.restore()
@@ -319,23 +330,29 @@ class SpotifyProvider(BaseMusicProvider):
                     self._loaded = False
 
             self._loaded = False
+            title = "VHub — Spotify Embed Real" if self._dock_embed is not None else "VHub — Spotify Web Player"
             win = webview.create_window(
-                title="VHub — Spotify Web Player",
+                title=title,
                 url=SPOTIFY_URL,
-                width=1120,
-                height=720,
-                min_size=(820, 540),
+                width=920,
+                height=680,
+                min_size=(640, 480),
+                frameless=(self._dock_embed is not None),
                 background_color="#000000",
             )
             win.events.loaded += self._handle_loaded
             win.events.closed += self._handle_closed
             self._window = win
+            if self._dock_embed is not None:
+                self._dock_embed.attach(self.provider_id, win, title)
             logger.info("Janela do Spotify Web Player criada.")
             return {"ok": True, "status": "opened"}
 
     def _handle_loaded(self) -> None:
         with self._lock:
             self._loaded = True
+        if self._dock_embed is not None:
+            self._dock_embed.mark_loaded()
         logger.info("Spotify Web Player carregado.")
 
     def _handle_closed(self) -> None:
@@ -344,6 +361,8 @@ class SpotifyProvider(BaseMusicProvider):
             self._window = None
             self._loaded = False
             cb = self._on_closed_cb
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         logger.info("Janela do Spotify Web Player fechada.")
         if cb:
             try:
@@ -357,6 +376,8 @@ class SpotifyProvider(BaseMusicProvider):
             win = self._window
             self._window = None
             self._loaded = False
+        if self._dock_embed is not None:
+            self._dock_embed.detach()
         if win is not None:
             try:
                 win.destroy()
@@ -424,6 +445,8 @@ class SpotifyProvider(BaseMusicProvider):
             is_liked=bool(data.get("is_liked")),
             is_muted=bool(data.get("is_muted")),
             volume=max(0, min(100, int(data.get("volume") if data.get("volume") is not None else 75))),
+            can_prev=bool(data.get("can_prev", True)),
+            can_next=bool(data.get("can_next", True)),
         )
 
     def _click_any(self, selectors: list[str]) -> bool:
@@ -438,7 +461,6 @@ class SpotifyProvider(BaseMusicProvider):
           for (const sel of selectors) {{
             const btn = footer.querySelector(sel) || document.querySelector(sel);
             if (btn) {{
-              btn.focus();
               btn.click();
               return true;
             }}

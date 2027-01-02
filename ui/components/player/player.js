@@ -24,7 +24,9 @@
     draggingProgress: false,
     draggingVolume: false,
     lastVolSendAt: 0,
+    lastControlAt: 0,
     optimisticUntil: 0,
+    expectedAction: null,
     pollTimer: null,
   };
 
@@ -109,9 +111,20 @@
     if (action === 'play_pause') {
       state.isPlaying = !state.isPlaying;
     } else if (action === 'shuffle') {
-      const order = (state.provider === 'youtube' || state.provider === 'deezer') ? ['off', 'normal'] : ['off', 'normal', 'smart'];
-      const idx = order.indexOf(state.shuffleMode);
-      state.shuffleMode = order[(idx + 1) % order.length];
+      // No Spotify: off→normal e smart→off são imediatos; normal→(smart ou off) aguarda confirmação real sem piscar errado.
+      if (state.provider === 'spotify') {
+        if (state.shuffleMode === 'off') {
+          state.shuffleMode = 'normal';
+        } else if (state.shuffleMode === 'smart') {
+          state.shuffleMode = 'off';
+        } else {
+          return;
+        }
+      } else {
+        const order = (state.provider === 'youtube' || state.provider === 'deezer') ? ['off', 'normal'] : ['off', 'normal', 'smart'];
+        const idx = order.indexOf(state.shuffleMode);
+        state.shuffleMode = order[(idx + 1) % order.length];
+      }
     } else if (action === 'repeat') {
       const order = ['off', 'context', 'track'];
       const idx = order.indexOf(state.repeatMode);
@@ -138,7 +151,9 @@
     } else {
       return;
     }
-    state.optimisticUntil = Date.now() + 700;
+    state.lastControlAt = Date.now();
+    state.optimisticUntil = state.lastControlAt + 850;
+    state.expectedAction = action;
     applyControlIcons();
   }
 
@@ -151,13 +166,15 @@
       if (!res || !res.ok) {
         // Se o comando real falhou no player original, cancela o estado otimista e volta para a verdade real
         state.optimisticUntil = 0;
+        state.expectedAction = null;
         pollMusicState();
         return;
       }
     } catch (_) {
       state.optimisticUntil = 0;
+      state.expectedAction = null;
     }
-    window.setTimeout(pollMusicState, 160);
+    window.setTimeout(pollMusicState, 180);
   }
 
   function renderState(data) {
@@ -189,12 +206,27 @@
     state.duration = Number(data.duration) || 0;
 
     // Durante janela curta após clique no mini player, mantém o ícone otimista sem piscar
+    // e confirma cedo assim que o player real já refletir o estado esperado.
+    const inOptimistic = Date.now() < state.optimisticUntil;
+    if (inOptimistic && state.expectedAction) {
+      const confirmed =
+        (state.expectedAction === 'play_pause' && Boolean(data.is_playing) === state.isPlaying) ||
+        (state.expectedAction === 'mute' && Boolean(data.is_muted) === state.muted) ||
+        (state.expectedAction === 'shuffle' && (data.shuffle_mode || 'off') === state.shuffleMode) ||
+        (state.expectedAction === 'repeat' && (data.repeat_mode || 'off') === state.repeatMode) ||
+        (state.expectedAction === 'like' && Boolean(data.is_liked) === state.isLiked);
+      if (confirmed) {
+        state.optimisticUntil = 0;
+        state.expectedAction = null;
+      }
+    }
     if (Date.now() >= state.optimisticUntil) {
       state.isPlaying = Boolean(data.is_playing);
       state.shuffleMode = data.shuffle_mode || 'off';
       state.repeatMode = data.repeat_mode || 'off';
       state.isLiked = Boolean(data.is_liked);
       state.muted = Boolean(data.is_muted);
+      state.expectedAction = null;
     }
 
     if (dock) dock.dataset.provider = provider;
@@ -324,8 +356,11 @@
   async function pollMusicState() {
     const api = window.pywebview && window.pywebview.api;
     if (!api || typeof api.get_music_state !== 'function') return;
+    const reqStartedAt = Date.now();
     try {
       const data = await api.get_music_state();
+      // Descarta resposta de poll que começou antes do último clique do usuário (evita pisca-pisca)
+      if (reqStartedAt < state.lastControlAt) return;
       if (data && typeof data === 'object') {
         renderState(data);
       }
@@ -360,6 +395,13 @@
     byId('btn-pl-yt-like')?.addEventListener('click', () => sendControl('like'));
     byId('btn-pl-yt-dislike')?.addEventListener('click', () => sendControl('dislike'));
     byId('btn-pl-mute')?.addEventListener('click', () => sendControl('mute'));
+    byId('vh-dock-toggle')?.addEventListener('click', async () => {
+      const api = window.pywebview && window.pywebview.api;
+      if (!api || typeof api.toggle_music_dock_expand !== 'function') return;
+      try {
+        await api.toggle_music_dock_expand();
+      } catch (_) {}
+    });
     byId('btn-pl-yt-expand')?.addEventListener('click', () => {
       const dock = byId('media-dock');
       const btn = byId('btn-pl-yt-expand');
@@ -415,6 +457,26 @@
         if (max > 0 && state.connected) {
           sendControl('seek', val / max);
         }
+      });
+      const seekTip = byId('pl-seek-tip');
+      const updateSeekTip = (e) => {
+        if (!seekTip || state.duration <= 0) {
+          if (seekTip) setHidden(seekTip, true);
+          return;
+        }
+        const rect = prog.getBoundingClientRect();
+        if (!rect.width) return;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekTip.textContent = fmt(ratio * state.duration);
+        const parentRect = prog.parentElement ? prog.parentElement.getBoundingClientRect() : rect;
+        const leftPx = (rect.left - parentRect.left) + (rect.width * ratio);
+        seekTip.style.left = `${leftPx.toFixed(1)}px`;
+        setHidden(seekTip, false);
+      };
+      prog.addEventListener('pointermove', updateSeekTip);
+      prog.addEventListener('pointerenter', updateSeekTip);
+      prog.addEventListener('pointerleave', () => {
+        if (seekTip) setHidden(seekTip, true);
       });
       window.addEventListener('pointerup', () => { state.draggingProgress = false; });
     }

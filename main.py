@@ -66,6 +66,8 @@ def run_hub() -> int:
         background_color="#0d1117",
     )
     hub_api.set_window(window)
+    music_manager.set_parent_window(window, "VHub")
+    window.events.closing += music_manager.shutdown
     window.events.closed += lifecycle.shutdown
 
     try:

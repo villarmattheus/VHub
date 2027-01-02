@@ -294,3 +294,8 @@ class HubAPI:
         if not self._music:
             return {"ok": False, "error": "Módulo de música indisponível."}
         return self._music.control(action, value)
+
+    def toggle_music_dock_expand(self) -> dict[str, Any]:
+        if not self._music:
+            return {"expanded": False}
+        return self._music.toggle_dock_expand()
